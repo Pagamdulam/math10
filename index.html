@@ -569,6 +569,12 @@ ol.q li:before{width:24px;height:24px;border-radius:8px;background:var(--soft);d
 .todo li{border-radius:12px;margin:8px 0!important;box-shadow:var(--sh);border-color:#fff}
 .todo li:before{border-radius:6px}
 @media (max-width:820px){.scene{display:none}.hero9{padding:22px 18px;border-radius:18px}.hero9 h1{font-size:25px}.sitebar nav{padding:6px 8px}.sitebar nav a{border:0!important;padding:8px 10px}.tw .main .inn{padding:18px 16px;border-radius:14px}}
+
+.rq{display:block;margin:12px 0}.rq b{display:block;font-size:.82em;margin-bottom:5px}
+.rq textarea{width:100%;font:inherit;font-size:.85em;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:inset 0 1px 2px rgba(20,26,38,.06);resize:vertical}
+.rq textarea:focus{outline:2px solid var(--pri)}
+.cells>div.cell:hover{transform:none}
+@media print{.sitebar,.row,.small{display:none!important}body{background:#fff!important}}
 </style>
 </head>
 <body>
@@ -1790,6 +1796,19 @@ const ans=a=>a==null||a===""?"":`<details class="ans"><summary>Хариу</summa
 const done=()=>store.get("m10done",{});
 const uname=u=>u.name.replace(/^Нэгж \d+\.\s*/,"");
 const FORMN={"баг":"баг","хос":"хос","ганцаар":"бие даан"};
+const TCODE="2026";
+const isT=()=>store.get("m10teacher",0)===1;
+function gate(){if(isT())return true;nav("teacher");
+  app.innerHTML=`<h1>Багшийн хэсэг</h1><p class="mute">Заах горим, хариуны түлхүүр, баг хуваах хэрэгсэл, эргэцүүлэл нь зөвхөн багшид нээгдэнэ. Кодоо нэг удаа оруулахад энэ төхөөрөмж дээр хадгалагдана.</p>
+  <form class="box" id="gf" style="max-width:420px"><label for="gc"><b>Багшийн код</b></label><input class="search" id="gc" type="password" autocomplete="off" style="margin:8px 0 12px"><p id="ge" style="color:#b91c1c;margin:0 0 10px" hidden>Код буруу байна.</p><button class="btn p" type="submit">Нээх</button></form>`;
+  $("#gf").onsubmit=e=>{e.preventDefault();if($("#gc").value.trim()===TCODE){store.set("m10teacher",1);route()}else $("#ge").hidden=false};$("#gc").focus();return false}
+const tans=a=>isT()?ans(a):"";
+const REFQ=n=>{const d=NP[n];return ["Гарах тасалбарт 3/3 · 2/3 · 0–1/3 авсан суралцагчийн тоо","Амжилтын 3 шалгуураас аль нь хамгийн сул байсан бэ? Хамгийн олон хүн гаргасан нэг алдаа юу вэ?","Аль үе шат төлөвлөснөөс удсан бэ? «Ангид заавал» хэсгийг хэдэн суралцагч дуусгасан бэ?",
+  {"баг":"Баг бүрдүүлэх арга, үүргийн хуваарилалт үр дүнтэй байв уу? Аль багт нэг хүн бүгдийг хийсэн бэ?","хос":"Хос бүрдүүлэх арга, «А бодно — Б шалгана» үүрэг үр дүнтэй байв уу?","ганцаар":"Бие даан ажиллахад хэн огт эхэлж чадаагүй вэ? Хөршийн шалгалт үр дүнтэй байв уу?"}[d.form],
+  d.inP?"Бодит нөхцөлтэй даалгаврын (PISA) аль асуулт дээр ихэнх нь гацсан бэ? Яагаад?":"Лаборатори (хэмжилт)-ийн аль алхам дээр гацсан бэ? Хэрэглэгдэхүүн хүрэлцсэн үү?",
+  "Дэмжлэг хэрэгтэй суралцагчид (нэр биш, журналын дугаараар)","Дараагийн хичээлд өөрчлөх зүйл; «Өмнөх мэдлэг сэргээх» шатанд засах нэг алдаа"]};
+function reflectForm(n){const sv=store.get("m10ref-"+n,{});return `<div class="refl" data-n="${n}"><p><label>Огноо <input type="date" data-k="d" value="${esc(sv.d||new Date().toISOString().slice(0,10))}" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label> <span class="mute small" id="rs"></span></p>${REFQ(n).map((q,i)=>`<label class="rq"><b>${i+1}. ${esc(q)}</b><textarea data-k="${i}" rows="2">${esc(sv[i]||"")}</textarea></label>`).join("")}<p class="mute small">Бичих бүрт энэ төхөөрөмж дээр автоматаар хадгалагдана. Интернэт рүү илгээгдэхгүй.</p></div>`}
+function reflectBind(root){root.querySelectorAll(".refl").forEach(f=>{const n=f.dataset.n;const sv=store.get("m10ref-"+n,{});f.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{sv[x.dataset.k]=x.value;sv.t=Date.now();store.set("m10ref-"+n,sv);const r=f.querySelector("#rs");if(r)r.textContent="✓ хадгалагдлаа"})})}
 function nav(id){document.querySelectorAll(".sitebar nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===id))}
 
 /* ---------------- Нүүр: бүх хичээл нэг grid ---------------- */
@@ -1816,7 +1835,7 @@ function vFoundList(){nav("home");const F=(typeof FOUND!=="undefined"?FOUND:[]);
 /* ---------------- Хичээл (суралцагч): 5 алхам ---------------- */
 function pisaHTML(n){const P=NP[n].pisa;const saved=store.get("pisa-"+n,{});
   return `<div class="box soft"><b>«${esc(P.t)}»</b><p style="margin:8px 0 0">${md(P.c)}</p></div>
-  ${P.q.map((x,i)=>`<div class="pq"><span class="lv">${i+1}-р асуулт · түвшин ${x.l} · ${esc(x.p)}</span>${md(x.q)}<textarea data-i="${i}" placeholder="Бодолт, тайлбараа энд бич...">${esc(saved[i]||"")}</textarea>${ans(x.a)}</div>`).join("")}`}
+  ${P.q.map((x,i)=>`<div class="pq"><span class="lv">${i+1}-р асуулт · түвшин ${x.l} · ${esc(x.p)}</span>${md(x.q)}<textarea data-i="${i}" placeholder="Бодолт, тайлбараа энд бич...">${esc(saved[i]||"")}</textarea>${tans(x.a)}</div>`).join("")}`}
 function vLesson(n,tab){n=+n;const t=TOC[n];if(!t)return vHome();nav("home");store.set("m10last",n);
   const u=unitOf(n),prev=TOC[n-1]?n-1:0,next=TOC[n+1]?n+1:0;
   const pager=`<div class="pager">${prev?`<a href="#l-${prev}">‹ №${prev}. ${esc(TOC[prev])}</a>`:"<span></span>"}${next?`<a href="#l-${next}" style="text-align:right">№${next}. ${esc(TOC[next])} ›</a>`:"<span></span>"}</div>`;
@@ -1846,9 +1865,9 @@ function vLesson(n,tab){n=+n;const t=TOC[n];if(!t)return vHome();nav("home");sto
   if(tab==="life"){T.innerHTML=`<p class="mute">Бодит нөхцөлтэй даалгавар (PISA) — ${d.inP?"ангид "+({"баг":"багаар","хос":"хосоор","ганцаар":"бие даан"}[d.form]):"гэрт эсвэл давтлагад"}. Асуулт хөнгөнөөс хүнд рүү; 4-р асуултад «яагаад» гэдгийг өөрийн үгээр тайлбарла.</p>${pisaHTML(n)}`;
     const saved=store.get("pisa-"+n,{});T.querySelectorAll("textarea").forEach(x=>x.oninput=()=>{saved[x.dataset.i]=x.value;store.set("pisa-"+n,saved)})}
   if(tab==="home"){
-    T.innerHTML=`<h2 style="margin-top:0">Гарах тасалбар <span class="mute small">(3 асуулт = 3 шалгуур)</span></h2><ol class="q">${d.quiz.map((q,i)=>`<li>${md(q)}${ans(d.quizA[i])}</li>`).join("")}</ol>
-     <p class="mute small">3/3 — бэлэн · 2/3 — гэрийн даалгавраар батат · 0–1/3 — багшаасаа тусламж аваарай.</p>
-     <h2>Гэрийн даалгавар</h2><div class="box soft">${md(d.hw[0])}</div><ol class="q">${d.hw.slice(1).map((h,i)=>`<li>${md(h)}${ans(d.hwA[i])}</li>`).join("")}</ol>
+    T.innerHTML=`<h2 style="margin-top:0">Гарах тасалбар <span class="mute small">(3 асуулт = 3 шалгуур)</span></h2><ol class="q">${d.quiz.map((q,i)=>`<li>${md(q)}${tans(d.quizA[i])}</li>`).join("")}</ol>
+     <p class="mute small">${isT()?"":"Хариуг багш хичээл дээр шалгана. "}3/3 — бэлэн · 2/3 — гэрийн даалгавраар батат · 0–1/3 — багшаасаа тусламж аваарай.</p>
+     <h2>Гэрийн даалгавар</h2><div class="box soft">${md(d.hw[0])}</div><ol class="q">${d.hw.slice(1).map((h,i)=>`<li>${md(h)}${tans(d.hwA[i])}</li>`).join("")}</ol>
      <h2>Нэмэлт нөөц</h2><div class="cells">${d.links.slice(2).map(x=>`<a class="cell" href="${x[1]}" target="_blank" rel="noopener"><div class="t">${esc(x[0])}</div></a>`).join("")}</div>`;
     $("#mark").onclick=()=>{const x=done();x[n]=1;store.set("m10done",x);vLesson(n,"home")}}}
 
@@ -1920,19 +1939,41 @@ function groupTool(root,opt){opt=opt||{};
       else{st.off.has(i)?st.off.delete(i):st.off.add(i)}
       st.res=null;save();draw()})}
   draw()}
-function vGroup(){nav("teacher");app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баг, хос хуваах</h1><p class="mute">Алхам алхмаар: тоо → хэлбэр → арга → хэн сонгох → гаргах. Нэр оруулахгүй, журналын дугаараар.</p><div id="gt"></div>`;groupTool($("#gt"),{})}
+function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баг, хос хуваах</h1><p class="mute">Алхам алхмаар: тоо → хэлбэр → арга → хэн сонгох → гаргах. Нэр оруулахгүй, журналын дугаараар.</p><div id="gt"></div>`;groupTool($("#gt"),{})}
 
 /* ---------------- Багш ---------------- */
-function vTeacher(){nav("teacher");
+function vTeacher(){if(!gate())return;nav("teacher");
   app.innerHTML=`<h1>Багш</h1><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
   <h2>Хэрэгсэл</h2><div class="cells" style="--min:200px">
    <a class="cell" href="#group"><div class="k">Хуваах</div><div class="t">Баг, хос хуваах</div><div class="d">Өнгө, дүрс, тоолох, сугалаа</div></a>
    <a class="cell" href="#warm"><div class="k">Халаалт</div><div class="t">Өдрийн 5 бодлого</div></a>
    <a class="cell" href="#board-mix"><div class="k">Самбар</div><div class="t">Холимог давтлага</div></a>
    <a class="cell" href="#assess"><div class="k">А / Б</div><div class="t">Сорил, шалгалт</div></a>
-   <a class="cell" href="#scores"><div class="k">Дүн</div><div class="t">Ангийн дүн</div><div class="d">Суралцагчийн илгээсэн кодоор</div></a></div>
+   <a class="cell" href="#scores"><div class="k">Дүн</div><div class="t">Ангийн дүн</div><div class="d">Суралцагчийн илгээсэн кодоор</div></a>
+   <a class="cell" href="#reflect"><div class="k">Тэмдэглэл</div><div class="t">Багшийн эргэцүүлэл</div><div class="d">Хичээл бүрийн дараа цахимаар бөглөх</div></a>
+   <button class="cell" id="tout"><div class="k">Гарах</div><div class="t">Багшийн горимоос гарах</div><div class="d">Нийтийн компьютер дээр ажилласан бол</div></button></div>
   <h2>Заах горим — хичээлээ сонго</h2>
-  ${UNITS.map(u=>`<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span></div><div class="cells u${u.k%7}">${u.ls.map(n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<a class="cell" href="#t-${n}"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div></a>`).join("")}</div>`).join("")}`}
+  ${UNITS.map(u=>`<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span></div><div class="cells u${u.k%7}">${u.ls.map(n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<div class="cell"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}${store.get("m10ref-"+n,0)?" · ✎":""}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#t-${n}">Заах</a><a class="btn sm" href="#key-${n}">Хариу</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a></div></div>`).join("")}</div>`).join("")}`;
+  $("#tout").onclick=()=>{store.set("m10teacher",0);location.hash="#home"}}
+function vKey(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vTeacher();nav("teacher");let k=0;
+  const L=(t,a)=>a&&a.length?`<h2>${t}</h2><ol class="q">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`:"";
+  const qa=(q,a)=>`${md(q)}<div class="rvbox" style="display:block">${md(a||"")}</div>`;
+  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><div class="mute small" style="margin-top:10px">ХАРИУНЫ ТҮЛХҮҮР · ХИЧЭЭЛ №${n}</div><h1>${esc(TOC[n])}</h1>
+  <div class="row"><a class="btn sm p" href="#t-${n}">Заах горим</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a><button class="btn sm" onclick="print()">Хэвлэх</button></div>
+  ${L("Өмнөх мэдлэг сэргээх",d.rv.map(r=>qa(r[0],r[1])))}${L("Жишээ 1–3",d.ex.map(r=>qa(r[0],r[1])))}${L("Шалгах цэг",d.ck.map(r=>qa(r[0],r[1])))}
+  <h2>Бие даан бататгах (ажлын хуудас I)</h2><p class="mute small">Ангид: ${esc(d.must)}</p>${d.ws.map(w=>{const s0=k;return `<div class="lvl">${esc(w[0])}</div><ol class="q" style="--s:${s0}">${w[1].map(q=>`<li>${qa(q,d.wsA[k++])}</li>`).join("")}</ol>`}).join("")}
+  ${d.pisa?L(`Бодит нөхцөлтэй даалгавар (PISA): «${esc(d.pisa.t)}»`,d.pisa.q.map(x=>qa(x.q,x.a))):""}${L("Лаборатори / багийн даалгавар",d.labA.map(x=>md(x)))}
+  ${L("Гарах тасалбар",d.quiz.map((q,i)=>qa(q,d.quizA[i])))}${L("Гэрийн даалгавар",d.hw.slice(1).map((q,i)=>qa(q,d.hwA[i])))}`}
+function vReflect(n){if(!gate())return;nav("teacher");
+  if(n){n=+n;if(!NP[n])return vTeacher();app.innerHTML=`<a class="small" href="#reflect">‹ Бүх эргэцүүлэл</a><div class="mute small" style="margin-top:10px">БАГШИЙН ЭРГЭЦҮҮЛЭЛ · ХИЧЭЭЛ №${n}</div><h1>${esc(TOC[n])}</h1>${reflectForm(n)}<div class="row"><a class="btn" href="#key-${n}">Хариуны түлхүүр</a><a class="btn" href="#teacher">Багш</a></div>`;reflectBind(app);return}
+  const all=Object.keys(NP).map(Number).filter(x=>store.get("m10ref-"+x,0));
+  const txt=()=>all.map(x=>{const sv=store.get("m10ref-"+x,{});return `№${x}. ${TOC[x]} (${sv.d||""})\n`+REFQ(x).map((q,i)=>`${i+1}. ${q}\n   ${sv[i]||"—"}`).join("\n")}).join("\n\n");
+  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Багшийн эргэцүүлэл</h1><p class="mute">Хичээл бүрийн дараа 7 асуултад товч хариулна. Тэмдэглэл зөвхөн энэ төхөөрөмж дээр хадгалагдана. Суралцагчийг нэрээр биш, журналын дугаараар бичээрэй.</p>
+  <div class="row"><button class="btn p" id="rdl" ${all.length?"":"disabled"}>Бүгдийг файлаар татах (.txt)</button><button class="btn" id="rcp" ${all.length?"":"disabled"}>Хуулах</button><span class="mute small">Бөглөсөн: ${all.length} хичээл</span></div>
+  ${all.length?`<h2>Бөглөсөн</h2><div class="cells">${all.map(x=>{const sv=store.get("m10ref-"+x,{});return `<a class="cell" href="#reflect-${x}"><div class="k">№${x} · ${esc(sv.d||"")}</div><div class="t">${esc(TOC[x])}</div><div class="d">${esc((sv[6]||sv[1]||"").slice(0,90))}</div></a>`}).join("")}</div>`:""}
+  <h2>Хичээл сонгож бөглөх</h2><div class="cells" style="--min:90px">${Object.keys(NP).map(x=>`<a class="cell" href="#reflect-${x}"><div class="t">№${x}</div></a>`).join("")}</div>`;
+  $("#rdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt()],{type:"text/plain;charset=utf-8"}));a.download="Багшийн_эргэцүүлэл.txt";a.click()};
+  $("#rcp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt());$("#rcp").textContent="Хуулагдлаа ✓"}}
 
 /* ---------------- Заах горим: алхамчилсан схем ---------------- */
 let tTimer=null;
@@ -1958,16 +1999,16 @@ function steps(n){const d=NP[n],out=[];let t0=0;
       P("Гэрийн даалгавар",`<h2>Эргэцүүлэл, гэрийн даалгавар</h2><p>«Сэдэлжүүлэх үеийн таамаглал маань зөв байв уу? Өнөөдөр би юуг сайжруулсан бэ?»</p><div class="note">${md(d.hw[0])}</div><ol class="q">${d.hw.slice(1).map(h=>`<li>${md(h)}</li>`).join("")}</ol>`);return}
     const lab=/лаборатори|Байгуулах|хэмжилт|боловсруулах|тооцоолох/i.test(name);
     P(name,`<h2>${esc(name)}</h2>${li(lines)}${lab&&d.labA.length?`<div class="rv rvbox"><b>Хариу:</b>${li(d.labA)}</div>`:""}`,lab&&d.labA.length?1:0)});
-  out.push({s:99,nm:"Хичээлийн дараа",h:`<h2>Хичээлийн дараа <span class="mute small">10 минут</span></h2>${todo(["Ширээ, багийн хуудсыг цэгцлүүлж, баярлалаа гэж салсан","Гарах тасалбарыг түлхүүрээр шалгасан","Хамгийн олон хүн гаргасан нэг алдааг сонгосон (дараагийн хичээлийн III шатанд)","0–1/3 авсан суралцагчдыг тэмдэглэсэн (нэрийг зөвхөн өөртөө)","Багшийн эргэцүүлэл (Word файл, түлхүүрийн төгсгөл)-ийг бөглөсөн"])}<div class="row" style="margin-top:16px"><a class="btn p" href="#t-${TOC[n+1]&&!ASSESS[n+1]?n+1:n}">Дараагийн хичээл ›</a><a class="btn" href="#teacher">Жагсаалт руу</a></div>`});
+  out.push({s:99,nm:"Хичээлийн дараа",h:`<h2>Хичээлийн дараа <span class="mute small">10 минут</span></h2>${todo(["Ширээ, багийн хуудсыг цэгцлүүлж, баярлалаа гэж салсан","Гарах тасалбарыг түлхүүрээр шалгасан","Хамгийн олон хүн гаргасан нэг алдааг сонгосон (дараагийн хичээлийн III шатанд)","0–1/3 авсан суралцагчдыг тэмдэглэсэн (нэрийг зөвхөн өөртөө)","Доорх багшийн эргэцүүлэлийг бөглөсөн"])}<h2 style="margin-top:22px">Багшийн эргэцүүлэл</h2>${reflectForm(n)}<div class="row" style="margin-top:16px"><a class="btn p" href="#t-${TOC[n+1]&&!ASSESS[n+1]?n+1:n}">Дараагийн хичээл ›</a><a class="btn" href="#teacher">Жагсаалт руу</a></div>`});
   return out}
-function vTeach(n){n=+n;const d=NP[n];if(!d)return vLesson(n);nav("teacher");const sl=steps(n);const S=d.stages;
+function vTeach(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vLesson(n);nav("teacher");const sl=steps(n);const S=d.stages;
   let cur=store.get("m10t-"+n,0);if(cur>=sl.length-1)cur=0;let stage=null,left=0,run=false,show=false;const ck=store.get("m10ck-"+n,{});
   if(tTimer)clearInterval(tTimer);
   const fmt=s=>(s<0?"−":"")+Math.floor(Math.abs(s)/60)+":"+String(Math.abs(s)%60).padStart(2,"0");
   const go=i=>{cur=Math.max(0,Math.min(sl.length-1,i));show=false;store.set("m10t-"+n,cur);draw()};
   const draw=()=>{const s=sl[cur];const timed=s.s>=0&&s.s<99;
     if(s.s!==stage){stage=s.s;left=timed?S[stage][1]*60:0;run=false}
-    app.innerHTML=`<div class="tw"><div class="th"><b>№${n}. ${esc(TOC[n])}</b><span class="tag">${d.stype} · ${FORMN[d.form]}</span><a class="btn sm x" href="#teacher">Хаах ✕</a></div>
+    app.innerHTML=`<div class="tw"><div class="th"><b>№${n}. ${esc(TOC[n])}</b><span class="tag">${d.stype} · ${FORMN[d.form]}</span><a class="btn sm x" href="#key-${n}">Хариуны түлхүүр</a><a class="btn sm" href="#teacher">Хаах ✕</a></div>
      <div class="side">${sl.map((x,i)=>`<button data-i="${i}" class="${i===cur?"on":i<cur?"d":""}"><span class="c">${x.s<0?"өмнө":x.s===99?"дараа":(i&&sl[i-1].s===x.s?"":x.c)}</span><span class="n">${esc(x.nm)}</span></button>`).join("")}</div>
      <div class="main"><div class="inn ${show?"show":""}">${s.h}</div></div>
      <div class="ft"><span class="tm ${left<0?"over":""}" id="tm">${timed?fmt(left):"—"}</span>${timed?`<button class="btn sm" id="pl">${run?"Зогсоох":"Цаг эхлүүлэх"}</button><span class="mute small">${esc(S[stage][0])} · ${S[stage][1]} мин (${s.c})</span>`:""}
@@ -1976,6 +2017,7 @@ function vTeach(n){n=+n;const d=NP[n];if(!d)return vLesson(n);nav("teacher");con
     app.querySelectorAll(".side button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
     const on=app.querySelector(".side .on");if(on)on.scrollIntoView({block:"nearest"});
     app.querySelectorAll(".todo li").forEach((l,i)=>{const k=cur+"-"+i;l.classList.toggle("ck",!!ck[k]);l.onclick=()=>{ck[k]=!ck[k];store.set("m10ck-"+n,ck);l.classList.toggle("ck",!!ck[k])}});
+    reflectBind(app);
     if(s.gt&&$("#gt")){if(s.gt===1)groupTool($("#gt"),{form:d.form,gk:d.gk,n});
       else{const sv=(()=>{try{return JSON.parse(sessionStorage.getItem("m10grp-"+n))}catch(e){return null}})();
         if(sv&&sv.res)groupTool($("#gt"),{form:d.form,gk:d.gk,n});else $("#gt").innerHTML=d.form==="ганцаар"?"":`<p class="mute small">I алхамд баг, хос гаргасан бол энд «Илтгэгч сугалах» товч гарна.</p>`}}};
@@ -1985,7 +2027,7 @@ function vTeach(n){n=+n;const d=NP[n];if(!d)return vLesson(n);nav("teacher");con
 
 /* ---------------- Чиглүүлэгч ---------------- */
 function route(){const h=(location.hash||"#home").slice(1);if(tTimer&&!h.startsWith("t-")){clearInterval(tTimer);tTimer=null}document.body.classList.toggle("boardmode",/^(board-|warm)/.test(h));
-  let m;if(h==="home"||!h||h==="units")vHome();else if(h==="teacher")vTeacher();else if(h==="group")vGroup();else if(h==="found")vFoundList();
+  let m;if(h==="home"||!h||h==="units")vHome();else if(h==="teacher")vTeacher();else if(h==="group")vGroup();else if(h==="reflect")vReflect();else if(m=h.match(/^reflect-(\d+)$/))vReflect(m[1]);else if(m=h.match(/^key-(\d+)$/))vKey(m[1]);else if(h==="found")vFoundList();
   else if(m=h.match(/^u-(\d+)$/))vHome();else if(m=h.match(/^l-(\d+)(?:-(\w+))?$/))vLesson(m[1],m[2]);else if(m=h.match(/^t-(\d+)$/))vTeach(m[1]);
   else if(/^(review|level|assess|warm|scores)$/.test(h)||/^(level|test|board|found)-/.test(h)){nav(h.replace(/-.*/,"").replace("test","assess").replace(/board|warm|scores/,"teacher").replace(/found|level/,"home"));LEG.route()}
   else if(h==="lessons"||h==="videos")location.hash="#home";else if(m=h.match(/^video-(\d+)$/))location.hash="#l-"+m[1];
