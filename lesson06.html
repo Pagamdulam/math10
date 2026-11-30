@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгебрын илэрхийлэл, бутархай хураах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: top bar with three views; teacher view is a projected slide with a stage timer,
+     practice view is a level picker over a column of auto-checked items, notes view is one printable sheet. */
+  --paper:#f4f6f3; --surface:#ffffff; --ink:#1b2735; --muted:#5b6876; --line:#d6dcd8;
+  --accent:#0a5f8a; --accent-soft:#e3eff6; --exp:#c2410c;
+  --good:#2f7d3a; --good-soft:#e5f3e7; --bad:#b42323; --bad-soft:#fbe9e9;
+  --grid:rgba(10,95,138,.06);
+  --display:"Rubik","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121a22; --surface:#1a2530; --ink:#e7edf2; --muted:#9fb0bf; --line:#2c3a47;
+    --accent:#5fb3dd; --accent-soft:#183243; --exp:#fb923c;
+    --good:#6cc47a; --good-soft:#173123; --bad:#f07a7a; --bad-soft:#3a1c1e;
+    --grid:rgba(95,179,221,.06); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121a22; --surface:#1a2530; --ink:#e7edf2; --muted:#9fb0bf; --line:#2c3a47;
+  --accent:#5fb3dd; --accent-soft:#183243; --exp:#fb923c;
+  --good:#6cc47a; --good-soft:#173123; --bad:#f07a7a; --bad-soft:#3a1c1e;
+  --grid:rgba(95,179,221,.06); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+.exp{color:var(--exp);font-weight:700}
+sup.exp{font-size:.62em;line-height:0;vertical-align:.55em;margin-left:.04em}
+.mono{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:10px max(16px,3vw)}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:var(--display);font-size:18px}
+.brand span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-size:15px;text-decoration:none;color:var(--ink)}
+.tab[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+main{max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 48px}
+.view{display:none}
+.view.on{display:block}
+
+/* teacher */
+.stagebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.stage{font-family:var(--display);font-size:15px;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:4px 10px}
+.timer{display:flex;align-items:center;gap:8px;margin-left:auto}
+.clock{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock.over{color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,48px);
+  min-height:min(64vh,620px);display:flex;flex-direction:column;gap:18px;font-size:clamp(18px,2.1vw,26px)}
+.slide h2{font-size:clamp(26px,3.4vw,44px)}
+.slide .kicker{font-size:.62em;color:var(--muted);font-family:var(--body);font-weight:600;letter-spacing:.02em}
+.slide .big{font-size:1.35em;font-variant-numeric:tabular-nums}
+.slide ul{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--paper)}
+.card h3{font-size:.8em;margin-bottom:6px;color:var(--accent)}
+.rv{visibility:hidden}
+.rv.shown{visibility:visible;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.rv.shown{animation:none}}
+.steps{display:grid;gap:.4em;font-variant-numeric:tabular-nums}
+.steps div{padding:.25em .6em;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.ans{color:var(--good);font-weight:700}
+.wrong{color:var(--bad);font-weight:700}
+table.pt{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+table.pt th,table.pt td{border:1px solid var(--line);padding:.35em .5em;text-align:center}
+table.pt th{background:var(--accent-soft);font-family:var(--display);font-weight:500}
+.navrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:0;padding:0}
+.dot.cur{background:var(--accent)}
+.quote{border-left:5px solid var(--accent);padding:.4em 1em;font-style:italic;max-width:62ch}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end;font-size:.8em}
+.calc label{display:grid;gap:4px;font-size:.8em;color:var(--muted)}
+.calc input{width:7em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.calcout{font-variant-numeric:tabular-nums;font-size:1.05em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--accent-soft);padding:.05em .35em;border-radius:4px}
+.hintline{font-size:14px;color:var(--muted)}
+
+/* practice */
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.lvl{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;text-align:left;min-width:150px}
+.lvl b{display:block;font-family:var(--display);font-weight:500}
+.lvl small{color:var(--muted)}
+.lvl[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);width:0}
+.items{display:grid;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.item.ok{border-left-color:var(--good)}
+.item.no{border-left-color:var(--bad)}
+.q{font-size:19px;font-variant-numeric:tabular-nums}
+.q .n{color:var(--muted);margin-right:.4em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{flex:0 1 220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.opt{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb{font-size:15px}
+.fb.good{color:var(--good)}
+.fb.badc{color:var(--bad)}
+.sol{font-size:15px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0;font-size:15px}
+.help{font-size:14px;color:var(--muted);margin:0 0 10px}
+
+/* notes */
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,36px);max-width:900px;margin:0 auto;display:grid;gap:18px}
+.sheet h2{font-size:26px}
+.sheet h3{font-size:18px;color:var(--accent);margin-bottom:6px}
+.sheet p{margin:0;max-width:68ch}
+.sheet ol,.sheet ul{margin:0;padding-left:1.2em;display:grid;gap:.25em}
+.box{border:2px solid var(--accent);border-radius:10px;padding:12px 16px;font-size:20px;font-variant-numeric:tabular-nums}
+@media print{
+  .top,.navrow,.stagebar{display:none}
+  body{background:#fff;color:#000}
+  .view{display:none!important}
+  #notes{display:block!important}
+  .sheet{border:0;padding:0}
+}
+@media (max-width:600px){
+  .tabs{margin-left:0}
+  .timer{margin-left:0}
+  .slide{min-height:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Алгебрын илэрхийлэл, бутархай хураах</b><span>Математик · 1-р курс · 10.1д · Хичээл №6 · 80 минут</span></div>
+  <nav class="tabs" aria-label="Хэсгүүд">
+    <a class="tab" href="#teacher" data-view="teacher">Багшийн үзүүлэн</a>
+    <a class="tab" href="#practice" data-view="practice">Сурагчийн дасгал</a>
+    <a class="tab" href="#notes" data-view="notes">Товч тэмдэглэл</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ TEACHER ============ -->
+<section id="teacher" class="view" aria-label="Багшийн үзүүлэн">
+  <div class="stagebar">
+    <span class="stage" id="stageName">I. Зохион байгуулалт</span>
+    <span class="hintline">Сум товч, Space: дараагийн алхам</span>
+    <div class="timer">
+      <span class="clock" id="clock">2:00</span>
+      <button class="btn" id="timerBtn" type="button">Эхлүүлэх</button>
+      <button class="btn" id="timerReset" type="button">Дахин</button>
+    </div>
+  </div>
+  <div class="slide" id="slide" aria-live="polite"></div>
+  <div class="navrow">
+    <button class="btn" id="prev" type="button">← Өмнөх</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="full" type="button">Бүтэн дэлгэц</button>
+    <button class="btn primary" id="next" type="button">Дараах →</button>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section id="practice" class="view" aria-label="Сурагчийн дасгал">
+  <h2 style="font-size:26px;margin-bottom:6px">Сурагчийн дасгал</h2>
+  <p class="help">Өөрийн түвшнээс эхэлж, дуусмагц дараагийн түвшин рүү ахина. Илэрхийллийн асуултад зөв хувилбарыг сонгоно; тоон асуултад хариуг тоогоор бичнэ.</p>
+  <div class="levels" id="levels"></div>
+  <div class="items" id="items"></div>
+</section>
+
+<!-- ============ NOTES ============ -->
+<section id="notes" class="view" aria-label="Товч тэмдэглэл">
+  <article class="sheet">
+    <div>
+      <h2>Алгебрын илэрхийлэл, бутархай хураах: товч тэмдэглэл</h2>
+      <p style="color:var(--muted)">10.1д · Хичээл №6 · Сурах бичиг х. 21–22 · Хичээл тасалсан бол эндээс уншаад «Сурагчийн дасгал»-ын 0-Эхлэл, Суурь түвшнийг бод.</p>
+    </div>
+    <section>
+      <h3>1. Хураангуй үржүүлэхийн томьёо</h3>
+      <div class="box">(a ± b)² = a² ± 2ab + b² &nbsp;·&nbsp; (a − b)(a + b) = a² − b²</div>
+      <p style="margin-top:8px">a, b нь x<sup class="exp">1/2</sup>, x<sup class="exp">1/3</sup> байж болно: (x<sup class="exp">1/2</sup> − 1)(x<sup class="exp">1/2</sup> + 1) = x − 1; (3x<sup class="exp">1/3</sup> − 2)² = 9x<sup class="exp">2/3</sup> − 12x<sup class="exp">1/3</sup> + 4.</p>
+    </section>
+    <section>
+      <h3>2. Алгебрын бутархайг хураах</h3>
+      <ol>
+        <li>Хүртвэр, хуваарийг үржигдэхүүнд задална.</li>
+        <li>Хуваарь ≠ 0 байх нөхцөлийг бичнэ.</li>
+        <li>Ерөнхий үржигдэхүүнээр хуваана: (x² − 9)/(x² + 3x) = (x − 3)/x; x ≠ 0, x ≠ −3.</li>
+      </ol>
+    </section>
+    <section>
+      <h3>3. Түгээмэл алдаа</h3>
+      <ul>
+        <li>(x + 5)² = x² + 25 — дунд гишүүн 10x орхигдсон.</li>
+        <li>(x² + 9)/(x + 3) = x + 3 — x² + 9 задрахгүй.</li>
+        <li>(x + 6)/6 = x — нэмэгдэхүүнийг хураахгүй.</li>
+        <li>Нөхцөлөө бичихгүй орхих.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>4. Хэрэглээ</h3>
+      <ul>
+        <li>Талбайн өөрчлөлт: (x + 3)² − x² = 6x + 9.</li>
+        <li>Excel: =(A1+5)^2-(A1-5)^2 ба =20*A1 үргэлж тэнцүү.</li>
+        <li>Цээжээр тооцоолох: 51 · 49 = 50² − 1 = 2499.</li>
+      </ul>
+    </section>
+</article>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- tiny storage ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- views ---------- */
+const views=["teacher","practice","notes"];
+function showView(){
+  let v=(location.hash||"#teacher").slice(1);
+  if(!views.includes(v)) v="teacher";
+  views.forEach(n=>document.getElementById(n).classList.toggle("on",n===v));
+  document.querySelectorAll(".tab").forEach(t=>{
+    if(t.dataset.view===v) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");});
+}
+window.addEventListener("hashchange",showView);
+
+/* ---------- exact fractions (BigInt) ---------- */
+function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a}
+function frac(n,d){if(d===0n) return null; if(d<0n){n=-n;d=-d} const g=gcd(n,d)||1n; return {n:n/g,d:d/g}}
+function parseFrac(s){
+  s=s.trim().replace(/−/g,"-").replace(",",".");
+  let m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/); if(m) return frac(BigInt(m[1]),BigInt(m[2]));
+  m=s.match(/^(-?)(\d*)\.(\d+)$/); if(m){const den=10n**BigInt(m[3].length); return frac(BigInt(m[1]+(m[2]||"0")+m[3]),den)}
+  m=s.match(/^-?\d+$/); if(m) return frac(BigInt(s),1n);
+  return null;
+}
+function fpow(f,e){
+  if(e===0) return f.n===0n?null:{n:1n,d:1n};
+  let b=e<0?(f.n===0n?null:frac(f.d,f.n)):f; if(!b) return null;
+  const k=BigInt(Math.abs(e)); return frac(b.n**k,b.d**k);
+}
+function fstr(f){return f.d===1n?f.n.toString():`${f.n}/${f.d}`}
+
+/* ---------- answer parser: numbers, + - * / ( ) and 10^k only ---------- */
+const SUP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
+function normalize(s){
+  s=s.trim().toLowerCase().replace(/\s+/g,"");
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>"^"+m.split("").map(c=>SUP[c]).join(""));
+  s=s.replace(/−|–/g,"-").replace(/[·×x∙]/g,"*").replace(/:/g,"/").replace(/,/g,".");
+  return s;
+}
+function evalAnswer(raw){
+  let s=normalize(raw); if(!s) return null;
+  if(/e/.test(s)){const v=Number(s);return isFinite(v)?v:null}
+  // only 10 may be raised to a power
+  const pw=s.match(/(\d+(?:\.\d+)?)\^/g)||[];
+  if(pw.some(p=>p!=="10^")) return "pow";
+  let i=0;
+  function num(){const m=s.slice(i).match(/^\d+(?:\.\d+)?/); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0])}
+  function atom(){
+    if(s[i]==="-"){i++;return -atom()}
+    if(s[i]==="+"){i++;return atom()}
+    let v; if(s[i]==="("){i++;v=expr();if(s[i]!==")")throw 0;i++} else v=num();
+    if(s[i]==="^"){i++;let sign=1;if(s[i]==="-"){sign=-1;i++}else if(s[i]==="+"){i++} const e=num()*sign; v=Math.pow(v,e)}
+    return v;
+  }
+  function term(){let v=atom();while(s[i]==="*"||s[i]==="/"){const op=s[i++];const r=atom();v=op==="*"?v*r:v/r}return v}
+  function expr(){let v=term();while(s[i]==="+"||s[i]==="-"){const op=s[i++];const r=term();v=op==="+"?v+r:v-r}return v}
+  try{const v=expr(); if(i!==s.length) return null; return isFinite(v)?v:null}catch(e){return null}
+}
+
+function isStd(raw){
+  const s=normalize(raw);
+  return /^-?[1-9](\.\d+)?\*10\^[+-]?\d+$/.test(s)||/^-?[1-9](\.\d+)?e[+-]?\d+$/.test(s)||/^10\^[+-]?\d+$/.test(s);
+}
+function same(a,b){return Math.abs(a-b)<=1e-9*Math.abs(b)||Math.abs(a-b)<1e-15}
+
+/* ---------- slides ---------- */
+const STAGES={I:["I. Зохион байгуулалт, хос бүрдүүлэх",2],II:["II. Ёс зүйн минут",1],III:["III. Өмнөх мэдлэг сэргээх",6],IV:["IV. Сэдэлжүүлэх",3],V:["V. Шинэ мэдлэг (загварчлах)",20],VI:["VI. Бие даан бататгах",15],VII:["VII. Бодит нөхцөлтэй даалгавар (PISA)",20],VIII:["VIII. Танилцуулга, үнэлгээ",7],IX:["IX. Дүгнэх, гарах тасалбар",6]};
+const E=(t)=>`<sup class="exp">${t}</sup>`;
+const slides=[
+
+ {st:"I",html:`<span class="kicker">10.1д · Хичээл №6 · хос: багш урьдчилан хослуулна</span>
+   <h2>Бүхэл ба рационал илтгэгчтэй алгебрын илэрхийлэл, алгебрын бутархайг хураах</h2>
+   <div class="card"><h3>Өнөөдрийн амжилтын шалгуур</h3><ul>
+   <li>Би (x${E("1/2")} − 1)(x${E("1/2")} + 1) зэрэг илэрхийллийг томьёогоор хялбарчилж чадна.</li>
+   <li>Би (x² − 9)/(x² + 3x) зэрэг бутархайг хураагаад нөхцөлийг бичиж чадна.</li>
+   <li>Би талбайн өөрчлөлтийг илэрхийллээр загварчилж, алдааг илрүүлж чадна.</li></ul></div>`},
+ {st:"II",html:`<span class="kicker">Ёс зүйн минут</span><h2>«Төстэй ба ялгаатай»</h2>
+   <p class="quote">Зөвхөн төстэй гишүүдийг нэгтгэж болдог: x² ба x-ийг нэмэхгүй. Харин хүмүүс ялгаатай ч нэг зорилгоор хамтарч чаддаг.</p>
+   <p class="rv">Асуулт: Надаас өөр давуу талтай хүнтэй хамтрахын ашиг юу вэ?</p>`},
+ {st:"III",html:`<span class="kicker">Сэргээх · 4 минут · дэвтэртээ бие даан бод</span><h2>Үржүүлж, хялбарчил</h2>
+   <div class="cols big">
+    <div class="card">(x + 3)(x − 2) = <span class="rv ans">x² + x − 6</span></div>
+    <div class="card">2x(x − 4) = <span class="rv ans">2x² − 8x</span></div>
+    <div class="card">x³ · x⁴ = <span class="rv ans">x⁷</span></div></div>`},
+ {st:"IV",html:`<span class="kicker">Асуудал · 1 минут таамагла</span><h2>Талбай өөрчлөгдөх үү?</h2>
+   <p>Квадрат хашааны тал x м. Нэг талыг 3 м уртасгаж, нөгөөг 3 м богиносговол талбай нь өөрчлөгдөх үү?</p>
+   <div class="steps big"><div class="rv">(x + 3)(x − 3) = x² − 9</div><div class="rv ans">9 м²-аар багасна!</div></div>
+   <p class="rv">x = 10 үед: 13 · 7 = 91, харин 10 · 10 = 100.</p>`},
+ {st:"V",html:`<span class="kicker">Гол санаа · хураангуй үржүүлэхийн томьёо</span><h2>Гурван томьёо</h2>
+   <div class="cols big"><div class="card">(a + b)² = a² + 2ab + b²</div><div class="card">(a − b)² = a² − 2ab + b²</div><div class="card">(a − b)(a + b) = a² − b²</div></div>
+   <div style="display:grid;grid-template-columns:3fr 1fr;grid-template-rows:3fr 1fr;width:min(260px,60%);aspect-ratio:1;gap:3px;font-size:.7em;text-align:center" class="rv">
+    <div style="background:var(--accent-soft);display:grid;place-items:center">a²</div><div style="background:var(--good-soft);display:grid;place-items:center">ab</div>
+    <div style="background:var(--good-soft);display:grid;place-items:center">ab</div><div style="background:var(--bad-soft);display:grid;place-items:center">b²</div></div>
+   <p class="rv">a ба b нь x${E("1/2")}, x${E("1/3")} байж болно: (x${E("1/2")} − 1)(x${E("1/2")} + 1) = x − 1.</p>`},
+ {st:"V",html:`<span class="kicker">Алгоритм</span><h2>Алгебрын бутархайг хураах</h2>
+   <div class="steps"><div>1. Хүртвэр, хуваарийг үржигдэхүүнд задлана</div><div class="rv">2. Хуваарь ≠ 0 байх нөхцөлийг бичнэ</div><div class="rv">3. Ерөнхий үржигдэхүүнээр хуваана</div></div>
+   <p class="rv"><span class="wrong">Анхаар:</span> зөвхөн <b>үржигдэхүүнийг</b> хураана, нэмэгдэхүүнийг хураахгүй.</p>`},
+ {st:"V",html:`<span class="kicker">Жишээ 1 · багш бодож, чангаар тайлбарлана</span><h2>(x − 3)²</h2>
+   <div class="steps big"><div class="rv">= x² − 2 · x · 3 + 3²</div><div class="rv ans">= x² − 6x + 9</div></div>`},
+ {st:"V",html:`<span class="kicker">Жишээ 2 · анги хамтдаа</span><h2>(3x${E("1/3")} − 2)²</h2>
+   <div class="steps big"><div class="rv">= (3x${E("1/3")})² − 2 · 3x${E("1/3")} · 2 + 2²</div><div class="rv">(x${E("1/3")})² = x${E("2/3")}</div><div class="rv ans">= 9x${E("2/3")} − 12x${E("1/3")} + 4</div></div>`},
+ {st:"V",html:`<span class="kicker">Жишээ 3 · хосоороо бодоод тулга</span><h2>(x² − 9) / (x² + 3x)-ийг хураа</h2>
+   <div class="steps big"><div class="rv">= (x − 3)(x + 3) / (x(x + 3))</div><div class="rv">Нөхцөл: x ≠ 0, x ≠ −3</div><div class="rv ans">= (x − 3) / x</div></div>
+   <div class="card rv"><h3>Хурдан дууссан бол</h3>(x² − 4x)/(x² − 16) = <span class="ans">x/(x + 4); x ≠ ±4</span></div>`},
+ {st:"V",html:`<span class="kicker">Үнэн үү, худал уу? Хосоороо ярилц</span><h2>Түгээмэл алдаа</h2>
+   <div class="cols">
+    <div class="card"><div class="big">(x + 5)² = x² + 25</div><p class="rv"><span class="wrong">Буруу.</span> Дунд гишүүн 10x орхигдсон</p></div>
+    <div class="card"><div class="big">(x² + 9)/(x + 3) = x + 3</div><p class="rv"><span class="wrong">Буруу.</span> x² + 9 задрахгүй</p></div>
+    <div class="card"><div class="big">(x + 6)/6 = x</div><p class="rv"><span class="wrong">Буруу.</span> Нэмэгдэхүүнийг хураахгүй</p></div>
+    <div class="card"><div class="big">(x² − 9)/(x − 3) = x + 3, нөхцөлгүй</div><p class="rv"><span class="wrong">Дутуу.</span> x ≠ 3 гэж бичнэ</p></div></div>`},
+ {st:"V",html:`<span class="kicker">Шалгах цэг · 3 минут</span><h2>Хоёр хурдан асуулт</h2>
+   <div class="cols big"><div class="card">(√a − √b)(√a + √b) = <span class="rv ans">a − b</span></div>
+   <div class="card">(x² − 4x)/(x² − 16) = <span class="rv ans">x/(x + 4); x ≠ ±4</span></div></div>`},
+ {st:"V",html:`<span class="kicker">Мэргэжлийн холбоо · Excel</span><h2>Томьёо хялбарчлах нь тооцоог хурдасгана</h2>
+   <div class="cols"><div class="card"><h3>Excel</h3>B1: <code>=(A1+5)^2-(A1-5)^2</code><br>C1: <code>=20*A1</code><br><span class="rv">Хоёулаа ижил: (x + 5)² − (x − 5)² = 20x</span></div>
+   <div class="card"><h3>Шалгагч</h3>x-д утга өгөөд хоёр томьёог харьцуул.</div></div>
+   <div class="calc" id="calc"><label for="cb">x<input id="cb" value="3" inputmode="decimal"></label><div class="calcout" id="co"></div></div>`},
+ {st:"VI",html:`<span class="kicker">Бие даан бататгах · 15 минут</span><h2>Ажлын хуудас — I хэсэг</h2>
+   <div class="cols">
+    <div class="card"><h3>Заавал</h3>№1–6: Сэргээх → Дадлага 1 → Дадлага 2</div>
+    <div class="card"><h3>Түрүүлж дууссан</h3>★ №7–8 сорилт, Excel даалгавар</div>
+    <div class="card"><h3>Компьютер, утсаар</h3>«Сурагчийн дасгал» хэсэг</div></div>
+   <p>Хосын үүрэг: <b>А</b> бодож тайлбарлана, <b>Б</b> шалгана; бодлого бүрт солино.</p>`},
+ {st:"VII",html:`<span class="kicker">Бодит нөхцөлтэй даалгавар (PISA) · хосоор</span><h2>«Спорт талбайг томсгох»</h2>
+   <p style="font-size:.8em">Сургуулийн квадрат хэлбэрийн спорт талбайн тал x м. Талбайн тал бүрийг 3 м-ээр уртасгахаар болжээ.</p>
+   <ol style="display:grid;gap:.45em;font-size:.78em">
+    <li>Шинэ талбайн талбайг x-ээр илэрхийлж, хаалтгүй бич. <span class="rv ans">(x + 3)² = x² + 6x + 9</span></li>
+    <li>Талбай хэдэн м²-аар нэмэгдэх вэ? x = 20 үед? <span class="rv ans">6x + 9; 129 м²</span></li>
+    <li>Талбай x² − 9 м², нэг тал (x − 3) м. Нөгөө тал? <span class="rv ans">x + 3 (x &gt; 3)</span></li>
+    <li>Номин «9 м²-аар л нэмэгдэнэ» гэв. Яагаад буруу вэ? <span class="rv ans">Хоёр x × 3 тэгш өнцөгт + 3 × 3 квадрат = 6x + 9</span></li></ol>`},
+ {st:"VIII",html:`<span class="kicker">Танилцуулга, үнэлгээ · 7 минут</span><h2>Хоёр хос самбарт гарна</h2>
+   <div class="cols"><div class="card"><h3>Танилцуулга</h3>3–4-р асуултын бодолтоо зургаар тайлбарлана.</div>
+   <div class="card"><h3>Үнэлгээ</h3>«2 од, 1 хүсэл». Алдаагаа өөр өнгөөр засна.</div></div>`},
+ {st:"IX",html:`<span class="kicker">Гарах тасалбар · 4 минут</span><h2>Гурван асуулт</h2>
+   <ol style="display:grid;gap:.5em;font-size:.85em">
+    <li>(x − 7)(x + 7) <span class="rv ans">= x² − 49</span></li>
+    <li>(x² − 6x)/(x² − 36)-г хураа. <span class="rv ans">x/(x + 6); x ≠ ±6</span></li>
+    <li>(x + 5)² = x² + 25 гэсэн бодолтод ямар алдаа байна вэ? <span class="rv ans">10x орхигдсон: x² + 10x + 25</span></li></ol>`},
+ {st:"IX",html:`<span class="kicker">Дүгнэлт</span><h2>Талбай өөрчлөгдсөн үү?</h2>
+   <div class="cols"><div class="card"><h3>Өөрийгөө үнэл</h3><ul><li>Томьёогоор хялбарчилж чадна</li><li>Бутархайг хураагаад нөхцөлөө бичиж чадна</li><li>Талбайн өөрчлөлтийг загварчилж чадна</li></ul></div>
+   <div class="card"><h3>Гэрийн даалгавар (IV хэсэг)</h3><ul><li>(x − 5)²; (3a + 2)(3a − 2)</li><li>(m${E("1/2")} − 1)(m${E("1/2")} + 1); (2x + 10)/(x² − 25)</li><li>★ (x² − 25)/(x − 5); (y + 6)/(y² − 36)</li></ul></div></div>`}
+
+];
+
+let cur=0, step=0;
+const slideEl=document.getElementById("slide"), dotsEl=document.getElementById("dots");
+slides.forEach((s,i)=>{const b=document.createElement("button");b.className="dot";b.type="button";
+  b.setAttribute("aria-label",`Слайд ${i+1}`);b.addEventListener("click",()=>go(i));dotsEl.appendChild(b)});
+function rvs(){return slideEl.querySelectorAll(".rv")}
+function render(){
+  const s=slides[cur];
+  slideEl.innerHTML=s.html; step=0;
+  dotsEl.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("cur",i===cur));
+  document.getElementById("prev").disabled=cur===0;
+  setStage(s.st);
+  updNext();
+  if(slideEl.querySelector("#calc")) initCalc();
+}
+function updNext(){
+  const left=rvs().length-step;
+  const nb=document.getElementById("next");
+  nb.textContent=left>0?"Дараагийн алхам ↓":"Дараах →";
+  nb.disabled=left<=0&&cur===slides.length-1;
+}
+function advance(){
+  const r=rvs();
+  if(step<r.length){r[step].classList.add("shown");step++;updNext();return}
+  if(cur<slides.length-1) go(cur+1);
+}
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));render();store.set("ab06-slide",cur)}
+document.getElementById("next").addEventListener("click",advance);
+document.getElementById("prev").addEventListener("click",()=>go(cur-1));
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("teacher").classList.contains("on")) return;
+  if(e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();advance()}
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
+});
+document.getElementById("full").addEventListener("click",()=>{
+  const el=document.getElementById("teacher");
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen().catch(()=>{}) }catch(e){}
+});
+
+/* timer */
+let stageKey=null, remain=0, ticking=null;
+const clock=document.getElementById("clock"), tbtn=document.getElementById("timerBtn");
+function fmt(sec){const neg=sec<0;sec=Math.abs(sec);return (neg?"−":"")+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function paint(){clock.textContent=fmt(remain);clock.classList.toggle("over",remain<0)}
+function setStage(k){
+  document.getElementById("stageName").textContent=STAGES[k][0]+" · "+STAGES[k][1]+" мин";
+  if(k!==stageKey){stageKey=k;remain=STAGES[k][1]*60;paint()}
+}
+tbtn.addEventListener("click",()=>{
+  if(ticking){clearInterval(ticking);ticking=null;tbtn.textContent="Үргэлжлүүлэх"}
+  else{ticking=setInterval(()=>{remain--;paint()},1000);tbtn.textContent="Зогсоох"}
+});
+document.getElementById("timerReset").addEventListener("click",()=>{remain=STAGES[stageKey][1]*60;paint()});
+
+/* power calculator */
+function initCalc(){
+  const b=document.getElementById("cb"), o=document.getElementById("co");
+  function upd(){
+    const x=Number(b.value.trim().replace(",","."));
+    if(b.value.trim()===""||!isFinite(x)){o.innerHTML='<span class="wrong">x-д тоо бич.</span>';return}
+    const l=(x+5)**2-(x-5)**2, r=20*x, f=v=>Number(v.toPrecision(12)).toString().replace(".",",");
+    o.innerHTML=`(x + 5)² − (x − 5)² = <b>${f(l)}</b> &nbsp;·&nbsp; 20x = <b>${f(r)}</b> &nbsp; ${Math.abs(l-r)<1e-9?'<span class="ans">тэнцүү ✓</span>':''}`;
+  }
+  b.addEventListener("input",upd); upd();
+}
+
+/* ---------- practice ---------- */
+const L=[
+
+ {id:"l0",name:"0-Эхлэл",who:"Бүх сурагч эхэлнэ",items:[
+  {q:"(x + 2)(x + 5)",opts:["x² + 7x + 10","x² + 10","x² + 7x + 7","x² + 10x + 7"],c:0,s:"x² + 5x + 2x + 10 = x² + 7x + 10"},
+  {q:"3x² − 5x + x² + 2x",opts:["4x² − 3x","x²","4x² − 7x","3x² − 3x"],c:0,s:"Төстэй гишүүд: 3x² + x² = 4x², −5x + 2x = −3x"},
+  {q:"x³ · x⁴",opts:["x⁷","x¹²","2x⁷","x"],c:0,s:"Илтгэгчийг нэмнэ"},
+  {q:"51 · 49 = (50 + 1)(50 − 1) — хялбар аргаар бод",a:2499,h:"(a + b)(a − b) = a² − b²",s:"2500 − 1 = 2499"},
+  {q:"99² = (100 − 1)² — хялбар аргаар бод",a:9801,h:"(a − b)² = a² − 2ab + b²",s:"10000 − 200 + 1 = 9801"}]},
+ {id:"l1",name:"Суурь",who:"Томьёо хэрэглэх",items:[
+  {q:"(x + 4)²",opts:["x² + 8x + 16","x² + 16","x² + 4x + 16","x² + 8x + 8"],c:0,s:"x² + 2 · 4x + 4²"},
+  {q:"(2x − 1)(2x + 1)",opts:["4x² − 1","2x² − 1","4x² + 1","4x² − 4x − 1"],c:0,s:"(2x)² − 1²"},
+  {q:"(x − 3)²",opts:["x² − 6x + 9","x² − 9","x² + 6x + 9","x² − 3x + 9"],c:0,s:"x² − 2 · 3x + 9"},
+  {q:"(√a − √b)(√a + √b)",opts:["a − b","a + b","a² − b²","√(a − b)"],c:0,s:"(√a)² − (√b)²"},
+  {q:"(x − 7)(x + 7), x = 10 үед утга",a:51,h:"Эхлээд x² − 49 гэж хялбарчил.",s:"100 − 49 = 51"}]},
+ {id:"l2",name:"Дунд",who:"Рационал илтгэгч, хураах",items:[
+  {q:"(x^(1/2) + 3)(x^(1/2) − 3)",opts:["x − 9","x² − 9","x − 3","x + 9"],c:0,s:"(x^(1/2))² − 3² = x − 9"},
+  {q:"(x^(1/2) − 1)(x^(1/2) + 1), x = 9 үед",a:8,h:"Хялбарчилбал x − 1.",s:"9 − 1 = 8"},
+  {q:"(x² − 25)/(x² − 5x)-ийг хураа",opts:["(x + 5)/x; x ≠ 0, x ≠ 5","x + 5","(x − 5)/x","5/x"],c:0,s:"(x − 5)(x + 5)/(x(x − 5))"},
+  {q:"(x² − 9)/(x² + 3x)-ийг хураа",opts:["(x − 3)/x; x ≠ 0, x ≠ −3","x − 3","(x + 3)/x","−3/x"],c:0,s:"(x − 3)(x + 3)/(x(x + 3))"},
+  {q:"(3x^(1/3) − 2)²",opts:["9x^(2/3) − 12x^(1/3) + 4","9x^(2/3) + 4","3x^(2/3) − 12x^(1/3) + 4","9x^(1/9) − 12x^(1/3) + 4"],c:0,s:"(3x^(1/3))² − 2 · 3x^(1/3) · 2 + 4"}]},
+ {id:"l3",name:"Ахисан",who:"★ Сорилт",items:[
+  {q:"(a^(1/2) + b^(1/2))² − 2(ab)^(1/2)",opts:["a + b","a − b","a + b + 2√(ab)","(a + b)²"],c:0,s:"a + 2(ab)^(1/2) + b − 2(ab)^(1/2) = a + b"},
+  {q:"«(x² + 9)/(x + 3) = x + 3» — алдаа юу вэ?",opts:["x² + 9 задрахгүй тул хураахгүй","Алдаагүй","x − 3 гарна","Хуваарь нь x − 3 байх ёстой"],c:0,s:"(x + 3)² = x² + 6x + 9 ≠ x² + 9"},
+  {q:"(x + 5)² − (x − 5)², x = 3 үед",a:60,h:"Хялбарчилбал 20x.",s:"20 · 3 = 60"},
+  {q:"(x² − 4x)/(x² − 16)-г хураа",opts:["x/(x + 4); x ≠ ±4","x/4","−4x/16","(x − 4)/(x + 4)"],c:0,s:"x(x − 4)/((x − 4)(x + 4))"},
+  {q:"(2x + 10)/(x² − 25)-г хураа",opts:["2/(x − 5); x ≠ ±5","2/(x + 5)","(2x + 10)/(x − 5)","1/(x − 5)"],c:0,s:"2(x + 5)/((x − 5)(x + 5))"}]},
+ {id:"l4",name:"Хэрэглээ",who:"«Спорт талбайг томсгох»",items:[
+  {q:"Квадрат талбайн тал x м-ийг 3 м-ээр уртасгав. Шинэ талбай:",opts:["x² + 6x + 9","x² + 9","x² + 3x + 9","x² + 6x + 3"],c:0,s:"(x + 3)² = x² + 6x + 9"},
+  {q:"Талбайн өсөлт 6x + 9. x = 20 үед хэдэн м²-аар нэмэгдэх вэ?",a:129,h:"6 · 20 + 9",s:"129 м²"},
+  {q:"Талбай x² − 9 м², нэг тал (x − 3) м. Нөгөө тал:",opts:["x + 3","x − 3","x² − 3","9"],c:0,s:"(x − 3)(x + 3)/(x − 3) = x + 3, x > 3"},
+  {q:"«Тал бүрийг 3 м-ээр уртасгавал талбай 9 м²-аар л нэмэгдэнэ» — зөв үү?",opts:["Буруу: 6x + 9-өөр нэмэгдэнэ","Зөв","Буруу: 3x-ээр нэмэгдэнэ","Буруу: 6x-ээр нэмэгдэнэ"],c:0,s:"Хоёр x × 3 тэгш өнцөгт ба 3 × 3 квадрат"}]},
+ {id:"l5",name:"Гарах тасалбар",who:"Хичээлийн төгсгөлд",items:[
+  {q:"(x − 7)(x + 7)",opts:["x² − 49","x² + 49","x² − 14x + 49","x − 49"],c:0,s:"x² − 7²"},
+  {q:"(x² − 6x)/(x² − 36)-г хураа",opts:["x/(x + 6); x ≠ ±6","x/6","(x − 6)/(x + 6)","−6x/36"],c:0,s:"x(x − 6)/((x − 6)(x + 6))"},
+  {q:"(x + 5)² = x² + 25 бодолтын алдаа:",opts:["10x орхигдсон","Алдаагүй","25 биш 10 байна","x² биш 2x байна"],c:0,s:"(x + 5)² = x² + 10x + 25"}]}
+
+];
+let done=store.get("ab06-done",{});
+let curL=store.get("ab06-level","l0");
+const levelsEl=document.getElementById("levels"), itemsEl=document.getElementById("items");
+function key(l,i){return l+"-"+i}
+function paintLevels(){
+  levelsEl.innerHTML="";
+  L.forEach(l=>{
+    const n=l.items.filter((_,i)=>done[key(l.id,i)]).length;
+    const b=document.createElement("button");b.type="button";b.className="lvl";b.setAttribute("aria-pressed",String(l.id===curL));
+    b.innerHTML=`<b>${l.name}</b><small>${l.who} · ${n}/${l.items.length}</small><div class="meter"><i style="width:${100*n/l.items.length}%"></i></div>`;
+    b.addEventListener("click",()=>{curL=l.id;store.set("ab06-level",curL);paintLevels();paintItems()});
+    levelsEl.appendChild(b);
+  });
+}
+function paintItems(){
+  const l=L.find(x=>x.id===curL); itemsEl.innerHTML="";
+  l.items.forEach((it,i)=>{
+    const k=key(l.id,i), box=document.createElement("div"); box.className="item"+(done[k]?" ok":"");
+    let tries=0;
+    box.innerHTML=`<div class="q"><span class="n">${i+1}.</span>${it.q}</div>`;
+    const fb=document.createElement("div"); fb.className="fb"; fb.setAttribute("aria-live","polite");
+    const sol=document.createElement("div"); sol.className="sol"; sol.hidden=true; sol.textContent="Бодолт: "+it.s;
+    const solBtn=document.createElement("button"); solBtn.type="button"; solBtn.className="link"; solBtn.textContent="Бодолтыг харах"; solBtn.hidden=true;
+    solBtn.addEventListener("click",()=>{sol.hidden=false;solBtn.hidden=true});
+    function result(ok){
+      if(ok){done[k]=true;store.set("ab06-done",done);box.className="item ok";fb.className="fb good";fb.textContent="Зөв!";sol.hidden=false;solBtn.hidden=true;paintLevels()}
+      else{tries++;box.className="item no";fb.className="fb badc";
+        fb.textContent=tries===1&&it.h?"Дахин оролдоорой. Сануулга: "+it.h:"Дахин оролдоорой.";
+        if(tries>=2) solBtn.hidden=false;}
+    }
+    if(it.opts){
+      const row=document.createElement("div"); row.className="row";
+      it.opts.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=["А","Б","В","Г"][j]+") "+o;
+        b.addEventListener("click",()=>{if(j===it.c){b.classList.add("right");result(true)}else{b.classList.add("bad");result(false)}});row.appendChild(b)});
+      box.appendChild(row);
+    }else{
+      const row=document.createElement("form"); row.className="row";
+      const id="in-"+k;
+      row.innerHTML=`<label for="${id}" class="hintline">Хариу:</label><input id="${id}" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Шалгах</button>`;
+      row.addEventListener("submit",ev=>{ev.preventDefault();
+        const v=evalAnswer(row.querySelector("input").value);
+        if(v==="pow"){fb.className="fb badc";fb.textContent="Зэргийн утгыг тооцоолж бич (зөвхөн 10^k хэлбэр зөвшөөрнө).";return}
+        if(v===null){fb.className="fb badc";fb.textContent="Хариугаа 7, 1/8, 0,125 эсвэл 10^-5 хэлбэрээр бич.";return}
+        if(same(v,it.a)&&it.std&&!isStd(row.querySelector("input").value)){fb.className="fb badc";fb.textContent="Утга зөв, гэхдээ стандарт дүрсээр (a·10^n, 1 ≤ a < 10) бичнэ үү.";return}
+        result(same(v,it.a));});
+      box.appendChild(row);
+    }
+    box.appendChild(fb); box.appendChild(solBtn); box.appendChild(sol);
+    if(done[k]){fb.className="fb good";fb.textContent="Өмнө нь зөв бодсон.";sol.hidden=false}
+    itemsEl.appendChild(box);
+  });
+  const reset=document.createElement("button");reset.type="button";reset.className="link";reset.textContent="Энэ түвшнийг дахин эхлүүлэх";
+  reset.addEventListener("click",()=>{l.items.forEach((_,i)=>delete done[key(l.id,i)]);store.set("ab06-done",done);paintLevels();paintItems()});
+  itemsEl.appendChild(reset);
+}
+
+/* ---------- start ---------- */
+cur=Math.min(store.get("ab06-slide",0),slides.length-1);
+render(); paintLevels(); paintItems(); showView();
+})();
+</script>
+</body>
+</html>

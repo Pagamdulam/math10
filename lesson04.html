@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тооны стандарт дүрс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: top bar with three views; teacher view is a projected slide with a stage timer,
+     practice view is a level picker over a column of auto-checked items, notes view is one printable sheet. */
+  --paper:#f4f6f3; --surface:#ffffff; --ink:#1b2735; --muted:#5b6876; --line:#d6dcd8;
+  --accent:#0a5f8a; --accent-soft:#e3eff6; --exp:#c2410c;
+  --good:#2f7d3a; --good-soft:#e5f3e7; --bad:#b42323; --bad-soft:#fbe9e9;
+  --grid:rgba(10,95,138,.06);
+  --display:"Rubik","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121a22; --surface:#1a2530; --ink:#e7edf2; --muted:#9fb0bf; --line:#2c3a47;
+    --accent:#5fb3dd; --accent-soft:#183243; --exp:#fb923c;
+    --good:#6cc47a; --good-soft:#173123; --bad:#f07a7a; --bad-soft:#3a1c1e;
+    --grid:rgba(95,179,221,.06); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121a22; --surface:#1a2530; --ink:#e7edf2; --muted:#9fb0bf; --line:#2c3a47;
+  --accent:#5fb3dd; --accent-soft:#183243; --exp:#fb923c;
+  --good:#6cc47a; --good-soft:#173123; --bad:#f07a7a; --bad-soft:#3a1c1e;
+  --grid:rgba(95,179,221,.06); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+.exp{color:var(--exp);font-weight:700}
+sup.exp{font-size:.62em;line-height:0;vertical-align:.55em;margin-left:.04em}
+.mono{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:10px max(16px,3vw)}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:var(--display);font-size:18px}
+.brand span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-size:15px;text-decoration:none;color:var(--ink)}
+.tab[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+main{max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 48px}
+.view{display:none}
+.view.on{display:block}
+
+/* teacher */
+.stagebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.stage{font-family:var(--display);font-size:15px;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:4px 10px}
+.timer{display:flex;align-items:center;gap:8px;margin-left:auto}
+.clock{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock.over{color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,48px);
+  min-height:min(64vh,620px);display:flex;flex-direction:column;gap:18px;font-size:clamp(18px,2.1vw,26px)}
+.slide h2{font-size:clamp(26px,3.4vw,44px)}
+.slide .kicker{font-size:.62em;color:var(--muted);font-family:var(--body);font-weight:600;letter-spacing:.02em}
+.slide .big{font-size:1.35em;font-variant-numeric:tabular-nums}
+.slide ul{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--paper)}
+.card h3{font-size:.8em;margin-bottom:6px;color:var(--accent)}
+.rv{visibility:hidden}
+.rv.shown{visibility:visible;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.rv.shown{animation:none}}
+.steps{display:grid;gap:.4em;font-variant-numeric:tabular-nums}
+.steps div{padding:.25em .6em;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.ans{color:var(--good);font-weight:700}
+.wrong{color:var(--bad);font-weight:700}
+table.pt{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+table.pt th,table.pt td{border:1px solid var(--line);padding:.35em .5em;text-align:center}
+table.pt th{background:var(--accent-soft);font-family:var(--display);font-weight:500}
+.navrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:0;padding:0}
+.dot.cur{background:var(--accent)}
+.quote{border-left:5px solid var(--accent);padding:.4em 1em;font-style:italic;max-width:62ch}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end;font-size:.8em}
+.calc label{display:grid;gap:4px;font-size:.8em;color:var(--muted)}
+.calc input{width:7em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.calcout{font-variant-numeric:tabular-nums;font-size:1.05em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--accent-soft);padding:.05em .35em;border-radius:4px}
+.hintline{font-size:14px;color:var(--muted)}
+
+/* practice */
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.lvl{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;text-align:left;min-width:150px}
+.lvl b{display:block;font-family:var(--display);font-weight:500}
+.lvl small{color:var(--muted)}
+.lvl[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);width:0}
+.items{display:grid;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.item.ok{border-left-color:var(--good)}
+.item.no{border-left-color:var(--bad)}
+.q{font-size:19px;font-variant-numeric:tabular-nums}
+.q .n{color:var(--muted);margin-right:.4em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{flex:0 1 220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.opt{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb{font-size:15px}
+.fb.good{color:var(--good)}
+.fb.badc{color:var(--bad)}
+.sol{font-size:15px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0;font-size:15px}
+.help{font-size:14px;color:var(--muted);margin:0 0 10px}
+
+/* notes */
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,36px);max-width:900px;margin:0 auto;display:grid;gap:18px}
+.sheet h2{font-size:26px}
+.sheet h3{font-size:18px;color:var(--accent);margin-bottom:6px}
+.sheet p{margin:0;max-width:68ch}
+.sheet ol,.sheet ul{margin:0;padding-left:1.2em;display:grid;gap:.25em}
+.box{border:2px solid var(--accent);border-radius:10px;padding:12px 16px;font-size:20px;font-variant-numeric:tabular-nums}
+@media print{
+  .top,.navrow,.stagebar{display:none}
+  body{background:#fff;color:#000}
+  .view{display:none!important}
+  #notes{display:block!important}
+  .sheet{border:0;padding:0}
+}
+@media (max-width:600px){
+  .tabs{margin-left:0}
+  .timer{margin-left:0}
+  .slide{min-height:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Тооны стандарт дүрс</b><span>Математик · 1-р курс · 10.1в · Хичээл №4 · 80 минут</span></div>
+  <nav class="tabs" aria-label="Хэсгүүд">
+    <a class="tab" href="#teacher" data-view="teacher">Багшийн үзүүлэн</a>
+    <a class="tab" href="#practice" data-view="practice">Сурагчийн дасгал</a>
+    <a class="tab" href="#notes" data-view="notes">Товч тэмдэглэл</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ TEACHER ============ -->
+<section id="teacher" class="view" aria-label="Багшийн үзүүлэн">
+  <div class="stagebar">
+    <span class="stage" id="stageName">I. Зохион байгуулалт</span>
+    <span class="hintline">Сум товч, Space: дараагийн алхам</span>
+    <div class="timer">
+      <span class="clock" id="clock">2:00</span>
+      <button class="btn" id="timerBtn" type="button">Эхлүүлэх</button>
+      <button class="btn" id="timerReset" type="button">Дахин</button>
+    </div>
+  </div>
+  <div class="slide" id="slide" aria-live="polite"></div>
+  <div class="navrow">
+    <button class="btn" id="prev" type="button">← Өмнөх</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="full" type="button">Бүтэн дэлгэц</button>
+    <button class="btn primary" id="next" type="button">Дараах →</button>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section id="practice" class="view" aria-label="Сурагчийн дасгал">
+  <h2 style="font-size:26px;margin-bottom:6px">Сурагчийн дасгал</h2>
+  <p class="help">Өөрийн түвшнээс эхэлж, дуусмагц дараагийн түвшин рүү ахина. Стандарт дүрсийг 5,2·10^4, 5,2*10^4 эсвэл 5.2e4 гэж бичнэ. Бусад хариуг тоогоор (560, 0,0003) бичиж болно.</p>
+  <div class="levels" id="levels"></div>
+  <div class="items" id="items"></div>
+</section>
+
+<!-- ============ NOTES ============ -->
+<section id="notes" class="view" aria-label="Товч тэмдэглэл">
+  <article class="sheet">
+    <div>
+      <h2>Тооны стандарт дүрс: товч тэмдэглэл</h2>
+      <p style="color:var(--muted)">10.1в · Хичээл №4 · Сурах бичиг х. 18 · Хичээл тасалсан бол эндээс уншаад «Сурагчийн дасгал»-ын 0-Эхлэл, Суурь түвшнийг бод.</p>
+    </div>
+    <section>
+      <h3>1. Тодорхойлолт</h3>
+      <div class="box">a · 10<sup class="exp">n</sup>, &nbsp; 1 ≤ a &lt; 10, &nbsp; n — бүхэл тоо</div>
+      <p style="margin-top:8px">Их тоонд n эерэг (52 000 = 5,2 · 10⁴), бага тоонд n сөрөг (0,0009 = 9 · 10⁻⁴). Таслалыг зүүн тийш k орон шилжүүлбэл n = k, баруун тийш k орон шилжүүлбэл n = −k.</p>
+    </section>
+    <section>
+      <h3>2. Үйлдэл</h3>
+      <table class="pt"><thead><tr><th>Үйлдэл</th><th>Дүрэм</th><th>Жишээ</th></tr></thead><tbody>
+        <tr><td>Үржүүлэх</td><td>ab · 10ᵐ⁺ⁿ</td><td>(8 · 10⁵)(5 · 10⁻²) = 40 · 10³ = 4 · 10⁴</td></tr>
+        <tr><td>Хуваах</td><td>(a : b) · 10ᵐ⁻ⁿ</td><td>(6 · 10⁸) : (3 · 10⁻²) = 2 · 10¹⁰</td></tr>
+        <tr><td>Нэмэх</td><td>ижил зэрэгт шилжүүлнэ</td><td>7 · 10³ + 5 · 10² = 7,5 · 10³</td></tr></tbody></table>
+    </section>
+    <section>
+      <h3>3. Түгээмэл алдаа</h3>
+      <ul>
+        <li>30 · 10⁷, 0,5 · 10³ — стандарт биш. Зөв нь 3 · 10⁸, 5 · 10².</li>
+        <li>10⁶ · 10⁴ = 10²⁴ гэж илтгэгчийг үржүүлэх. Илтгэгчийг нэмнэ: 10¹⁰.</li>
+        <li>7 · 10³ + 5 · 10² = 12 · 10⁵ гэж нэмэх. Эхлээд ижил зэрэгт шилжүүлнэ.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>4. Амьдрал дахь хэрэглээ</h3>
+      <ul>
+        <li>Санах ой: 128 GB = 1,28 · 10¹¹ байт; нэг зураг ≈ 4 · 10⁶ байт.</li>
+        <li>Нян: нэг бактерийн масс ≈ 2 · 10⁻¹² г.</li>
+        <li>Компьютер, Excel, C++: <code>6.4e10</code> = 6,4 · 10¹⁰.</li>
+      </ul>
+    </section>
+</article>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- tiny storage ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- views ---------- */
+const views=["teacher","practice","notes"];
+function showView(){
+  let v=(location.hash||"#teacher").slice(1);
+  if(!views.includes(v)) v="teacher";
+  views.forEach(n=>document.getElementById(n).classList.toggle("on",n===v));
+  document.querySelectorAll(".tab").forEach(t=>{
+    if(t.dataset.view===v) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");});
+}
+window.addEventListener("hashchange",showView);
+
+/* ---------- exact fractions (BigInt) ---------- */
+function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a}
+function frac(n,d){if(d===0n) return null; if(d<0n){n=-n;d=-d} const g=gcd(n,d)||1n; return {n:n/g,d:d/g}}
+function parseFrac(s){
+  s=s.trim().replace(/−/g,"-").replace(",",".");
+  let m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/); if(m) return frac(BigInt(m[1]),BigInt(m[2]));
+  m=s.match(/^(-?)(\d*)\.(\d+)$/); if(m){const den=10n**BigInt(m[3].length); return frac(BigInt(m[1]+(m[2]||"0")+m[3]),den)}
+  m=s.match(/^-?\d+$/); if(m) return frac(BigInt(s),1n);
+  return null;
+}
+function fpow(f,e){
+  if(e===0) return f.n===0n?null:{n:1n,d:1n};
+  let b=e<0?(f.n===0n?null:frac(f.d,f.n)):f; if(!b) return null;
+  const k=BigInt(Math.abs(e)); return frac(b.n**k,b.d**k);
+}
+function fstr(f){return f.d===1n?f.n.toString():`${f.n}/${f.d}`}
+
+/* ---------- answer parser: numbers, + - * / ( ) and 10^k only ---------- */
+const SUP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
+function normalize(s){
+  s=s.trim().toLowerCase().replace(/\s+/g,"");
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>"^"+m.split("").map(c=>SUP[c]).join(""));
+  s=s.replace(/−|–/g,"-").replace(/[·×x∙]/g,"*").replace(/:/g,"/").replace(/,/g,".");
+  return s;
+}
+function evalAnswer(raw){
+  let s=normalize(raw); if(!s) return null;
+  if(/e/.test(s)){const v=Number(s);return isFinite(v)?v:null}
+  // only 10 may be raised to a power
+  const pw=s.match(/(\d+(?:\.\d+)?)\^/g)||[];
+  if(pw.some(p=>p!=="10^")) return "pow";
+  let i=0;
+  function num(){const m=s.slice(i).match(/^\d+(?:\.\d+)?/); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0])}
+  function atom(){
+    if(s[i]==="-"){i++;return -atom()}
+    if(s[i]==="+"){i++;return atom()}
+    let v; if(s[i]==="("){i++;v=expr();if(s[i]!==")")throw 0;i++} else v=num();
+    if(s[i]==="^"){i++;let sign=1;if(s[i]==="-"){sign=-1;i++}else if(s[i]==="+"){i++} const e=num()*sign; v=Math.pow(v,e)}
+    return v;
+  }
+  function term(){let v=atom();while(s[i]==="*"||s[i]==="/"){const op=s[i++];const r=atom();v=op==="*"?v*r:v/r}return v}
+  function expr(){let v=term();while(s[i]==="+"||s[i]==="-"){const op=s[i++];const r=term();v=op==="+"?v+r:v-r}return v}
+  try{const v=expr(); if(i!==s.length) return null; return isFinite(v)?v:null}catch(e){return null}
+}
+
+function isStd(raw){
+  const s=normalize(raw);
+  return /^-?[1-9](\.\d+)?\*10\^[+-]?\d+$/.test(s)||/^-?[1-9](\.\d+)?e[+-]?\d+$/.test(s)||/^10\^[+-]?\d+$/.test(s);
+}
+function same(a,b){return Math.abs(a-b)<=1e-9*Math.abs(b)||Math.abs(a-b)<1e-15}
+
+/* ---------- slides ---------- */
+const STAGES={I:["I. Зохион байгуулалт, хос бүрдүүлэх",2],II:["II. Ёс зүйн минут",1],III:["III. Өмнөх мэдлэг сэргээх",6],IV:["IV. Сэдэлжүүлэх",3],V:["V. Шинэ мэдлэг (загварчлах)",20],VI:["VI. Бие даан бататгах",15],VII:["VII. Бодит нөхцөлтэй даалгавар (PISA)",20],VIII:["VIII. Танилцуулга, үнэлгээ",7],IX:["IX. Дүгнэх, гарах тасалбар",6]};
+const E=(t)=>`<sup class="exp">${t}</sup>`;
+const slides=[
+
+ {st:"I",html:`<span class="kicker">10.1в · Хичээл №4 · хос бүрдүүлэх: «Бодлого — хариу карт»</span>
+   <h2>Тооны стандарт дүрс, стандарт дүрсээр бичсэн тоон дээрх үйлдэл</h2>
+   <div class="card"><h3>Өнөөдрийн амжилтын шалгуур</h3><ul>
+   <li>Би 0,00045 зэрэг тоог стандарт дүрсээр бичиж чадна.</li>
+   <li>Би стандарт дүрсээр бичсэн тоог үржүүлж, хувааж, хариуг зөв хэлбэрт оруулж чадна.</li>
+   <li>Би бодит бодлогыг стандарт дүрсээр бодож, хариуг тайлбарлаж чадна.</li></ul></div>`},
+ {st:"II",html:`<span class="kicker">Ёс зүйн минут</span><h2>«Жижиг ч гэсэн үржигддэг»</h2>
+   <p class="quote">Өдөрт 10 минут цаг алдах нь жилд 10 · 365 ≈ 3,65 · 10${E("3")} минут буюу 60 гаруй цаг болдог. Жижиг зүйл давтагдсаар томордог.</p>
+   <p class="rv">Асуулт: Би өдөр бүр 10 минутыг юунд зарцуулбал жилийн дараа том үр дүн гарах вэ?</p>`},
+ {st:"III",html:`<span class="kicker">Сэргээх · 4 минут · дэвтэртээ бие даан бод</span><h2>10-аар үржүүлэх, хуваах</h2>
+   <div class="cols big">
+    <div class="card">3,2 · 10 = <span class="rv ans">32</span></div>
+    <div class="card">0,05 · 100 = <span class="rv ans">5</span></div>
+    <div class="card">10${E("3")} · 10${E("−5")} = <span class="rv ans">10${E("−2")}</span></div></div>
+   <p class="rv">10-аар үржүүлэхэд таслал <b>баруун</b> тийш 1 орон, 10-д хуваахад <b>зүүн</b> тийш 1 орон шилжинэ.</p>`},
+ {st:"IV",html:`<span class="kicker">Асуудал · 1 минут таамагла</span><h2>Утсанд хэдэн зураг багтах вэ?</h2>
+   <div class="cols"><div class="card"><h3>Нэг зураг</h3><span class="big">≈ 3 · 10${E("6")} байт</span></div>
+   <div class="card"><h3>Утасны санах ой 64 GB</h3><span class="big">≈ 6,4 · 10${E("10")} байт</span></div></div>
+   <p>Таамаглалаа дэвтэртээ бич: 200 үү, 20 000 үү, 2 сая уу?</p>
+   <div class="steps big"><div class="rv">(6,4 · 10${E("10")}) : (3 · 10${E("6")}) ≈ 2,1 · 10${E("4")}</div><div class="rv ans">≈ 21 000 зураг</div></div>`},
+ {st:"V",html:`<span class="kicker">Тодорхойлолт</span><h2>Тооны стандарт дүрс</h2>
+   <div class="box" style="font-size:1.2em">a · 10${E("n")}, &nbsp; 1 ≤ a &lt; 10, &nbsp; n — бүхэл тоо</div>
+   <div class="cols"><div class="card"><h3>Их тоо</h3>n эерэг: 52 000 = 5,2 · 10${E("4")}</div>
+   <div class="card"><h3>Бага тоо</h3>n сөрөг: 0,0009 = 9 · 10${E("−4")}</div>
+   <div class="card"><h3>1 ≤ a &lt; 10</h3>Таслалын өмнө тэгээс ялгаатай ганц цифр үлдэнэ</div></div>
+   <p class="rv">n = таслалыг хэдэн орон шилжүүлснийг заана: зүүн тийш шилжүүлбэл n эерэг, баруун тийш шилжүүлбэл n сөрөг.</p>`},
+ {st:"V",html:`<span class="kicker">Жишээ 1 · багш бодож, чангаар тайлбарлана</span><h2>4 280 000-ыг стандарт дүрсээр бич</h2>
+   <div class="steps big"><div class="rv">4 280 000 = 4 280 000,0</div><div class="rv">Таслалыг 4 ба 2-ын хооронд аваачихын тулд зүүн тийш 6 орон шилжүүлнэ</div><div class="rv ans">= 4,28 · 10${E("6")}</div></div>`},
+ {st:"V",html:`<span class="kicker">Жишээ 2 · анги хамтдаа</span><h2>0,00071-ийг стандарт дүрсээр бич</h2>
+   <div class="steps big"><div class="rv">Эхний тэгээс ялгаатай цифр нь 7</div><div class="rv">Таслалыг баруун тийш 4 орон шилжүүлнэ → 7,1</div><div class="rv ans">= 7,1 · 10${E("−4")}</div></div>`},
+ {st:"V",html:`<span class="kicker">Үйлдэл хийх дүрэм</span><h2>Стандарт дүрсээр бичсэн тоон дээрх үйлдэл</h2>
+   <table class="pt"><thead><tr><th>Үйлдэл</th><th>Дүрэм</th></tr></thead><tbody>
+   <tr><td>Үржүүлэх</td><td>(a · 10${E("m")})(b · 10${E("n")}) = ab · 10${E("m+n")}</td></tr>
+   <tr><td>Хуваах</td><td>(a · 10${E("m")}) : (b · 10${E("n")}) = (a : b) · 10${E("m−n")}</td></tr>
+   <tr><td>Нэмэх, хасах</td><td>Эхлээд ижил зэрэгт шилжүүлнэ: 7 · 10${E("3")} + 5 · 10${E("2")} = 7 · 10${E("3")} + 0,5 · 10${E("3")}</td></tr></tbody></table>
+   <p class="rv">Хариугийн a нь 10-аас их эсвэл 1-ээс бага гарвал дахин стандарт дүрсэд оруулна: 40 · 10${E("3")} = 4 · 10${E("4")}.</p>`},
+ {st:"V",html:`<span class="kicker">Жишээ 3 · хосоороо бодоод тулга</span><h2>(8 · 10${E("5")}) · (5 · 10${E("−2")})</h2>
+   <div class="steps big"><div class="rv">= (8 · 5) · 10${E("5+(−2)")}</div><div class="rv">= 40 · 10${E("3")}</div><div class="rv ans">= 4 · 10${E("4")}</div></div>
+   <div class="card rv"><h3>Хурдан дууссан бол</h3>(9 · 10${E("4")}) : (3 · 10${E("−2")}) = <span class="ans">3 · 10${E("6")}</span></div>`},
+ {st:"V",html:`<span class="kicker">Үнэн үү, худал уу? Хосоороо ярилц</span><h2>Түгээмэл алдаа</h2>
+   <div class="cols">
+    <div class="card"><div class="big">30 · 10${E("7")}</div><p class="rv"><span class="wrong">Стандарт биш</span> (30 ≥ 10) → 3 · 10${E("8")}</p></div>
+    <div class="card"><div class="big">10${E("6")} · 10${E("4")} = 10${E("24")}</div><p class="rv"><span class="wrong">Буруу.</span> Илтгэгчийг нэмнэ: 10${E("10")}</p></div>
+    <div class="card"><div class="big">0,5 · 10${E("3")}</div><p class="rv"><span class="wrong">Стандарт биш</span> (0,5 &lt; 1) → 5 · 10${E("2")}</p></div>
+    <div class="card"><div class="big">7 · 10${E("3")} + 5 · 10${E("2")} = 12 · 10${E("5")}</div><p class="rv"><span class="wrong">Буруу.</span> = 7,5 · 10${E("3")}</p></div></div>`},
+ {st:"V",html:`<span class="kicker">Шалгах цэг · 3 минут · дэвтэр дээрээ бичээд өргө</span><h2>Хоёр хурдан асуулт</h2>
+   <div class="cols big"><div class="card">0,0032 = <span class="rv ans">3,2 · 10${E("−3")}</span></div>
+   <div class="card">(6 · 10${E("8")}) : (3 · 10${E("−2")}) = <span class="rv ans">2 · 10${E("10")}</span></div></div>
+   <p>Алдсан суралцагчийг тэмдэглэж, бие даан бататгах үед Жишээ 1-ийн алхамчилсан картыг өгнө.</p>`},
+ {st:"V",html:`<span class="kicker">Мэргэжлийн холбоо</span><h2>Компьютер стандарт дүрсийг «e»-гээр бичдэг</h2>
+   <div class="cols"><div class="card"><h3>C++, Excel, тооны машин</h3><code>6.4e10</code> = 6,4 · 10${E("10")}<br><code>7.1e-4</code> = 7,1 · 10${E("−4")}</div>
+   <div class="card"><h3>Хөрвүүлэгч</h3>Тоо бичихэд стандарт дүрс, «e» бичлэгийг шууд харуулна.</div></div>
+   <div class="calc" id="calc"><label for="cb">Тоо (жишээ нь 4280000 эсвэл 0,00071)<input id="cb" value="0,00071" style="width:12em"></label>
+     <div class="calcout" id="co"></div></div>`},
+ {st:"VI",html:`<span class="kicker">Бие даан бататгах · 15 минут</span><h2>Ажлын хуудас — I хэсэг</h2>
+   <div class="cols">
+    <div class="card"><h3>Заавал</h3>№1–6: Сэргээх → Дадлага 1 → Дадлага 2</div>
+    <div class="card"><h3>Түрүүлж дууссан</h3>★ №7–8 сорилт, эсвэл хосдоо туслах</div>
+    <div class="card"><h3>Компьютер, утсаар</h3>«Сурагчийн дасгал» хэсэг: хариу автоматаар шалгагдана</div></div>
+   <p>Хосын үүрэг: <b>А</b> бодож чангаар тайлбарлана, <b>Б</b> шалгана; бодлого бүрт үүргээ солино.</p>`},
+ {st:"VII",html:`<span class="kicker">Бодит нөхцөлтэй даалгавар (PISA) · хосоор · 20 минут</span><h2>«Утасны санах ой»</h2>
+   <p style="font-size:.8em">1 GB = 10${E("9")} байт. Тэмүүжингийн утас 128 GB. Нэг зураг ≈ 4 MB = 4 · 10${E("6")} байт, 1 минутын видео ≈ 1,5 · 10${E("8")} байт.</p>
+   <ol style="display:grid;gap:.45em;font-size:.78em">
+    <li>128 GB-ыг байтаар, стандарт дүрсээр бич. <span class="rv ans">1,28 · 10${E("11")} байт</span></li>
+    <li>Хоосон утсанд хэдэн зураг багтах вэ? <span class="rv ans">3,2 · 10${E("4")} = 32 000</span></li>
+    <li>2 · 10${E("4")} зураг, 300 минутын видео багтах уу? Хэдэн GB үлдэх вэ? <span class="rv ans">8 · 10${E("10")} + 4,5 · 10${E("10")} = 1,25 · 10${E("11")} → багтана, 3 GB үлдэнэ</span></li>
+    <li>Бат «4 · 10${E("6")} · 2 · 10${E("4")} = 8 · 10${E("24")}» гэв. Алдаа юу вэ? Яагаад бодит биш вэ? <span class="rv ans">Илтгэгчийг нэмнэ: 8 · 10${E("10")}; 8 · 10${E("24")} байт нь утасны санах ойгоос хэт их</span></li></ol>`},
+ {st:"VIII",html:`<span class="kicker">Танилцуулга, үнэлгээ · 7 минут</span><h2>Хоёр хос самбарт гарна</h2>
+   <div class="cols"><div class="card"><h3>Танилцуулга</h3>3–4-р асуултын бодолтоо 2 минутаар тайлбарлана. Хосын аль нь гарахыг багш санамсаргүй сонгоно.</div>
+   <div class="card"><h3>Үнэлгээ</h3>Бусад хос «2 од, 1 хүсэл» санал хэлнэ. Алдаагаа өөр өнгөөр засна.</div></div>`},
+ {st:"IX",html:`<span class="kicker">Гарах тасалбар · 4 минут · бие даан</span><h2>Гурван асуулт</h2>
+   <ol style="display:grid;gap:.5em;font-size:.85em">
+    <li>0,00045-ыг стандарт дүрсээр бич. <span class="rv ans">4,5 · 10${E("−4")}</span></li>
+    <li>(5 · 10${E("6")}) · (4 · 10${E("−9")}) <span class="rv ans">= 20 · 10${E("−3")} = 2 · 10${E("−2")}</span></li>
+    <li>Нэг бактерийн масс 2 · 10${E("−12")} г. 1 г-д хэдэн бактери байх вэ? <span class="rv ans">5 · 10${E("11")}</span></li></ol>
+   <p class="hintline">3/3 — бэлэн · 2/3 — гэрийн даалгавраар бататгана · 0–1/3 — дараагийн хичээлд багш түрүүлж ажиллана</p>`},
+ {st:"IX",html:`<span class="kicker">Дүгнэлт</span><h2>Таамаглал маань зөв байв уу?</h2>
+   <div class="cols"><div class="card"><h3>Өөрийгөө үнэл</h3><ul><li>Тоог стандарт дүрсээр бичиж чадна</li><li>Үржүүлж, хувааж, хариуг стандарт болгож чадна</li><li>Бодит бодлогод хэрэглэж чадна</li></ul></div>
+   <div class="card"><h3>Гэрийн даалгавар (IV хэсэг)</h3><ul><li>3 700 000; 0,00058-ыг стандарт дүрсээр бич</li><li>(1,2 · 10${E("5")})(3 · 10${E("−2")}); (4,8 · 10${E("6")}) : (1,2 · 10${E("9")})</li><li>★ 2${E("6")} · 5${E("5")} ба 2${E("4")} · 5${E("3")}</li></ul></div></div>`}
+
+];
+
+let cur=0, step=0;
+const slideEl=document.getElementById("slide"), dotsEl=document.getElementById("dots");
+slides.forEach((s,i)=>{const b=document.createElement("button");b.className="dot";b.type="button";
+  b.setAttribute("aria-label",`Слайд ${i+1}`);b.addEventListener("click",()=>go(i));dotsEl.appendChild(b)});
+function rvs(){return slideEl.querySelectorAll(".rv")}
+function render(){
+  const s=slides[cur];
+  slideEl.innerHTML=s.html; step=0;
+  dotsEl.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("cur",i===cur));
+  document.getElementById("prev").disabled=cur===0;
+  setStage(s.st);
+  updNext();
+  if(slideEl.querySelector("#calc")) initCalc();
+}
+function updNext(){
+  const left=rvs().length-step;
+  const nb=document.getElementById("next");
+  nb.textContent=left>0?"Дараагийн алхам ↓":"Дараах →";
+  nb.disabled=left<=0&&cur===slides.length-1;
+}
+function advance(){
+  const r=rvs();
+  if(step<r.length){r[step].classList.add("shown");step++;updNext();return}
+  if(cur<slides.length-1) go(cur+1);
+}
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));render();store.set("std04-slide",cur)}
+document.getElementById("next").addEventListener("click",advance);
+document.getElementById("prev").addEventListener("click",()=>go(cur-1));
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("teacher").classList.contains("on")) return;
+  if(e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();advance()}
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
+});
+document.getElementById("full").addEventListener("click",()=>{
+  const el=document.getElementById("teacher");
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen().catch(()=>{}) }catch(e){}
+});
+
+/* timer */
+let stageKey=null, remain=0, ticking=null;
+const clock=document.getElementById("clock"), tbtn=document.getElementById("timerBtn");
+function fmt(sec){const neg=sec<0;sec=Math.abs(sec);return (neg?"−":"")+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function paint(){clock.textContent=fmt(remain);clock.classList.toggle("over",remain<0)}
+function setStage(k){
+  document.getElementById("stageName").textContent=STAGES[k][0]+" · "+STAGES[k][1]+" мин";
+  if(k!==stageKey){stageKey=k;remain=STAGES[k][1]*60;paint()}
+}
+tbtn.addEventListener("click",()=>{
+  if(ticking){clearInterval(ticking);ticking=null;tbtn.textContent="Үргэлжлүүлэх"}
+  else{ticking=setInterval(()=>{remain--;paint()},1000);tbtn.textContent="Зогсоох"}
+});
+document.getElementById("timerReset").addEventListener("click",()=>{remain=STAGES[stageKey][1]*60;paint()});
+
+/* power calculator */
+function initCalc(){
+  const b=document.getElementById("cb"), o=document.getElementById("co");
+  function upd(){
+    const t=b.value.trim().replace(/\s+/g,"").replace(",",".");
+    const v=Number(t);
+    if(!t||!isFinite(v)||v===0){o.innerHTML='<span class="wrong">Тэгээс ялгаатай тоо бич: 4280000, 0,00071 гэх мэт.</span>';return}
+    let n=Math.floor(Math.log10(Math.abs(v)));
+    let a=v/Math.pow(10,n);
+    if(Math.abs(a)>=10){a/=10;n++} if(Math.abs(a)<1){a*=10;n--}
+    const as=Number(a.toPrecision(10)).toString().replace(".",",");
+    const dir=n>0?`таслалыг зүүн тийш ${n} орон`:n<0?`таслалыг баруун тийш ${-n} орон`:"таслал шилжихгүй";
+    o.innerHTML=`= <b>${as} · 10<sup class="exp">${n}</sup></b> &nbsp; (${dir}) &nbsp; <code>${as.replace(",",".")}e${n}</code>`;
+  }
+  b.addEventListener("input",upd); upd();
+}
+
+/* ---------- practice ---------- */
+const L=[
+
+ {id:"l0",name:"0-Эхлэл",who:"Бүх сурагч эхэлнэ",items:[
+  {q:"3,2 · 10",a:32,h:"10-аар үржүүлэхэд таслал баруун тийш 1 орон шилжинэ.",s:"3,2 · 10 = 32"},
+  {q:"0,05 · 100",a:5,h:"100-аар үржүүлэхэд таслал баруун тийш 2 орон.",s:"0,05 · 100 = 5"},
+  {q:"5,6 · 100",a:560,h:"Таслал баруун тийш 2 орон.",s:"560"},
+  {q:"0,3 : 1000",a:0.0003,h:"1000-д хуваахад таслал зүүн тийш 3 орон.",s:"0,3 : 1000 = 0,0003"},
+  {q:"10³ · 10⁻⁵ (10^k хэлбэрээр)",a:0.01,h:"Ижил суурьтай зэргийг үржүүлэхэд илтгэгчийг нэмнэ.",s:"10³⁺⁽⁻⁵⁾ = 10⁻²"}]},
+ {id:"l1",name:"Суурь",who:"Стандарт дүрсээр бичих",items:[
+  {q:"52 000-ыг стандарт дүрсээр бич",a:52000,std:1,h:"Таслалыг 5-ын ард аваачна: зүүн тийш 4 орон.",s:"5,2 · 10⁴"},
+  {q:"0,0009-ийг стандарт дүрсээр бич",a:0.0009,std:1,h:"Эхний тэгээс ялгаатай цифр 9 — таслалыг баруун тийш 4 орон.",s:"9 · 10⁻⁴"},
+  {q:"4 280 000-ыг стандарт дүрсээр бич",a:4280000,std:1,h:"Зүүн тийш 6 орон.",s:"4,28 · 10⁶"},
+  {q:"0,00071-ийг стандарт дүрсээр бич",a:0.00071,std:1,h:"Баруун тийш 4 орон.",s:"7,1 · 10⁻⁴"},
+  {q:"3 700 000-ыг стандарт дүрсээр бич",a:3700000,std:1,h:"Зүүн тийш 6 орон.",s:"3,7 · 10⁶"}]},
+ {id:"l2",name:"Дунд",who:"Үржүүлэх, хуваах",items:[
+  {q:"(2,5 · 10⁻³) · (4 · 10⁷) — хариуг стандарт дүрсээр",a:1e5,std:1,h:"2,5 · 4 = 10; 10⁻³ · 10⁷ = 10⁴; 10 · 10⁴-ийг стандарт болго.",s:"10 · 10⁴ = 1 · 10⁵"},
+  {q:"(9 · 10⁴) : (3 · 10⁻²)",a:3e6,std:1,h:"9 : 3 = 3; 10⁴ : 10⁻² = 10⁶",s:"3 · 10⁶"},
+  {q:"(1,2 · 10⁵) · (3 · 10⁻²)",a:3600,std:1,h:"1,2 · 3 = 3,6",s:"3,6 · 10³"},
+  {q:"(4,8 · 10⁶) : (1,2 · 10⁹)",a:0.004,std:1,h:"4,8 : 1,2 = 4; 10⁶ : 10⁹ = 10⁻³",s:"4 · 10⁻³"},
+  {q:"(8 · 10⁵) · (5 · 10⁻²)",a:40000,std:1,h:"40 · 10³-ийг стандарт болго.",s:"40 · 10³ = 4 · 10⁴"}]},
+ {id:"l3",name:"Ахисан",who:"★ Сорилт",items:[
+  {q:"7 · 10³ + 5 · 10² — стандарт дүрсээр",a:7500,std:1,h:"5 · 10² = 0,5 · 10³ гэж ижил зэрэгт шилжүүл.",s:"7 · 10³ + 0,5 · 10³ = 7,5 · 10³"},
+  {q:"(6 · 10⁴)(5 · 10³) = 30 · 10⁷ гэсэн хариу стандарт дүрс мөн үү?",opts:["Үгүй, 3 · 10⁸","Тийм","Үгүй, 3 · 10⁶","Үгүй, 30 · 10¹²"],c:0,s:"30 ≥ 10 тул стандарт биш: 30 · 10⁷ = 3 · 10⁸"},
+  {q:"2⁶ · 5⁵-ыг стандарт дүрсээр бич",a:200000,std:1,h:"2⁶ · 5⁵ = 2 · (2 · 5)⁵",s:"2 · 10⁵"},
+  {q:"(3 · 10⁻⁵)²",a:9e-10,std:1,h:"3² = 9; (10⁻⁵)² = 10⁻¹⁰",s:"9 · 10⁻¹⁰"},
+  {q:"√(1,6 · 10⁷) — стандарт дүрсээр",a:4000,std:1,h:"1,6 · 10⁷ = 16 · 10⁶ гэж бич.",s:"√(16 · 10⁶) = 4 · 10³"}]},
+ {id:"l4",name:"Хэрэглээ",who:"«Утасны санах ой»",items:[
+  {q:"1 GB = 10⁹ байт. 128 GB-ыг байтаар, стандарт дүрсээр бич.",a:1.28e11,std:1,h:"128 = 1,28 · 10²",s:"128 · 10⁹ = 1,28 · 10¹¹ байт"},
+  {q:"Нэг зураг 4 · 10⁶ байт. 1,28 · 10¹¹ байт санах ойд хэдэн зураг багтах вэ?",a:32000,h:"1,28 · 10¹¹ : (4 · 10⁶)",s:"0,32 · 10⁵ = 3,2 · 10⁴ = 32 000 зураг"},
+  {q:"2 · 10⁴ зураг (тус бүр 4 · 10⁶ байт) ба 300 минутын видео (1 минут 1,5 · 10⁸ байт) 128 GB-д багтах уу?",opts:["Багтана, 3 GB үлдэнэ","Багтахгүй","Багтана, 30 GB үлдэнэ","Яг дүүрнэ"],c:0,s:"8 · 10¹⁰ + 4,5 · 10¹⁰ = 1,25 · 10¹¹ < 1,28 · 10¹¹; үлдэгдэл 3 · 10⁹ байт = 3 GB"},
+  {q:"Нэг бактерийн масс 2 · 10⁻¹² г. 1 г-д хэдэн бактери байх вэ?",a:5e11,std:1,h:"1 : (2 · 10⁻¹²)",s:"0,5 · 10¹² = 5 · 10¹¹"},
+  {q:"Өдөрт 10 минут · 365 өдөр — стандарт дүрсээр хэдэн минут вэ?",a:3650,std:1,h:"10 · 365 = 3650",s:"3,65 · 10³ минут (≈ 61 цаг)"}]},
+ {id:"l5",name:"Гарах тасалбар",who:"Хичээлийн төгсгөлд",items:[
+  {q:"0,00045-ыг стандарт дүрсээр бич",a:0.00045,std:1,h:"Баруун тийш 4 орон.",s:"4,5 · 10⁻⁴"},
+  {q:"(5 · 10⁶) · (4 · 10⁻⁹)",a:0.02,std:1,h:"20 · 10⁻³-ийг стандарт болго.",s:"20 · 10⁻³ = 2 · 10⁻²"},
+  {q:"Нэг бактерийн масс 2 · 10⁻¹² г. 1 г-д хэдэн бактери байх вэ?",a:5e11,std:1,h:"1 : (2 · 10⁻¹²) = 0,5 · 10¹²",s:"5 · 10¹¹"}]}
+
+];
+let done=store.get("std04-done",{});
+let curL=store.get("std04-level","l0");
+const levelsEl=document.getElementById("levels"), itemsEl=document.getElementById("items");
+function key(l,i){return l+"-"+i}
+function paintLevels(){
+  levelsEl.innerHTML="";
+  L.forEach(l=>{
+    const n=l.items.filter((_,i)=>done[key(l.id,i)]).length;
+    const b=document.createElement("button");b.type="button";b.className="lvl";b.setAttribute("aria-pressed",String(l.id===curL));
+    b.innerHTML=`<b>${l.name}</b><small>${l.who} · ${n}/${l.items.length}</small><div class="meter"><i style="width:${100*n/l.items.length}%"></i></div>`;
+    b.addEventListener("click",()=>{curL=l.id;store.set("std04-level",curL);paintLevels();paintItems()});
+    levelsEl.appendChild(b);
+  });
+}
+function paintItems(){
+  const l=L.find(x=>x.id===curL); itemsEl.innerHTML="";
+  l.items.forEach((it,i)=>{
+    const k=key(l.id,i), box=document.createElement("div"); box.className="item"+(done[k]?" ok":"");
+    let tries=0;
+    box.innerHTML=`<div class="q"><span class="n">${i+1}.</span>${it.q}</div>`;
+    const fb=document.createElement("div"); fb.className="fb"; fb.setAttribute("aria-live","polite");
+    const sol=document.createElement("div"); sol.className="sol"; sol.hidden=true; sol.textContent="Бодолт: "+it.s;
+    const solBtn=document.createElement("button"); solBtn.type="button"; solBtn.className="link"; solBtn.textContent="Бодолтыг харах"; solBtn.hidden=true;
+    solBtn.addEventListener("click",()=>{sol.hidden=false;solBtn.hidden=true});
+    function result(ok){
+      if(ok){done[k]=true;store.set("std04-done",done);box.className="item ok";fb.className="fb good";fb.textContent="Зөв!";sol.hidden=false;solBtn.hidden=true;paintLevels()}
+      else{tries++;box.className="item no";fb.className="fb badc";
+        fb.textContent=tries===1&&it.h?"Дахин оролдоорой. Сануулга: "+it.h:"Дахин оролдоорой.";
+        if(tries>=2) solBtn.hidden=false;}
+    }
+    if(it.opts){
+      const row=document.createElement("div"); row.className="row";
+      it.opts.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=["А","Б","В","Г"][j]+") "+o;
+        b.addEventListener("click",()=>{if(j===it.c){b.classList.add("right");result(true)}else{b.classList.add("bad");result(false)}});row.appendChild(b)});
+      box.appendChild(row);
+    }else{
+      const row=document.createElement("form"); row.className="row";
+      const id="in-"+k;
+      row.innerHTML=`<label for="${id}" class="hintline">Хариу:</label><input id="${id}" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Шалгах</button>`;
+      row.addEventListener("submit",ev=>{ev.preventDefault();
+        const v=evalAnswer(row.querySelector("input").value);
+        if(v==="pow"){fb.className="fb badc";fb.textContent="Зэргийн утгыг тооцоолж бич (зөвхөн 10^k хэлбэр зөвшөөрнө).";return}
+        if(v===null){fb.className="fb badc";fb.textContent="Хариугаа 7, 1/8, 0,125 эсвэл 10^-5 хэлбэрээр бич.";return}
+        if(same(v,it.a)&&it.std&&!isStd(row.querySelector("input").value)){fb.className="fb badc";fb.textContent="Утга зөв, гэхдээ стандарт дүрсээр (a·10^n, 1 ≤ a < 10) бичнэ үү.";return}
+        result(same(v,it.a));});
+      box.appendChild(row);
+    }
+    box.appendChild(fb); box.appendChild(solBtn); box.appendChild(sol);
+    if(done[k]){fb.className="fb good";fb.textContent="Өмнө нь зөв бодсон.";sol.hidden=false}
+    itemsEl.appendChild(box);
+  });
+  const reset=document.createElement("button");reset.type="button";reset.className="link";reset.textContent="Энэ түвшнийг дахин эхлүүлэх";
+  reset.addEventListener("click",()=>{l.items.forEach((_,i)=>delete done[key(l.id,i)]);store.set("std04-done",done);paintLevels();paintItems()});
+  itemsEl.appendChild(reset);
+}
+
+/* ---------- start ---------- */
+cur=Math.min(store.get("std04-slide",0),slides.length-1);
+render(); paintLevels(); paintItems(); showView();
+})();
+</script>
+</body>
+</html>
