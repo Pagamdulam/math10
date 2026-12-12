@@ -551,6 +551,7 @@ body.s-nd .lights{height:6px;animation:none;filter:none;background:linear-gradie
 .gsteps i{grid-row:1/3;width:30px;height:30px;border-radius:50%;background:#1b2b4b;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
 .gsteps b{font-size:15px}.gsteps span{grid-column:2;font-size:13.5px;color:var(--mute);line-height:1.45}.gsteps span b{font-size:inherit;color:var(--ink)}
 .gsteps .gt{grid-column:1/-1;background:#fff8e8;border-color:#e0b86a}.gsteps .gt i{background:#f97316}
+.okm{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;color:#166534;background:#dcfce7;border-radius:999px;padding:2px 10px}.cell.dn{opacity:.78}
 [hidden]{display:none!important}
 /* cards instead of ruled cells */
 .cells{border:0!important;gap:14px!important;perspective:1200px}
@@ -1657,7 +1658,7 @@ function vReview(uid){const {L,F}=reviewPool();const rv=store.get("m10rv",{}),ls
   if(uid){const u=M.UNITS.find(x=>x.id===uid);if(!u)return vReview();
     app.innerHTML=`<div class="crumb"><a href="#review">Давтлага</a></div><span class="pill">Бататгал</span><h1 class="h1">${esc(u.name)}</h1><p class="lead">Нэгжийн бүх хичээлээс 10 бодлого холимог гарна. Алдсан хичээлийг төгсгөлд нь зааж өгнө. ${rv[uid]!=null?`Сүүлийн бататгал: <b>${rv[uid]}%</b>.`:""} 80%-иас дээш болмогц нэгжийн сорилд бэлэн.</p>
     <div class="row" style="margin:12px 0"><button class="btn p" type="button" id="rgo">10 бодлого эхлүүлэх</button><a class="btn" href="#test-${uid}-a">Нэгжийн сорил А</a><a class="btn" href="#test-${uid}-b">Б</a>${teacher?`<a class="btn" href="#board-${uid}">Самбарт</a>`:""}</div><div class="items" id="qitems"></div><div class="row" style="margin-top:14px" hidden id="frow"><button class="btn p" type="button" id="finish">Дуусгах</button></div><div id="result"></div>`;
-    $("#rgo").onclick=()=>{const sd=Date.now()%1e6;const items=M.rng(sd).shuffle(M.itemsFrom(u.ls,10,sd));$("#result").innerHTML="";$("#frow").hidden=false;runQuiz(items,finishBox(p=>{const r=store.get("m10rv",{});r[uid]=p;store.set("m10rv",r)}))};return}
+    $("#rgo").onclick=()=>{const sd=Date.now()%1e6;const items=M.rng(sd).shuffle(M.itemsFrom(u.ls,10,sd));$("#result").innerHTML="";$("#frow").hidden=false;runQuiz(items,finishBox(p=>{const r=store.get("m10rv",{});r[uid]=p;store.set("m10rv",r);const td=new Date().toISOString().slice(0,10),dy=store.get("m10day",{});store.set("m10day",{[td]:Object.assign({},dy[td],{r:1})})}))};return}
   app.innerHTML=`<h1 class="h1">Давтлага</h1><p class="lead">Шинэ сэдэв үзэхгүй. Үзсэн сэдвээ бататгаж, нэгжийн сорилд бэлддэг хэсэг. <b>Дараалал: хичээл → бататгал → нэгжийн сорил.</b> Давтлага Даваа, Пүрэв гаригт байна.</p>
   <div class="card row" style="margin-top:12px;align-items:center"><label style="font-weight:700">Миний нэр</label><input class="in" id="me" style="flex:1 1 220px" placeholder="Гэрчилгээнд бичигдэнэ" value="${esc(store.get("m10name",""))}"><button class="btn s" type="button" id="xpc">🏆 XP кодоо багшид илгээх</button></div><div id="xpbox"></div>
   <h2 class="sec">1. Нэгж бүрийн бататгал <small>бататгал, сорил хоёулаа 80%-иас дээш бол 🏅 гэрчилгээ</small></h2><div class="alist">${M.UNITS.map(u=>{const seen=u.ls.filter(n=>pg[n]).length;return `<div class="arow"><div><b>${esc(u.name)}</b><br><small class="muted">Үзсэн ${seen} / ${u.ls.length} хичээл${rv[u.id]!=null?` · бататгал <b>${rv[u.id]}%</b>`:""}${ls[u.id]!=null?` · сорил <b>${ls[u.id]}%</b>`:""}</small></div><div class="row"><a class="btn p s" href="#review-${u.id}">Бататгах</a><a class="btn s" href="#test-${u.id}-a">Сорил</a>${(rv[u.id]||0)>=80&&(ls[u.id]||0)>=80?`<button class="btn s cert" type="button" data-u="${u.id}">🏅 Гэрчилгээ</button>`:""}${teacher?`<a class="btn s" href="#board-${u.id}">Самбар</a>`:""}</div></div>`}).join("")}</div>
@@ -1994,12 +1995,16 @@ function vHome(){nav("home");const last=store.get("m10last",0);
   app.innerHTML=`<div class="hero9"><i class="orb a"></i><i class="orb b"></i><div class="scene"><div class="cube"><i>x²</i><i>π</i><i>√</i><i>∑</i><i>∠</i><i>f</i></div></div>
   <h1>${store.get("m10name","")?"Сайн уу, "+esc(store.get("m10name",""))+"!":"10-р ангийн математик"}</h1><p>54 хичээл. Хичээл бүр 5 алхамтай: үзэх → жишээ → дадлага → бодит даалгавар → тасалбар, гэрийн даалгавар.</p>
   <input class="search" id="q" placeholder="Сэдэв хайх (жишээ нь: матриц, тойрог)" autocomplete="off"></div><div id="res"></div>
-  ${(()=>{const d=done(),all=UNITS.flatMap(ulist),nx=all.find(n=>!d[n]),dn=all.filter(n=>d[n]).length;let xp=0;try{xp=(JSON.parse(localStorage.getItem("m10-xp-v1")||"{}").xp)||0}catch(e){}const lv=Math.floor(Math.sqrt(xp/50))+1;
-    const uk=(UNITS.find(u=>ulist(u).includes(+last||nx))||UNITS[0]).k;
-    return `<div class="box" id="today"><div class="row" style="justify-content:space-between;align-items:center"><b>🎯 Өнөөдрийн алхам</b>${store.get("m10name","")?"":`<input class="in" placeholder="Нэрээ бич (жишээ: Болд)" style="max-width:210px;margin:0 10px" onchange="localStorage.setItem('m10name',JSON.stringify(this.value.trim()));location.reload()">`}<span class="pill">Lv ${lv} · ${xp} XP</span></div>
-    <div class="cells" style="--min:220px;margin-top:10px">${nx?`<a class="cell hl" href="#l-${nx}"><div class="k">1 · Үз</div><div class="t">№${nx}. ${esc(TOC[nx])}</div><div class="d">Дараагийн хичээл</div></a>`:""}
-     <a class="cell" href="#review-u${uk}"><div class="k">2 · Бататга</div><div class="t">Нэгж ${uk}-ийн бататгал</div><div class="d">10 бодлого, ойролцоогоор 5 минут</div></a>
-     <a class="cell" href="#play"><div class="k">3 · Тогло</div><div class="t">Өдрийн даалгавар</div><div class="d">XP цуглуулж түвшингээ ахиул</div></a></div>
+  ${(()=>{const d0=done(),sc=store.get("m10s",{}),rvp=store.get("m10rv",{}),isD=n=>!!d0[n]||(ASSESS[n]&&sc[n===54?"final":"h"+n]!=null),all=UNITS.flatMap(ulist),dn=all.filter(isD).length;
+    let X={};try{X=JSON.parse(localStorage.getItem("m10-xp-v1")||"{}")||{}}catch(e){}const xp=X.xp||0,lv=Math.floor(Math.sqrt(xp/50))+1;
+    const td=new Date().toISOString().slice(0,10),day=(store.get("m10day",{})[td])||{};
+    const cur=(last&&TOC[last]&&!isD(+last))?+last:all.find(n=>!isD(n)),resume=cur===+last;
+    const uk=(UNITS.find(u=>ulist(u).includes(cur||+last))||UNITS[UNITS.length-1]).k,rp=rvp["u"+uk];
+    const s1=!!day.l,s2=!!day.r,s3=!!(X.q&&X.q[td]),n3=[s1,s2,s3].filter(Boolean).length,ck=b=>b?`<span class="okm">✓ өнөөдөр хийсэн</span>`:"";
+    return `<div class="box" id="today"><div class="row" style="justify-content:space-between;align-items:center"><b>🎯 Өнөөдрийн алхам <span class="mute small" style="font-weight:600">· ${n3===3?"🎉 гурвуулаа биелэв!":n3+" / 3 биелсэн"}</span></b>${store.get("m10name","")?"":`<input class="in" placeholder="Нэрээ бич (жишээ: Болд)" style="max-width:210px;margin:0 10px" onchange="localStorage.setItem('m10name',JSON.stringify(this.value.trim()));location.reload()">`}<span class="pill">Lv ${lv} · ${xp} XP</span></div>
+    <div class="cells" style="--min:220px;margin-top:10px">${cur?`<a class="cell hl ${s1?"dn":""}" href="#l-${cur}"><div class="k">1 · ${ASSESS[cur]?"Шалгалт":"Үз"}</div><div class="t">№${cur}. ${esc(TOC[cur])}</div><div class="d">${resume?"Үргэлжлүүлэх — сүүлд нээсэн хичээл":"Дараагийн хичээл"}${ASSESS[cur]?"":" · 5-р хэсгийн төгсгөлд «Үзсэн гэж тэмдэглэх» дарна"}</div>${ck(s1)}</a>`:`<div class="cell dn"><div class="k">1 · Үз</div><div class="t">🎓 Бүх хичээл дууссан</div></div>`}
+     <a class="cell ${s2?"dn":""}" href="#review-u${uk}"><div class="k">2 · Бататга</div><div class="t">Нэгж ${uk}-ийн бататгал</div><div class="d">10 бодлого, ~5 минут${rp!=null?" · сүүлийн дүн "+rp+"%":""}</div>${ck(s2)}</a>
+     <a class="cell ${s3?"dn":""}" href="#play"><div class="k">3 · Тогло</div><div class="t">Өдрийн даалгавар</div><div class="d">★★ авбал +50 XP</div>${ck(s3)}</a></div>
     <div style="height:8px;border-radius:6px;background:#e5e9f2;margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(100*dn/all.length)}%;background:#2563eb"></i></div><div class="small mute" style="margin-top:4px">${dn} / ${all.length} хичээл дууссан</div></div>`})()}
   <details class="box guide" id="guide" ${store.get("m10guide",0)?"":"open"} ontoggle="try{localStorage.setItem('m10guide','1')}catch(e){}"><summary><b>📘 Сайтыг хэрхэн ашиглах вэ?</b> <span class="mute small">заавар · дарж нээнэ, хаана</span></summary>
    <div class="gsteps">
@@ -2013,7 +2018,6 @@ function vHome(){nav("home");const last=store.get("m10last",0);
     ${isT()?`<div class="gt"><i>★</i><b>Багшид</b><span>«Багш» цэс: <b>Заах горим</b> (← → алхам, Space хариу, T цаг) · <b>Дүн оруулах, шинжлэх</b> · <b>Хичээл заасан төлөв</b> · сурагчдын кодыг «Суралцагчийн илгээсэн дүн»-д буулгана. Ажил дуусмагц баруун дээд «Гарах».</span></div>`:""}
    </div></details>
   <div class="cells" style="margin-top:14px;--min:200px">
-    ${last&&TOC[last]?`<a class="cell" href="#l-${last}"><div class="k">Үргэлжлүүлэх</div><div class="t">№${last}. ${esc(TOC[last])}</div></a>`:""}
     <a class="cell" href="#level"><div class="k">Шалгах</div><div class="t">Түвшингээ шалгах</div><div class="d">Аль сэдвийг нөхөхөө мэдэх</div></a>
     <a class="cell" href="#play"><div class="k">27 тоглоом</div><div class="t">Математик тоглоомууд</div><div class="d">Мэргэн, Урантай хамт тоглож сур</div></a>
     <a class="cell" href="#review"><div class="k">Даваа, Пүрэв</div><div class="t">Давтлага</div><div class="d">Нэгж бүрийн бататгал, гэрчилгээ</div></a>
@@ -2063,7 +2067,7 @@ function vLesson(n,tab){n=+n;const t=TOC[n];if(!t)return vHome();nav("home");sto
      <p class="mute small">${isT()?"":"Хариуг багш хичээл дээр шалгана. "}3/3 — бэлэн · 2/3 — гэрийн даалгавраар батат · 0–1/3 — багшаасаа тусламж аваарай.</p>
      <h2>Гэрийн даалгавар</h2><div class="box soft">${md(d.hw[0])}</div><ol class="q">${d.hw.slice(1).map((h,i)=>`<li>${md(h)}${tans(d.hwA[i])}</li>`).join("")}</ol>
      <h2>Нэмэлт нөөц</h2><div class="cells">${d.links.slice(2).map(x=>`<a class="cell" href="${x[1]}" target="_blank" rel="noopener"><div class="t">${esc(x[0])}</div></a>`).join("")}</div>`;
-    $("#mark").onclick=()=>{const x=done();x[n]=1;store.set("m10done",x);vLesson(n,"home")}}}
+    $("#mark").onclick=()=>{const x=done();x[n]=1;store.set("m10done",x);{const td=new Date().toISOString().slice(0,10),dy=store.get("m10day",{});store.set("m10day",{[td]:Object.assign({},dy[td],{l:1})})}vLesson(n,"home")}}}
 
 /* ---------------- Баг, хос хуваах хэрэгсэл ---------------- */
 const CATS={
