@@ -2008,7 +2008,7 @@ function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="smal
 function vTeacher(){if(!gate())return;nav("teacher");
   app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
   <h2>Хэрэгсэл</h2><div class="cells" style="--min:200px">
-   <a class="cell hl" href="#docs"><div class="k">Word · v8.2</div><div class="t">Баримт бичиг</div><div class="d">Бүрэн багцыг нээж үзэх, татах</div></a>
+   <a class="cell hl" href="#docs"><div class="k">Word · PDF</div><div class="t">Баримт бичиг</div><div class="d">Бүрэн багц v8.2, нэгжийн шалгалт, түлхүүр</div></a>
    <a class="cell hl" href="#keys"><div class="k">Хариу</div><div class="t">Бүх хариу нэг дор</div><div class="d">Нэгж, хичээл, хэсгээ сонгоод харах, хэвлэх</div></a>
    <a class="cell" href="#group"><div class="k">Хуваах</div><div class="t">Баг, хос хуваах</div><div class="d">2–6 хүнээр, давхардалгүй, ирц, цаг</div></a>
    <a class="cell" href="#pickn"><div class="k">Сугалаа</div><div class="t">Дугаар сугалах</div><div class="d">Ирээгүйг хасаж, давтахгүй</div></a>
@@ -2196,13 +2196,26 @@ function vSheet(){if(!gate())return;nav("teacher");const c=SHEET.cfg();
   const o=$("#soff");if(o)o.onclick=()=>{store.set("m10sheet",{key:c.key});vSheet()};}
 
 /* ================= Баримт бичиг ================= */
-const DOCS=[{f:"docs/matematik10_buren_v8.2.docx",n:"Математик10_бүрэн_v8.2.docx",t:"Математик 10 — бүрэн багц (v8.2)",d:"Жилийн төлөвлөлт, 50 ээлжит хичээлийн төлөвлөлт, ажлын хуудас, гарах тасалбар, гэрийн даалгавар, багшийн түлхүүр, рубрик. Сайттай яг ижил.",s:"Word · 6,7 MB"}];
-function vDocs(i){if(!gate())return;nav("teacher");i=+i||0;const D=DOCS[i];const abs=SITE+D.f;
+const DOCS=[
+ {g:"Ээлжит хичээл",f:"docs/matematik10_buren_v8.2.docx",n:"Математик10_бүрэн_v8.2.docx",t:"Математик 10 — бүрэн багц (v8.2)",d:"Жилийн төлөвлөлт, 50 ээлжит хичээлийн төлөвлөлт, ажлын хуудас, гарах тасалбар, гэрийн даалгавар, багшийн түлхүүр, рубрик. Сайттай яг ижил.",s:"Word · 6,7 MB"},
+ {g:"Нэгжийн шалгалт (1–13 нэгж)",f:"docs/negj_shalgalt_1-13_AB.pdf",n:"Нэгжийн_шалгалт_1-13_АБ_хувилбар.pdf",t:"Нэгжийн шалгалт 1–13 · А, Б хувилбар",d:"13 нэгжийн шалгалт, тус бүр А ба Б хувилбар. 40 минут, 30 оноо.",s:"PDF · 26 х."},
+ {g:"Нэгжийн шалгалт (1–13 нэгж)",f:"docs/negj_hariultyn_huudas.pdf",n:"Нэгжийн_шалгалт_хариултын_хуудас.pdf",t:"Хариултын хуудас (А, Б)",d:"Сонгох даалгаврыг будах, нөхөх хариуг бичих хуудас.",s:"PDF · 1 х."},
+ {g:"Нэгжийн шалгалт (1–13 нэгж)",f:"docs/negj_tulhuur.pdf",n:"Нэгжийн_шалгалт_түлхүүр_багшид.pdf",t:"Түлхүүр — багшид (1–13, А/Б)",d:"Бүх нэгжийн А, Б хувилбарын зөв хариу.",s:"PDF · 2 х.",key:1},
+ {g:"Нэгж 1 — нөхөх ба давтан шалгалт",f:"docs/negj1_GD.pdf",n:"Нэгж1_давтан_шалгалт_Г_Д.pdf",t:"Нэгж 1 · давтан шалгалт Г, Д хувилбар",d:"Шинэ бодлоготой давтан шалгалт.",s:"PDF · 2 х."},
+ {g:"Нэгж 1 — нөхөх ба давтан шалгалт",f:"docs/hariultyn_huudas_ABVGD.pdf",n:"Хариултын_хуудас_АБВГД.pdf",t:"Хариултын хуудас (А, Б, В, Г, Д)",d:"Аль ч хувилбарт ашиглах нийтлэг хуудас.",s:"PDF · 1 х."},
+ {g:"Нэгж 1 — нөхөх ба давтан шалгалт",f:"docs/negj1_GD_tulhuur.pdf",n:"Нэгж1_Г_Д_түлхүүр_багшид.pdf",t:"Нэгж 1 · Г, Д түлхүүр — багшид",d:"Г ба Д хувилбарын зөв хариу.",s:"PDF · 1 х.",key:1},
+ {g:"Нэгж 1 — нөхөх ба давтан шалгалт",f:"docs/negj1_V.pdf",n:"Нэгж1_В_хувилбар_нөхөх_шалгалт.pdf",t:"Нэгж 1 · В хувилбар (нөхөх шалгалт)",d:"Шалгалтад ирээгүй сурагчдад.",s:"PDF · 1 х."},
+ {g:"Нэгж 1 — нөхөх ба давтан шалгалт",f:"docs/negj1_aldsan4.pdf",n:"Нэгж1_алдсан_4_даалгаврын_тайлбар.pdf",t:"Хамгийн их алдсан 4 даалгаврын тайлбар",d:"Самбар дээр хамтдаа бодох тайлбар, түгээмэл алдаа, дүрэм.",s:"PDF · 1 х."}];
+function vDocs(i){if(!gate())return;nav("teacher");i=+i||0;const D=DOCS[i];
+  const view=d=>/\.pdf$/.test(d.f)?d.f:"https://view.officeapps.live.com/op/view.aspx?src="+encodeURIComponent(SITE+d.f);
+  const emb=d=>/\.pdf$/.test(d.f)?d.f:"https://view.officeapps.live.com/op/embed.aspx?src="+encodeURIComponent(SITE+d.f);
+  const groups=[...new Set(DOCS.map(d=>d.g))];
   app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баримт бичиг</h1>
-  <div class="cells" style="--min:300px">${DOCS.map((d,k)=>`<div class="cell ${k===i?"on":""}"><div class="k">${esc(d.s)}</div><div class="t">${esc(d.t)}</div><div class="d">${esc(d.d)}</div>
-   <div class="row" style="margin-top:10px"><a class="btn sm p" href="#docs-${k}">Нээж үзэх</a><a class="btn sm" href="https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(SITE+d.f)}" target="_blank" rel="noopener">Шинэ цонхонд ↗</a><a class="btn sm" href="${d.f}" download="${esc(d.n)}">Татах</a></div></div>`).join("")}</div>
-  <p class="mute small" style="margin-top:14px">Файл том тул нээгдэхэд 10–30 секунд болно. Нээгдэхгүй бол «Татах» дарж Word-оор нээнэ.</p>
-  <iframe class="docview" src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(abs)}" title="${esc(D.t)}"></iframe>`}
+  ${groups.map(g=>`<h2>${esc(g)}</h2><div class="cells" style="--min:280px">${DOCS.map((d,k)=>d.g!==g?"":`<div class="cell ${k===i?"on":""}"><div class="k">${esc(d.s)}${d.key?" · 🔒 зөвхөн багшид":""}</div><div class="t">${esc(d.t)}</div><div class="d">${esc(d.d)}</div>
+   <div class="row" style="margin-top:10px"><a class="btn sm ${k===i?"p":""}" href="#docs-${k}">Нээж үзэх</a><a class="btn sm" href="${view(d)}" target="_blank" rel="noopener">Шинэ цонхонд ↗</a><a class="btn sm" href="${d.f}" download="${esc(d.n)}">Татах</a></div></div>`).join("")}</div>`).join("")}
+  <h2 id="dv">${esc(D.t)}</h2><p class="mute small">${/\.pdf$/.test(D.f)?"Хэвлэхдээ «Шинэ цонхонд» нээгээд хөтчийн хэвлэх товчийг дарна.":"Word файл том тул нээгдэхэд 10–30 секунд болно. Нээгдэхгүй бол «Татах» дарна."}</p>
+  <iframe class="docview" src="${emb(D)}" title="${esc(D.t)}"></iframe>`;
+  if(location.hash.startsWith("#docs-"))setTimeout(()=>{const e=$("#dv");e&&e.scrollIntoView({behavior:"smooth"})},50)}
 
 /* ================= Бүх хариу нэг дор ================= */
 const KSEC=[["rv","Өмнөх мэдлэг сэргээх"],["ex","Жишээ"],["ck","Шалгах цэг"],["ws","Ажлын хуудас"],["pisa","PISA"],["quiz","Гарах тасалбар"],["hw","Гэрийн даалгавар"],["book","Номын бодлого"]];
