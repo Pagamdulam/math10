@@ -1963,6 +1963,8 @@ function vTeacher(){if(!gate())return;nav("teacher");
    <a class="cell" href="#scores"><div class="k">Дүн</div><div class="t">Ангийн дүн</div><div class="d">Суралцагчийн илгээсэн кодоор</div></a>
    <a class="cell" href="#reflect"><div class="k">Тэмдэглэл</div><div class="t">Багшийн эргэцүүлэл</div><div class="d">Хичээл бүрийн дараа цахимаар бөглөх</div></a>
    <button class="cell" id="tout"><div class="k">Гарах</div><div class="t">Багшийн горимоос гарах</div><div class="d">Нийтийн компьютер дээр ажилласан бол</div></button></div>
+  <h2>Баримт бичиг</h2><div class="cells" style="--min:260px">
+   <a class="cell" href="docs/matematik10_buren_v8.2.docx" download="Математик10_бүрэн_v8.2.docx"><div class="k">Word · v8.2 · 6,7 MB</div><div class="t">Математик 10 — бүрэн багц</div><div class="d">Жилийн төлөвлөлт, 50 ээлжит хичээлийн төлөвлөлт, ажлын хуудас, гарах тасалбар, багшийн түлхүүр, рубрик. Сайттай ижил хувилбар.</div></a></div>
   <h2>Заах горим — хичээлээ сонго</h2>
   ${UNITS.map(u=>`<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span></div><div class="cells u${u.k%7}">${u.ls.map(n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<div class="cell"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}${store.get("m10ref-"+n,0)?" · ✎":""}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#t-${n}">Заах</a><a class="btn sm" href="#key-${n}">Хариу</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a></div></div>`).join("")}</div>`).join("")}`;
   $("#tout").onclick=()=>{store.set("m10teacher",0);location.hash="#home"}}
