@@ -29,11 +29,35 @@ button{cursor:pointer}
 .hero b{color:var(--acc)}
 .hero p{margin:4px 0 0;font-size:15px}
 </style>
-<div class="top"><button class="back" id="back" hidden>← Буцах</button><h1 id="ttl">Математик 10 · Тоглоомууд</h1><span class="tot" id="tot"></span><a href="../" style="margin-left:8px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;opacity:.85;white-space:nowrap">‹ Хичээлүүд</a></div>
+<style>
+.xpb{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:700}
+.xpb .lvb{background:var(--acc);color:#16233a;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.xpb .xpt{flex:1;height:10px;border-radius:6px;background:var(--cell);overflow:hidden}
+.xpb .xpt i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffd36e);transition:width .5s}
+.xpb #xpn{color:var(--mut);white-space:nowrap;font-weight:600}
+.coach{display:flex;gap:10px;align-items:center;margin-top:10px}.coach:empty{display:none}
+.coach .av{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
+.coach .bub{background:var(--cell);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4;position:relative}
+.coach .bub b{color:var(--acc)}
+.quest{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px dashed var(--acc);background:var(--card);border-radius:14px;padding:10px 12px;margin:0 0 6px}
+.quest b{color:var(--navy)}.quest.done{border-style:solid;border-color:var(--ok)}
+.unit .md{font-size:16px;margin-left:6px}
+.gc .nm .ic{font-size:20px;margin-right:6px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--navy);color:var(--card);padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.cf{position:fixed;top:-30px;font-size:22px;z-index:49;pointer-events:none;animation:cf 2.2s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+.res .xpl{display:inline-block;margin-top:6px;background:var(--acc);color:#16233a;border-radius:999px;padding:3px 14px;font-weight:800}
+body.emb .wrap{padding-top:4px}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.xpb .xpt i{transition:none}}
+</style>
+<div class="top"><button class="back" id="back" hidden>← Буцах</button><h1 id="ttl">Математик 10 · Тоглоомууд</h1><span class="tot" id="tot"></span><a id="tolessons" href="../" style="margin-left:8px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;opacity:.85;white-space:nowrap">‹ Хичээлүүд</a></div>
+<div class="xpb" id="xpb"><span class="lvb" id="lvb"></span><div class="xpt"><i id="xpf"></i></div><span id="xpn"></span></div>
+<div id="toast"></div>
 
 <div id="home">
   <div class="hero"><div style="font-size:19px;font-weight:700">Мэргэн, Урантай хамт тоглож сур</div>
-  <p>10-р ангийн <b>13 нэгж</b>, <b>27 тоглоом</b>. Тоглоом бүр түвшинтэй. 5 бодлогын 5-ыг эхний оролдлогоор бодвол ★★★ авна. Бодлогууд тоглох бүрт шинээр үүснэ.</p></div>
+  <p>10-р ангийн <b>13 нэгж</b>, <b>27 тоглоом</b>. Тоглоом бүр түвшинтэй. 5 бодлогын 5-ыг эхний оролдлогоор бодвол ★★★ авна. Бодлогууд тоглох бүрт шинээр үүснэ. Зөв бодох бүрт XP авч түвшин ахиулна, өдөр бүр шинэ даалгавар гарна.</p></div>
   <style>
   .unit{margin:16px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
   .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
@@ -105,6 +129,30 @@ const stars=n=>'★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);
 function tex(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}}
 window.M10tex=tex;
 const G=window.GAMES||[];
+const EMB=/[?&]embed=1/.test(location.search);if(EMB){document.body.classList.add('emb');const tl=$('tolessons');if(tl)tl.hidden=true}
+/* ---- оноо, түвшин, дасгалжуулагч ---- */
+const XK='m10-xp-v1';let X={xp:0,q:{}};try{X=Object.assign(X,JSON.parse(localStorage.getItem(XK))||{})}catch(e){}
+const xsave=()=>{try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}};
+const lvOf=xp=>Math.floor(Math.sqrt(xp/50))+1,lvBase=l=>50*(l-1)*(l-1);
+const TITLES=['Шинэхэн','Сонирхогч','Бодогч','Шалгарсан','Мэргэн','Мастер','Шидтэн','Аварга'];
+function xpUI(){const l=lvOf(X.xp),a=lvBase(l),b=lvBase(l+1);$('lvb').textContent='Lv '+l+' · '+TITLES[Math.min(l-1,TITLES.length-1)];$('xpf').style.width=Math.round(100*(X.xp-a)/(b-a))+'%';$('xpn').textContent=X.xp+' XP'}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function addXP(n){if(!n)return;const l0=lvOf(X.xp);X.xp+=n;xsave();xpUI();const l1=lvOf(X.xp);if(l1>l0){toast('🎉 Шинэ түвшин! Lv '+l1+' · '+TITLES[Math.min(l1-1,TITLES.length-1)]);boom()}}
+function boom(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const em=['⭐','✨','🎉','🔶','🔷'];for(let i=0;i<26;i++){const e=document.createElement('span');e.className='cf';e.textContent=em[i%em.length];e.style.left=(Math.random()*96)+'vw';e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+const COACH=[{n:'Мэргэн',c:'#2563eb',i:'М'},{n:'Уран',c:'#ea7a1a',i:'У'}];
+const GOOD=['Яг зөв! Үргэлжлүүл.','Сайн байна, чи бодож чадаж байна.','Гайхалтай, дараагийнх руу!','Зөв! Хурд нэмж болно.'],OK=['Хоёр дахь оролдлогоор зөв. Алдсанаасаа суралц.','Болсон! Бодолтыг нэг харчих.'],BAD=['Зүгээр, алдаанаас суралцдаг. Бодолтыг уншаад дараагийнхыг бод.','Алдах нь хэвийн. Бодолтоос аргыг нь ол.','Анхаар: бодолтын эхний алхмыг нягтал.'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function award(ok){const f=ok&&S.tries===0;let pts=0;if(f){S.combo++;pts=10+Math.min(S.combo-1,5)*2}else if(ok)pts=5,S.combo=0;else S.combo=0;
+  S.pts+=pts;addXP(pts);const ch=COACH[(G.indexOf(S.g)+S.i)%2];
+  const t=f?rnd(GOOD)+(S.combo>=3?' <b>Серийн бонус ×'+S.combo+'!</b>':''):ok?rnd(OK):rnd(BAD);
+  const el=$('coach');if(el)el.innerHTML='<div class="av" style="background:'+ch.c+'">'+ch.i+'</div><div class="bub"><b>'+ch.n+':</b> '+t+(pts?' <b>+'+pts+' XP</b>':'')+'</div>'}
+function bonus(st){const b=st===3?20:st===2?10:0;S.pts+=b;addXP(b);if(st===3)boom();
+  const q=quest();if(q.g===S.g.id&&q.l===S.lv&&st>=2&&!X.q[q.d]){X.q[q.d]=1;xsave();S.pts+=50;addXP(50);toast('✅ Өдрийн даалгавар биелэв! +50 XP')}}
+function today(){return new Date().toISOString().slice(0,10)}
+function quest(){const d=today();const pl=G.filter(g=>!g.link);let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const g=pl[h%pl.length];return{d,g:g.id,l:Math.min(h%2,g.levels.length-1),name:g.name,done:!!X.q[d]}}
+const UIC=['⚡','🧮','📈','⚖️','🧭','➡️','🔢','🔄','📊','📐','⭕','🧊'];
+const unitNo=u=>parseInt(u)||1;
+function unitMedal(u){let t=0,m=0;G.forEach(g=>{if(g.link||g.unit!==u)return;g.levels.forEach((l,i)=>{m+=3;t+=((best[g.id]||[])[i]||0)})});const r=m?t/m:0;return r>=.95?'🥇':r>=.6?'🥈':r>=.25?'🥉':''}
 let S=null;
 
 function totals(){let t=0,m=0;G.forEach(g=>{if(g.link)return;g.levels.forEach((l,i)=>{m+=3;t+=((best[g.id]||[])[i]||0)})});$('tot').textContent='★ '+t+' / '+m}
@@ -113,15 +161,15 @@ function home(){
   S=null;$('home').hidden=false;$('game').hidden=true;$('back').hidden=true;$('ttl').textContent='Математик 10 · Тоглоомууд';
   let h='',u='';
   G.forEach(g=>{
-    if(g.unit!==u){if(u)h+='</div>';u=g.unit;h+='<div class="unit">'+u+'</div><div class="gl">'}
+    if(g.unit!==u){if(u)h+='</div>';u=g.unit;h+='<div class="unit">'+UIC[unitNo(u)-1]+' '+u+(unitMedal(u)?'<span class="md">'+unitMedal(u)+'</span>':'')+'</div><div class="gl">'}
     if(g.link){h+='<a class="gc ext" href="'+g.link+'" style="text-decoration:none;color:inherit"><span class="nm">'+g.name+'</span><span class="ds">'+g.desc+'</span><span class="st">Тусдаа апп ↗</span></a>';return}
     const b=best[g.id]||[];const got=b.reduce((s,x)=>s+(x||0),0);
-    h+='<button class="gc" data-g="'+g.id+'"><span class="nm">'+g.name+'</span><span class="ds">'+g.desc+'</span><span class="st">'+got+' / '+g.levels.length*3+' ★ · хичээл '+g.les+'</span></button>';
+    h+='<button class="gc" data-g="'+g.id+'"><span class="nm"><span class="ic">'+UIC[unitNo(g.unit)-1]+'</span>'+g.name+'</span><span class="ds">'+g.desc+'</span><span class="st">'+got+' / '+g.levels.length*3+' ★ · хичээл '+g.les+'</span></button>';
   });
-  h+='</div>';$('list').innerHTML=h;totals();
+  h+='</div>';const q=quest();h='<div class="quest'+(q.done?' done':'')+'"><div>🎯 <b>Өдрийн даалгавар:</b> «'+q.name+'» · '+(q.l+1)+'-р түвшинд ★★ ав <b>(+50 XP)</b></div>'+(q.done?'<b style="color:var(--ok)">✓ Биелсэн</b>':'<button class="go alt" data-q="1">Эхлэх</button>')+'</div>'+h;$('list').innerHTML=h;totals();xpUI();
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }
-$('list').onclick=e=>{const b=e.target.closest('button[data-g]');if(b)open(b.dataset.g,0)};
+$('list').onclick=e=>{const b=e.target.closest('button[data-g]');if(b)return open(b.dataset.g,0);if(e.target.closest('button[data-q]')){const q=quest();open(q.g,q.l)}};
 $('back').onclick=()=>home();
 
 function open(id,lv){
@@ -129,7 +177,7 @@ function open(id,lv){
   $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('ttl').textContent=g.name;
   if(location.hash!=='#'+id)history.replaceState(null,'',location.pathname+location.search+'#'+id);
   $('about').textContent=g.desc+' · Хичээл '+g.les+'.';
-  S={g,lv,i:0,res:[],tries:0,done:false,round:[]};
+  S={g,lv,i:0,res:[],tries:0,done:false,round:[],combo:0,pts:0};
   const n=g.levels[lv].n||5;
   for(let k=0;k<n;k++){S.round.push(g.levels[lv].gen())}
   drawLv();show();window.scrollTo(0,0);
@@ -155,7 +203,7 @@ function show(){
   }else{
     h+='<div id="cust"></div><div class="row"><button class="go" id="chk">Шалгах</button></div>';
   }
-  h+='<div class="msg" id="msg"></div><div class="sol" id="sol">'+p.sol+'</div><div class="row" id="nx"></div>';
+  h+='<div class="msg" id="msg"></div><div class="coach" id="coach"></div><div class="sol" id="sol">'+p.sol+'</div><div class="row" id="nx"></div>';
   box.innerHTML=h;
   if(p.fig)$('fig').innerHTML=p.fig;
   if(p.draw){const c=document.createElement('canvas');$('fig').appendChild(c);p._cv=c;}
@@ -203,7 +251,7 @@ function finish(ok,custom){
   if(custom&&!ok&&S.tries===0&&p.type!=='paint'){S.tries=1;msg(W[p.type].retry||'Буруу байна. Дахин оролдоорой.','bad');return}
   if(custom&&!ok&&p.type==='paint'&&S.tries<1){S.tries++;msg('Зарим нүд таарахгүй байна. Дахин шалгаарай.','bad');return}
   S.done=true;S.res[S.i]=ok&&S.tries===0;
-  msg(ok?(S.tries?'Зөв! (2 дахь оролдлогоор)':'Зөв!'):'Буруу. Зөв хариу, бодолтыг харна уу.',ok?'ok':'bad');
+  msg(ok?(S.tries?'Зөв! (2 дахь оролдлогоор)':'Зөв!'):'Буруу. Зөв хариу, бодолтыг харна уу.',ok?'ok':'bad');award(ok);
   if(p.type==='num'&&!ok){$('sol').insertAdjacentHTML('afterbegin','<div><b>Зөв хариу: '+(p.ans||'$'+String(+(+p.a).toFixed(4)).replace('.',',')+'$')+'</b></div>')}
   $('sol').classList.add('show');tex($('sol'));
   if(custom&&W[p.type].reveal)W[p.type].reveal(p);
@@ -217,9 +265,9 @@ function result(){
   const n=S.round.length,c=S.res.filter(x=>x===true).length;
   const st=c>=n?3:c>=n-1?2:c>=Math.ceil(n/2)?1:0;
   const b=best[S.g.id]||(best[S.g.id]=[]);if(st>(b[S.lv]||0)){b[S.lv]=st;save()}
-  totals();drawLv();
+  bonus(st);totals();drawLv();
   const nextLv=S.lv<S.g.levels.length-1;
-  $('box').innerHTML=dots()+'<div class="res"><div class="big">'+stars(st)+'</div><h3>'+c+' / '+n+' бодлогыг эхний оролдлогоор бодлоо</h3><p style="color:var(--mut)">'+(st===3?'Гайхалтай! Дараагийн түвшин рүү.':st>=1?'Сайн байна. Дахин тоглоод ★★★ аваарай.':'Бодолтуудыг дахин уншаад оролдоорой.')+'</p></div><div class="row"><button class="go alt" id="again">Дахин тоглох</button>'+(nextLv?'<button class="go" id="nlv">Дараагийн түвшин →</button>':'<button class="go" id="hm">Бусад тоглоом</button>')+'</div>';
+  $('box').innerHTML=dots()+'<div class="res"><div class="big">'+stars(st)+'</div><h3>'+c+' / '+n+' бодлогыг эхний оролдлогоор бодлоо</h3><div class="xpl">+'+S.pts+' XP</div><p style="color:var(--mut)">'+(st===3?'Гайхалтай! Дараагийн түвшин рүү.':st>=1?'Сайн байна. Дахин тоглоод ★★★ аваарай.':'Бодолтуудыг дахин уншаад оролдоорой.')+'</p></div><div class="row"><button class="go alt" id="again">Дахин тоглох</button>'+(nextLv?'<button class="go" id="nlv">Дараагийн түвшин →</button>':'<button class="go" id="hm">Бусад тоглоом</button>')+'</div>';
   $('again').onclick=()=>open(S.g.id,S.lv);
   if(nextLv)$('nlv').onclick=()=>open(S.g.id,S.lv+1);else $('hm').onclick=home;
 }
