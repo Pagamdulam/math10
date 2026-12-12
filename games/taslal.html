@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таслал шилжүүлэгч</title>
+<meta name="claude:search" content="Таслал шилжүүлэгч бол тоог стандарт дүрсээр бичих, стандарт дүрсийн үржвэр ба ноогдвор олохыг таслалыг шилжүүлж сурдаг монгол хэл дээрх математикийн тоглоом. 12 түвшин, сорил горимтой, Си хэлний printf %e харьцуулалттай. Математик X, 10-р анги, зэрэг ба стандарт дүрс.">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#16233a;--mut:#5d6b82;--navy:#16325c;--acc:#f2a541;--line:#d5dcea;--ok:#2e8b57;--bad:#c0392b;--cell:#e9eef7;--dim:#b4bfd3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1726;--card:#18233a;--ink:#e8eefa;--mut:#9fb0cc;--navy:#9cc0ff;--line:#2c3b5a;--cell:#22304d;--dim:#4a5a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.4}
+.wrap{max-width:540px;margin:0 auto;padding:12px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;margin:0;color:var(--navy);flex:1}
+.top .tot{font-weight:700;color:var(--acc);white-space:nowrap}
+.modes{display:flex;gap:6px;margin-top:8px}
+.modes button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px;font-weight:700;color:var(--mut)}
+.modes button.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.lv{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.lv button{flex:0 0 auto;min-width:42px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;line-height:1.1;padding:2px 4px}
+.lv button small{display:block;font-size:9px;color:var(--acc);font-weight:400;letter-spacing:-1px;height:10px}
+.lv button.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.goal .k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);font-weight:700}
+.goal h2{font-size:17px;margin:2px 0 4px;color:var(--navy)}
+.goal p{margin:0;color:var(--mut)}
+.task{font-size:22px;font-weight:700;text-align:center;margin:6px 0 2px;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace}
+.sub{text-align:center;color:var(--mut);font-size:13px;min-height:18px}
+sup{font-size:.62em}
+.num{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:0;margin:14px 0 4px;touch-action:manipulation;user-select:none}
+.d{width:34px;height:50px;border-radius:8px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:ui-monospace,Consolas,monospace}
+.d.dim{color:var(--dim)}
+.gap{width:14px;height:50px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:4px}
+.gap:hover{background:rgba(242,165,65,.15)}
+.gap.c::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc);margin-bottom:4px;box-shadow:0 0 0 3px rgba(242,165,65,.35)}
+.gap.c{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.5)}}
+.pw{font-size:28px;font-weight:700;margin-left:8px;align-self:center;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.pw .e{color:var(--acc);display:inline-block}
+.pw .e.flash{animation:fl .35s}
+@keyframes fl{50%{transform:scale(1.6) translateY(-4px)}}
+.rule{text-align:center;font-size:13px;color:var(--navy);min-height:20px;font-weight:600}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 6px;font-weight:700;font-size:16px}
+.ctl .go{background:var(--ok);border-color:var(--ok);color:#fff;flex:1.4}
+.msg{min-height:22px;text-align:center;font-weight:700;margin-top:8px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.ch{display:none;margin-top:6px}
+.ch.show{display:block}
+.ch .q{text-align:center;font-weight:700;margin:8px 0 6px}
+.ch .opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ch .opts button{min-width:64px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-weight:700;font-size:17px}
+.ch .opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ch .opts button.yes{background:var(--ok);color:#fff;border-color:var(--ok)}
+.c-code{font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px;line-height:1.5;margin:0;white-space:pre-wrap}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.ov{position:fixed;inset:0;background:rgba(10,16,28,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.ov.show{display:flex}
+.ov .box{background:var(--card);border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center}
+.ov .st{font-size:40px;color:var(--acc);letter-spacing:4px}
+.ov h3{margin:6px 0;color:var(--navy);font-size:19px}
+.ov p{margin:0 0 14px;color:var(--mut)}
+.ov button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;margin:4px}
+.ov .nx{background:var(--ok);color:#fff}.ov .ag{background:var(--cell)}
+.prog{height:6px;background:var(--cell);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+@media (max-width:400px){.d{width:28px;height:44px;font-size:23px}.gap{width:11px;height:44px}.pw{font-size:23px}.task{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html" style="border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700;color:inherit;text-decoration:none">← Бүх тоглоом</a><h1>Таслал шилжүүлэгч</h1><span class="tot" id="tot">★ 0 / 36</span></div>
+<div class="modes"><button id="mL" class="on">Түвшнүүд</button><button id="mT">Сорил (10 бодлого)</button></div>
+<div class="lv" id="lv"></div>
+<div class="prog" id="progbar" style="display:none"><i id="progi"></i></div>
+
+<div class="card goal"><div class="k" id="gk"></div><h2 id="gt"></h2><p id="gh"></p></div>
+
+<div class="card">
+  <div class="task" id="task"></div>
+  <div class="sub" id="sub"></div>
+  <div class="ch" id="ch"></div>
+  <div id="play">
+    <div class="num" id="num"></div>
+    <div class="rule" id="rule"></div>
+    <div class="ctl">
+      <button id="bL" aria-label="Таслалыг зүүн тийш">◀ Зүүн</button>
+      <button id="bR" aria-label="Таслалыг баруун тийш">Баруун ▶</button>
+      <button class="go" id="bC">Шалгах</button>
+    </div>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card">
+  <div class="goal"><div class="k">Си хэлэнд</div></div>
+  <pre class="c-code" id="code"></pre>
+  <div class="note">Компьютер маш их ба маш бага тоог стандарт дүрсээр хадгалж, хэвлэдэг: <b>e-04</b> гэдэг нь <b>·10<sup>−4</sup></b>.</div>
+</div>
+
+<div class="card">
+  <div class="goal"><div class="k">Санамж</div></div>
+  <p style="margin:4px 0 0">Стандарт дүрс: <b>a·10<sup>n</sup></b>, энд <b>1 ≤ a &lt; 10</b>.<br>
+  Таслал <b>зүүн</b> тийш 1 орон → илтгэгч <b>+1</b>.<br>
+  Таслал <b>баруун</b> тийш 1 орон → илтгэгч <b>−1</b>.<br>
+  Үржүүлэхэд: тоонуудыг үржүүлж, илтгэгчийг <b>нэмнэ</b>. Хуваахад: тоонуудыг хувааж, илтгэгчийг <b>хасна</b>.</p>
+</div>
+</div>
+
+<div class="ov" id="ov"><div class="box"><div class="st" id="ovS"></div><h3 id="ovT"></h3><p id="ovP"></p><button class="ag" id="ovA">Дахин бодох</button><button class="nx" id="ovN">Дараагийн</button></div></div>
+
+<script>
+// type: "std" = стандарт дүрсэд оруул, "dec" = энгийн тоо болго, "mul"/"div" = эхлээд сонгоод, дараа нь стандарт дүрсэд
+var LEVELS = [
+ {k:"Стандарт дүрс", t:"Том тоо", h:"Таслал тоон хамгийн ард байна. Түүнийг зүүн тийш шилжүүлж, урд нь ганц тэгээс ялгаатай цифр үлдээ. Илтгэгч хэрхэн өсөхийг ажигла.", type:"std", a:"3400000", e:0, w:"Таслалыг зүүн тийш 6 шилжүүлсэн тул 3 400 000 = 3,4·10⁶."},
+ {k:"Стандарт дүрс", t:"Улсын хүн ам", h:"Монгол Улсын хүн ам ойролцоогоор 3 500 000. Стандарт дүрсээр бич.", type:"std", a:"3500000", e:0, w:"3 500 000 = 3,5·10⁶ хүн."},
+ {k:"Стандарт дүрс", t:"Бага тоо", h:"Одоо тоо 1-ээс бага. Таслалыг баруун тийш шилжүүлэхэд илтгэгч буурна.", type:"std", a:"0072", p:1, e:0, w:"Таслал баруун тийш 3 орон шилжсэн тул 0,0072 = 7,2·10⁻³."},
+ {k:"Стандарт дүрс", t:"Улаан эс", h:"Цусны улаан эсийн диаметр ойролцоогоор 0,0000075 м.", type:"std", a:"00000075", p:1, e:0, w:"0,0000075 = 7,5·10⁻⁶ м. Маш бага хэмжигдэхүүнийг ингэж товч бичнэ."},
+ {k:"Стандарт дүрс", t:"Тэнцвэргүй тоо", h:"Энэ тоо стандарт дүрс биш: 1-ээс бага хэсэг нь 10-аас их байна. Илтгэгчийг анхаар!", type:"std", a:"680", p:3, e:-7, w:"680·10⁻⁷ = 6,8·10⁻⁵. Таслал зүүн тийш 2 → илтгэгч −7+2 = −5."},
+ {k:"Энгийн тоо", t:"Буцаан бич", h:"Стандарт дүрсээс энгийн тоо руу: илтгэгчийг 0 болтол таслалыг шилжүүл.", type:"dec", a:"61", p:1, e:-3, w:"6,1·10⁻³ = 0,0061."},
+ {k:"Энгийн тоо", t:"Нарны зай", h:"Дэлхийгээс Нар хүртэл ойролцоогоор 1,5·10⁸ км. Энгийн тоогоор бич.", type:"dec", a:"15", p:1, e:8, w:"1,5·10⁸ = 150 000 000 км."},
+ {k:"Үржвэр", t:"Үржүүлж нэмэх", h:"Эхлээд тоонуудыг үржүүл, илтгэгчийг нэм. Дараа нь шаардлагатай бол таслалыг шилжүүл.", type:"mul", A:[2,3], B:[4,5], w:"(2·10³)(4·10⁵) = 8·10⁸. 8 нь 1–10-ын хооронд тул шилжүүлэх шаардлагагүй."},
+ {k:"Үржвэр", t:"Хоёр алхам", h:"Үржвэр нь 10-аас их гарвал таслалыг нэг орон зүүн тийш шилжүүлнэ.", type:"mul", A:[5,4], B:[8,-9], w:"(5·10⁴)(8·10⁻⁹) = 40·10⁻⁵ = 4·10⁻⁴."},
+ {k:"Үржвэр", t:"Сөрөг илтгэгчүүд", h:"Хоёр сөрөг илтгэгчийг нэмэхэд сөрөг тоо гарна.", type:"mul", A:[6,-2], B:[7,-3], w:"(6·10⁻²)(7·10⁻³) = 42·10⁻⁵ = 4,2·10⁻⁴."},
+ {k:"Ноогдвор", t:"Хувааж хасах", h:"Хуваахад тоонуудыг хувааж, илтгэгчийг хасна: m − n.", type:"div", A:[8,6], B:[2,-3], w:"(8·10⁶):(2·10⁻³) = 4·10⁶⁻⁽⁻³⁾ = 4·10⁹."},
+ {k:"Ноогдвор", t:"1-ээс бага ноогдвор", h:"Ноогдвор нь 1-ээс бага гарвал таслалыг баруун тийш шилжүүлнэ.", type:"div", A:[3,5], B:[6,-2], w:"(3·10⁵):(6·10⁻²) = 0,5·10⁷ = 5·10⁶."}
+];
+var SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sup(n){ return String(n).split("").map(function(c){return SUP[c]||c;}).join(""); }
+function $(id){ return document.getElementById(id); }
+var mode = "L", cur = 0, best = [], st = null, L = null, wrong = 0, phase = "move", test = null;
+try { best = JSON.parse(localStorage.getItem("taslal-v1")) || []; } catch(e){ best = []; }
+function save(){ try { localStorage.setItem("taslal-v1", JSON.stringify(best)); } catch(e){} }
+function stars(n){ return "★★★".slice(0,n) + "☆☆☆".slice(0,3-n); }
+
+// төлөв: A = цифрүүд, p = таслалын өмнөх цифрийн тоо, e = илтгэгч
+function norm(){
+  while (st.p>1 && st.A[0]==="0"){ st.A=st.A.slice(1); st.p--; }
+  while (st.A.length>st.p && st.A[st.A.length-1]==="0"){ st.A=st.A.slice(0,-1); }
+}
+function move(dir){ // dir -1 зүүн, +1 баруун
+  if (phase!=="move") return;
+  if (dir<0){ if (st.p===1){ st.A="0"+st.A; } else st.p--; st.e++; }
+  else { if (st.p===st.A.length) st.A+="0"; st.p++; st.e--; }
+  if (st.e>40||st.e<-40){ st.e += dir<0?-1:1; return; }
+  norm(); $("rule").textContent = dir<0? "Таслал зүүн тийш → илтгэгч +1" : "Таслал баруун тийш → илтгэгч −1";
+  setMsg(""); draw(true);
+}
+function setComma(np){
+  while (st.p>np){ move(-1); } while (st.p<np){ move(1); }
+}
+function first(){ for (var i=0;i<st.A.length;i++) if (st.A[i]!=="0") return i; return -1; }
+function draw(flash){
+  var A=st.A, f=first(), h="";
+  for (var i=0;i<A.length;i++){
+    h += '<div class="gap'+(i===st.p?" c":"")+'" data-g="'+i+'"></div>';
+    var dim = (i<f && i!==st.p-1) || (i>=st.p && i>A.replace(/0+$/,"").length-1);
+    h += '<div class="d'+(dim?" dim":"")+'">'+A[i]+'</div>';
+  }
+  h += '<div class="gap'+(st.p===A.length?" c":"")+'" data-g="'+A.length+'"></div>';
+  h += '<div class="pw">· 10<sup><span class="e'+(flash?" flash":"")+'">'+st.e+'</span></sup></div>';
+  $("num").innerHTML = h;
+  var v = mant();
+  $("code").textContent = 'double x = '+cval()+';\nprintf("%e", x);   // '+cexp()+'\nprintf("%f", x);   // '+cfix();
+}
+function mant(){ var s=st.A.slice(0,st.p)+(st.A.length>st.p?","+st.A.slice(st.p):""); return s; }
+function value(){ // [цифрүүд, аравтын илтгэгч] : утга = int(A) * 10^(e - (len-p))
+  return {d:st.A.replace(/^0+/,"")||"0", x: st.e-(st.A.length-st.p)};
+}
+function sci(){ var v=value(), d=v.d.replace(/0+$/,""), z=v.d.length-d.length; var ex=v.x+z+d.length-1; return {m:d[0]+(d.length>1?"."+d.slice(1):""), ex:ex}; }
+function cexp(){ var s=sci(); var m=s.m; if (m.indexOf(".")<0) m+=".0"; while(m.split(".")[1].length<6) m+="0"; var e=Math.abs(s.ex); return m+"e"+(s.ex<0?"-":"+")+(e<10?"0":"")+e; }
+function cval(){ var s=sci(); return s.m+"e"+s.ex; }
+function cfix(){ var s=sci(); if (s.ex<-6) return "0.000000 (хэт бага тул алга болно)"; if (s.ex>15) return "(хэт урт)"; var d=s.m.replace(".",""), pos=s.ex+1, out;
+  if (pos<=0) out="0."+"0".repeat(-pos)+d; else if (pos>=d.length) out=d+"0".repeat(pos-d.length); else out=d.slice(0,pos)+"."+d.slice(pos);
+  var dec=out.indexOf(".")<0?"":out.split(".")[1]; if (dec.length<6) out=(out.indexOf(".")<0?out+".":out)+"0".repeat(6-dec.length); else out=out.split(".")[0]+"."+dec.slice(0,6); return out; }
+function setMsg(t,c){ var m=$("msg"); m.textContent=t||""; m.className="msg "+(c||""); }
+function fmt(a,e){ return a+"·10"+sup(e); }
+
+function load(i){
+  cur=i; L = mode==="L"? LEVELS[i] : test.items[test.i]; wrong=0;
+  if (mode==="L"){ $("gk").textContent="Түвшин "+(i+1)+" · "+L.k; $("gt").textContent=L.t; $("gh").textContent=L.h; }
+  else { $("gk").textContent="Сорил · "+(test.i+1)+" / 10"; $("gt").textContent=L.k; $("gh").textContent=L.type==="dec"?"Илтгэгчийг 0 болго.":L.type==="std"?"Стандарт дүрсэд оруул.":"Эхлээд сонго, дараа нь стандарт дүрсэд оруул."; }
+  $("rule").textContent=""; setMsg(""); $("ch").className="ch"; $("ch").innerHTML="";
+  if (L.type==="mul"||L.type==="div"){
+    var op = L.type==="mul"?"·":":";
+    $("task").innerHTML = "("+fmt(L.A[0],L.A[1])+") "+op+" ("+fmt(L.B[0],L.B[1])+")";
+    $("sub").textContent = "";
+    phase="choose"; $("play").style.display="none"; askMant();
+  } else {
+    var p = L.p!=null? L.p : L.a.length;
+    st = {A:L.a, p:p, e:L.e}; norm();
+    $("task").innerHTML = L.type==="std"? "Стандарт дүрсээр бич" : "Энгийн тоогоор бич";
+    $("sub").textContent = L.type==="std"? "1 ≤ a < 10 болтол таслалыг шилжүүл" : "илтгэгч 0 болтол таслалыг шилжүүл";
+    phase="move"; $("play").style.display=""; draw(false);
+  }
+  drawLevels();
+}
+function choices(right, spread){
+  var s={}; s[right]=1; var out=[right], tries=0;
+  while (out.length<4 && tries<50){ tries++; var c=spread[Math.floor(Math.random()*spread.length)]; if(!s[c]){ s[c]=1; out.push(c);} }
+  return out.sort(function(){return Math.random()-.5;});
+}
+function rnd(a){ return Math.round(a*1000)/1000; }
+function askMant(){
+  var a=L.A[0], b=L.B[0], mul=L.type==="mul", r = mul? a*b : rnd(a/b);
+  var sp = mul? [a+b, a*b+10, a*b-1, a*b*10, Math.abs(a-b)] : [rnd(b/a), a*b, rnd(a/b*10), Math.abs(a-b), a+b];
+  var h='<div class="q">1-р алхам: '+a+(mul?" · ":" : ")+b+' = ?</div><div class="opts">';
+  choices(r, sp).forEach(function(c){ h+='<button data-v="'+c+'">'+String(c).replace(".",",")+'</button>'; });
+  $("ch").innerHTML = h+'</div>'; $("ch").className="ch show";
+  $("ch").onclick = function(ev){ var bt=ev.target.closest("button"); if(!bt) return;
+    if (+bt.dataset.v===r){ bt.className="yes"; setTimeout(function(){ askExp(r); }, 350); }
+    else { bt.className="no"; wrong++; setMsg(mul?"Тоонуудыг үржүүлнэ.":"Эхний тоог хоёр дахь тоонд хуваана.","bad"); } };
+}
+function askExp(m){
+  var x=L.A[1], y=L.B[1], mul=L.type==="mul", r = mul? x+y : x-y;
+  var sp = mul? [x-y, y-x, x*y, -(x+y), x+y+1] : [x+y, y-x, -(x-y), x*y, x-y-1];
+  var h='<div class="q">2-р алхам: илтгэгч '+(mul? x+" + ("+y+")" : x+" − ("+y+")")+' = ?</div><div class="opts">';
+  choices(r, sp).forEach(function(c){ h+='<button data-v="'+c+'">'+c+'</button>'; });
+  $("ch").innerHTML = h+'</div>'; setMsg("");
+  $("ch").onclick = function(ev){ var bt=ev.target.closest("button"); if(!bt) return;
+    if (+bt.dataset.v===r){ bt.className="yes"; setTimeout(function(){ startMove(m, r); }, 350); }
+    else { bt.className="no"; wrong++; setMsg(mul?"Үржүүлэхэд илтгэгчийг нэмнэ.":"Хуваахад илтгэгчийг хасна: эхнийхээс хоёр дахийг.","bad"); } };
+}
+function startMove(m, e){
+  var s=String(m), p=s.indexOf("."); var A=s.replace(".",""); p = p<0? A.length : p;
+  st={A:A, p:p, e:e}; norm();
+  $("ch").className="ch"; $("sub").textContent="3-р алхам: шаардлагатай бол таслалыг шилжүүлээд «Шалгах» дар";
+  phase="move"; $("play").style.display=""; setMsg(""); draw(false);
+}
+function done(){
+  if (L.type==="dec") return st.e===0;
+  return st.p===1 && st.A[0]!=="0";
+}
+$("bC").onclick = function(){
+  if (phase!=="move") return;
+  if (done()){
+    setMsg("Зөв!","ok");
+    var s = wrong===0?3:(wrong===1?2:1);
+    if (mode==="L"){
+      if (s>(best[cur]||0)){ best[cur]=s; save(); } drawLevels();
+      $("ovS").textContent=stars(s); $("ovT").textContent=s===3?"Маш сайн!":"Зөв!";
+      $("ovP").textContent=L.w; $("ovN").style.display=cur<LEVELS.length-1?"":"none"; $("ovN").textContent="Дараагийн түвшин";
+      $("ov").className="ov show";
+    } else {
+      test.score += wrong===0?1:0; test.i++; setTimeout(nextTest, 700);
+    }
+  } else {
+    wrong++;
+    if (L.type==="dec") setMsg(st.e>0? "Илтгэгч эерэг байна: таслалыг баруун тийш." : "Илтгэгч сөрөг байна: таслалыг зүүн тийш.","bad");
+    else { var f=first(); setMsg(f<st.p-1? "Таслалын өмнө нэгээс олон цифр байна (a ≥ 10): зүүн тийш шилжүүл." : "a < 1 байна: таслалыг баруун тийш шилжүүл.","bad"); }
+  }
+};
+$("bL").onclick=function(){ move(-1); };
+$("bR").onclick=function(){ move(1); };
+$("num").onclick=function(ev){ var g=ev.target.closest(".gap"); if(g) setComma(+g.dataset.g); };
+document.addEventListener("keydown",function(ev){ if($("ov").className.indexOf("show")>=0) return; if(ev.key==="ArrowLeft") move(-1); if(ev.key==="ArrowRight") move(1); if(ev.key==="Enter") $("bC").click(); });
+$("ovA").onclick=function(){ $("ov").className="ov"; if(mode==="L") load(cur); else startTest(); };
+$("ovN").onclick=function(){ $("ov").className="ov"; if(mode==="L") load(cur+1); else startTest(); };
+
+function drawLevels(){
+  var h="", tot=0;
+  for (var i=0;i<LEVELS.length;i++){ var b=best[i]||0; tot+=b; h+='<button data-i="'+i+'" class="'+(mode==="L"&&i===cur?"on":"")+'">'+(i+1)+'<small>'+(b?"★★★".slice(0,b):"")+'</small></button>'; }
+  $("lv").innerHTML=h; $("tot").textContent="★ "+tot+" / "+LEVELS.length*3;
+  var on=document.querySelector(".lv .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
+}
+$("lv").onclick=function(ev){ var b=ev.target.closest("button"); if(!b) return; setMode("L"); load(+b.dataset.i); };
+
+// сорил: санамсаргүй 10 бодлого
+function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function genItem(){
+  var t=ri(0,9);
+  if (t<3){ // том тоо
+    var d=String(ri(11,99)).replace(/0$/,"1"), z=ri(2,6); return {k:"Том тоо", type:"std", a:d+"0".repeat(z), e:0};
+  } else if (t<6){ var d=String(ri(11,99)).replace(/0$/,"3"), z=ri(1,5); return {k:"Бага тоо", type:"std", a:"0".repeat(z)+d, p:1, e:0};
+  } else if (t<7){ var d=String(ri(12,98)).replace(/0$/,"4"); return {k:"Энгийн тоо болго", type:"dec", a:d, p:1, e:ri(-5,6)||-2};
+  } else if (t<9){ return {k:"Үржвэр", type:"mul", A:[ri(2,9),ri(-8,8)], B:[ri(2,9),ri(-8,8)]};
+  } else { var b=ri(2,5), q=ri(1,4); var a=b*q; if(a>9){a=8;b=2;} return {k:"Ноогдвор", type:"div", A:[a,ri(-6,8)], B:[b,ri(-6,6)]}; }
+}
+function startTest(){ test={i:0, score:0, items:[]}; for(var i=0;i<10;i++) test.items.push(genItem()); $("progbar").style.display=""; nextTest(); }
+function nextTest(){
+  $("progi").style.width=(test.i*10)+"%";
+  if (test.i>=10){
+    var s=test.score; $("ovS").textContent=s+" / 10"; $("ovT").textContent=s>=9?"Гайхалтай!":s>=7?"Сайн байна!":"Дахин оролдоё!";
+    $("ovP").textContent="Эхний оролдлогоор зөв бодсон бодлого: "+s+". Сорил бүрт бодлого шинээр үүснэ.";
+    $("ovN").style.display=""; $("ovN").textContent="Шинэ сорил"; $("ov").className="ov show"; return;
+  }
+  load(test.i);
+}
+function setMode(m){ mode=m; $("mL").className=m==="L"?"on":""; $("mT").className=m==="T"?"on":""; $("progbar").style.display=m==="T"?"":"none"; }
+$("mL").onclick=function(){ setMode("L"); load(cur<LEVELS.length?cur:0); };
+$("mT").onclick=function(){ setMode("T"); startTest(); };
+
+var start=0; for (var i=0;i<LEVELS.length;i++){ if(!best[i]){ start=i; break; } }
+load(start);
+</script>
+</body>
+</html>

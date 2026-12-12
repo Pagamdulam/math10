@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математик 10 · Тоглоомууд</title>
+<meta name="description" content="Математик 10 тоглоомууд нь 10-р ангийн математикийн 13 нэгжийг хамарсан 27 интерактив тоглоомын төв. Зэрэг, язгуур, үржигдэхүүнд задлах, парабол, тэгшитгэл, координат, вектор, матриц, хувиргалт, статистик, тригонометр, тойрог, биет зэргийг түвшин, одтой даалгавар, гулсуур, тор дээр дарах, хээ будах хэлбэрээр дасгалжуулна. Хар хөх, улбар шар өнгөтэй, утсанд тохирсон.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0f1726);--card:light-dark(#fff,#18233a);--ink:light-dark(#16233a,#e8eefa);--mut:light-dark(#5d6b82,#9fb0cc);--navy:light-dark(#16325c,#9cc0ff);--acc:#f2a541;--line:light-dark(#d5dcea,#2c3b5a);--ok:#2e8b57;--bad:#c0392b;--cell:light-dark(#e9eef7,#22304d);--grid:light-dark(#dfe5f0,#26344f);--ax:light-dark(#8b97ad,#5d6b88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.top h1{font-size:22px;line-height:1.15;margin:0;color:var(--navy);flex:1}
+.top .tot{font-weight:700;color:var(--acc);white-space:nowrap}
+.back{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700;min-height:44px}
+.hero{background:var(--navy);color:var(--card);border-radius:16px;padding:16px 16px 14px;margin-bottom:12px}
+.hero b{color:var(--acc)}
+.hero p{margin:4px 0 0;font-size:15px}
+</style>
+<div class="top"><button class="back" id="back" hidden>← Буцах</button><h1 id="ttl">Математик 10 · Тоглоомууд</h1><span class="tot" id="tot"></span><a href="../" style="margin-left:8px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;opacity:.85;white-space:nowrap">‹ Хичээлүүд</a></div>
+
+<div id="home">
+  <div class="hero"><div style="font-size:19px;font-weight:700">Мэргэн, Урантай хамт тоглож сур</div>
+  <p>10-р ангийн <b>13 нэгж</b>, <b>27 тоглоом</b>. Тоглоом бүр түвшинтэй. 5 бодлогын 5-ыг эхний оролдлогоор бодвол ★★★ авна. Бодлогууд тоглох бүрт шинээр үүснэ.</p></div>
+  <style>
+  .unit{margin:16px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
+  .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+  .gc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:110px}
+  .gc .nm{font-weight:700;color:var(--navy);font-size:16px;line-height:1.25}
+  .gc .ds{font-size:13px;color:var(--mut);line-height:1.35}
+  .gc .st{margin-top:auto;font-size:13px;color:var(--acc);font-weight:700}
+  .gc.ext{border-color:var(--acc)}
+  </style>
+  <div id="list"></div>
+</div>
+
+<div id="game" hidden>
+  <style>
+  .lv{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+  .lv button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;min-height:44px;font-size:13px;font-weight:700;text-align:left;line-height:1.2}
+  .lv button small{display:block;color:var(--acc);font-weight:400;font-size:11px;min-height:12px}
+  .lv button.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:8px}
+  .dots{display:flex;gap:6px;margin-bottom:8px}
+  .dots i{width:22px;height:6px;border-radius:3px;background:var(--cell)}
+  .dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--acc)}
+  .q{font-size:17px;line-height:1.55}
+  .q .katex{font-size:1.08em}
+  .fig{display:flex;justify-content:center;margin:10px 0 2px}
+  .fig canvas,.fig svg{max-width:100%;height:auto;touch-action:manipulation}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
+  .opts button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 8px;min-height:52px;font-size:16px}
+  .opts button.yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+  .opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+  .opts button:disabled{cursor:default}
+  .inp{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .inp input{flex:1;min-width:140px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;background:var(--card)}
+  .inp input:focus,.opts button:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .go{border:0;border-radius:12px;padding:10px 18px;min-height:48px;font-weight:700;background:var(--ok);color:#fff}
+  .go.alt{background:var(--navy);color:var(--card)}
+  .hint{font-size:13px;color:var(--mut);margin-top:6px}
+  .msg{margin-top:12px;font-weight:700;min-height:0}
+  .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+  .sol{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--cell);font-size:15px;line-height:1.6;display:none}
+  .sol.show{display:block}
+  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+  .sl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 10px;margin-top:10px}
+  .sl label{font-weight:700;font-family:ui-monospace,Consolas,monospace}
+  .sl input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+  .sl output{font-family:ui-monospace,Consolas,monospace;min-width:44px;text-align:right}
+  .live{text-align:center;font-size:18px;margin-top:6px}
+  .res{text-align:center;padding:10px 0}
+  .res .big{font-size:42px;color:var(--acc);letter-spacing:4px}
+  .res h3{margin:4px 0;color:var(--navy);font-size:20px}
+  </style>
+  <div class="lv" id="lv"></div>
+  <div class="card" id="box"></div>
+  <div class="hint" id="about" style="margin-top:10px"></div>
+</div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="games.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='m10-games-v1';
+let best={};
+try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){best={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
+const stars=n=>'★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);
+function tex(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}}
+window.M10tex=tex;
+const G=window.GAMES||[];
+let S=null;
+
+function totals(){let t=0,m=0;G.forEach(g=>{if(g.link)return;g.levels.forEach((l,i)=>{m+=3;t+=((best[g.id]||[])[i]||0)})});$('tot').textContent='★ '+t+' / '+m}
+
+function home(){
+  S=null;$('home').hidden=false;$('game').hidden=true;$('back').hidden=true;$('ttl').textContent='Математик 10 · Тоглоомууд';
+  let h='',u='';
+  G.forEach(g=>{
+    if(g.unit!==u){if(u)h+='</div>';u=g.unit;h+='<div class="unit">'+u+'</div><div class="gl">'}
+    if(g.link){h+='<a class="gc ext" href="'+g.link+'" style="text-decoration:none;color:inherit"><span class="nm">'+g.name+'</span><span class="ds">'+g.desc+'</span><span class="st">Тусдаа апп ↗</span></a>';return}
+    const b=best[g.id]||[];const got=b.reduce((s,x)=>s+(x||0),0);
+    h+='<button class="gc" data-g="'+g.id+'"><span class="nm">'+g.name+'</span><span class="ds">'+g.desc+'</span><span class="st">'+got+' / '+g.levels.length*3+' ★ · хичээл '+g.les+'</span></button>';
+  });
+  h+='</div>';$('list').innerHTML=h;totals();
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+}
+$('list').onclick=e=>{const b=e.target.closest('button[data-g]');if(b)open(b.dataset.g,0)};
+$('back').onclick=()=>home();
+
+function open(id,lv){
+  const g=G.find(x=>x.id===id);if(!g||g.link)return home();
+  $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('ttl').textContent=g.name;
+  if(location.hash!=='#'+id)history.replaceState(null,'',location.pathname+location.search+'#'+id);
+  $('about').textContent=g.desc+' · Хичээл '+g.les+'.';
+  S={g,lv,i:0,res:[],tries:0,done:false,round:[]};
+  const n=g.levels[lv].n||5;
+  for(let k=0;k<n;k++){S.round.push(g.levels[lv].gen())}
+  drawLv();show();window.scrollTo(0,0);
+}
+function drawLv(){
+  const g=S.g,b=best[g.id]||[];
+  $('lv').innerHTML=g.levels.map((l,i)=>'<button data-l="'+i+'" class="'+(i===S.lv?'on':'')+'">'+(i+1)+'. '+l.name+'<small>'+(b[i]?'★★★'.slice(0,b[i]):'')+'</small></button>').join('');
+  const on=$('lv').querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('lv').onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&S)open(S.g.id,+b.dataset.l)};
+
+function dots(){const n=S.round.length;let h='<div class="dots">';for(let k=0;k<n;k++){const r=S.res[k];h+='<i class="'+(r===true?'ok':r===false?'no':k===S.i?'cur':'')+'"></i>'}return h+'</div>'}
+
+function show(){
+  const p=S.round[S.i];S.tries=0;S.done=false;
+  const box=$('box');
+  let h=dots()+'<div class="q">'+p.q+'</div><div class="fig" id="fig"></div>';
+  if(p.type==='choice'){
+    const opts=p.opts||mkopts(p);p.opts=opts;
+    h+='<div class="opts" id="opts">'+opts.map((o,k)=>'<button data-k="'+k+'">'+o+'</button>').join('')+'</div>';
+  }else if(p.type==='num'){
+    h+='<div class="inp"><input id="ans" inputmode="text" autocomplete="off" placeholder="Хариу'+(p.unit?' ('+p.unit+')':'')+'"><button class="go" id="chk">Шалгах</button></div><div class="hint">'+(p.hint||'Бутархайг 3/4, аравтын бутархайг 0,5 гэж бичнэ.')+'</div>';
+  }else{
+    h+='<div id="cust"></div><div class="row"><button class="go" id="chk">Шалгах</button></div>';
+  }
+  h+='<div class="msg" id="msg"></div><div class="sol" id="sol">'+p.sol+'</div><div class="row" id="nx"></div>';
+  box.innerHTML=h;
+  if(p.fig)$('fig').innerHTML=p.fig;
+  if(p.draw){const c=document.createElement('canvas');$('fig').appendChild(c);p._cv=c;}
+  tex(box);
+  if(p.type==='choice'){$('opts').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||S.done)return;pickOpt(+b.dataset.k)}}
+  else if(p.type==='num'){const inp=$('ans');$('chk').onclick=checkNum;inp.onkeydown=e=>{if(e.key==='Enter')checkNum()};}
+  else{W[p.type].init(p,$('cust'));$('chk').onclick=()=>{if(S.done)return;finish(W[p.type].check(p),true)}}
+  if(p.draw&&p.type!=='slider'&&p.type!=='grid')drawFig(p);
+}
+function drawFig(p,extra){const c=p._cv;if(!c)return;const w=Math.min(360,$('box').clientWidth-28);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=(p.figH?p.figH*w:w)*dpr;c.style.width=w+'px';c.style.height=(p.figH?p.figH*w:w)+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);p.draw(ctx,w,p.figH?p.figH*w:w,extra||{})}
+window.M10drawFig=drawFig;window.M10state=()=>S;
+function mkopts(p){
+  const seen=new Set([p.a]);const w=[];
+  (p.w||[]).forEach(x=>{if(x==null)return;if(!seen.has(x)){seen.add(x);w.push(x)}});
+  const o=[p.a].concat(w.slice(0,p.nopt?p.nopt-1:3));
+  if(p.fixed)return o.sort((x,y)=>p.fixed.indexOf(x)-p.fixed.indexOf(y));
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  return o;
+}
+function pickOpt(k){
+  const p=S.round[S.i];const btns=[...document.querySelectorAll('#opts button')];
+  const ok=p.opts[k]===p.a;
+  btns.forEach((b,j)=>{b.disabled=true;if(p.opts[j]===p.a)b.classList.add('yes');else if(j===k)b.classList.add('no')});
+  finish(ok,false);
+}
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  if(!s)return null;
+  const m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m){const d=parseFloat(m[2]);return d===0?null:parseFloat(m[1])/d}
+  if(/^-?\d*(?:\.\d+)?$/.test(s)&&/\d/.test(s))return parseFloat(s);
+  return null;
+}
+window.M10parse=parseNum;
+function checkNum(){
+  if(S.done)return;const p=S.round[S.i];const v=parseNum($('ans').value);
+  if(v===null){msg('Тоо оруулна уу (жишээ нь 3/4, −2, 0,5).','bad');return}
+  const ok=Math.abs(v-p.a)<=(p.tol||1e-9)+1e-9;
+  if(!ok&&S.tries===0){S.tries=1;msg('Буруу байна. Дахин нэг оролдоорой.','bad');$('ans').select();return}
+  finish(ok,false);
+}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function finish(ok,custom){
+  const p=S.round[S.i];
+  if(custom&&!ok&&S.tries===0&&p.type!=='paint'){S.tries=1;msg(W[p.type].retry||'Буруу байна. Дахин оролдоорой.','bad');return}
+  if(custom&&!ok&&p.type==='paint'&&S.tries<1){S.tries++;msg('Зарим нүд таарахгүй байна. Дахин шалгаарай.','bad');return}
+  S.done=true;S.res[S.i]=ok&&S.tries===0;
+  msg(ok?(S.tries?'Зөв! (2 дахь оролдлогоор)':'Зөв!'):'Буруу. Зөв хариу, бодолтыг харна уу.',ok?'ok':'bad');
+  if(p.type==='num'&&!ok){$('sol').insertAdjacentHTML('afterbegin','<div><b>Зөв хариу: '+(p.ans||'$'+String(+(+p.a).toFixed(4)).replace('.',',')+'$')+'</b></div>')}
+  $('sol').classList.add('show');tex($('sol'));
+  if(custom&&W[p.type].reveal)W[p.type].reveal(p);
+  if(p.draw&&p.type!=='slider'&&p.type!=='grid')drawFig(p,{reveal:true});
+  document.querySelectorAll('#cust input,#cust button').forEach(x=>x.disabled=true);
+  const last=S.i===S.round.length-1;
+  $('nx').innerHTML='<button class="go alt" id="nxt">'+(last?'Дүн харах':'Дараагийн бодлого →')+'</button>';
+  $('nxt').onclick=()=>{if(last)result();else{S.i++;show()}};$('nxt').focus();
+}
+function result(){
+  const n=S.round.length,c=S.res.filter(x=>x===true).length;
+  const st=c>=n?3:c>=n-1?2:c>=Math.ceil(n/2)?1:0;
+  const b=best[S.g.id]||(best[S.g.id]=[]);if(st>(b[S.lv]||0)){b[S.lv]=st;save()}
+  totals();drawLv();
+  const nextLv=S.lv<S.g.levels.length-1;
+  $('box').innerHTML=dots()+'<div class="res"><div class="big">'+stars(st)+'</div><h3>'+c+' / '+n+' бодлогыг эхний оролдлогоор бодлоо</h3><p style="color:var(--mut)">'+(st===3?'Гайхалтай! Дараагийн түвшин рүү.':st>=1?'Сайн байна. Дахин тоглоод ★★★ аваарай.':'Бодолтуудыг дахин уншаад оролдоорой.')+'</p></div><div class="row"><button class="go alt" id="again">Дахин тоглох</button>'+(nextLv?'<button class="go" id="nlv">Дараагийн түвшин →</button>':'<button class="go" id="hm">Бусад тоглоом</button>')+'</div>';
+  $('again').onclick=()=>open(S.g.id,S.lv);
+  if(nextLv)$('nlv').onclick=()=>open(S.g.id,S.lv+1);else $('hm').onclick=home;
+}
+
+/* ---------- interactive widgets ---------- */
+function plane(c,w,h,x0,x1,y0,y1){
+  const ctx=c.getContext('2d');const sx=w/(x1-x0),sy=h/(y1-y0);
+  const P={ctx,w,h,x0,x1,y0,y1,X:x=>(x-x0)*sx,Y:y=>h-(y-y0)*sy,iX:px=>px/sx+x0,iY:py=>(h-py)/sy+y0};
+  P.grid=(step=1,lab=true)=>{ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.strokeStyle=css('--grid');
+    for(let x=Math.ceil(x0);x<=x1;x+=step){ctx.beginPath();ctx.moveTo(P.X(x)+.5,0);ctx.lineTo(P.X(x)+.5,h);ctx.stroke()}
+    for(let y=Math.ceil(y0);y<=y1;y+=step){ctx.beginPath();ctx.moveTo(0,P.Y(y)+.5);ctx.lineTo(w,P.Y(y)+.5);ctx.stroke()}
+    ctx.strokeStyle=css('--ax');ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(P.X(0),0);ctx.lineTo(P.X(0),h);ctx.moveTo(0,P.Y(0));ctx.lineTo(w,P.Y(0));ctx.stroke();
+    if(lab){ctx.fillStyle=css('--mut');ctx.font='11px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
+      for(let x=Math.ceil(x0)+1;x<x1;x++){if(x&&x%2===0)ctx.fillText(x,P.X(x),P.Y(0)+3)}
+      ctx.textAlign='right';ctx.textBaseline='middle';for(let y=Math.ceil(y0)+1;y<y1;y++){if(y&&y%2===0)ctx.fillText(y,P.X(0)-4,P.Y(y))}
+      ctx.textAlign='left';ctx.fillText('x',w-10,P.Y(0)-8);ctx.fillText('y',P.X(0)+5,8)}};
+  P.dot=(x,y,col,r=5,lab)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(P.X(x),P.Y(y),r,0,7);ctx.fill();if(lab){ctx.fillStyle=css('--ink');ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(lab,P.X(x)+6,P.Y(y)-4)}};
+  P.star=(x,y,col)=>{const cx=P.X(x),cy=P.Y(y),R=9,r=4;ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;ctx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}ctx.closePath();ctx.fill()};
+  P.fn=(f,col,lw=2.5,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();let pen=false;for(let px=0;px<=w;px+=1.5){const x=P.iX(px),y=f(x);if(!isFinite(y)||y>y1+20||y<y0-20){pen=false;continue}const py=P.Y(y);if(!pen){ctx.moveTo(px,py);pen=true}else ctx.lineTo(px,py)}ctx.stroke();ctx.setLineDash([])};
+  P.seg=(a,b,c2,d,col,lw=2.5,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(P.X(a),P.Y(b));ctx.lineTo(P.X(c2),P.Y(d));ctx.stroke();ctx.setLineDash([])};
+  P.arrow=(a,b,c2,d,col,lab)=>{P.seg(a,b,c2,d,col,3);const ang=Math.atan2(P.Y(d)-P.Y(b),P.X(c2)-P.X(a));const ex=P.X(c2),ey=P.Y(d);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-12*Math.cos(ang-0.4),ey-12*Math.sin(ang-0.4));ctx.lineTo(ex-12*Math.cos(ang+0.4),ey-12*Math.sin(ang+0.4));ctx.fill();if(lab){ctx.font='bold 14px system-ui';ctx.fillText(lab,(P.X(a)+ex)/2+6,(P.Y(b)+ey)/2-6)}};
+  P.poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(P.X(q[0]),P.Y(q[1])):ctx.moveTo(P.X(q[0]),P.Y(q[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2.5;ctx.stroke()}};
+  return P;
+}
+window.M10plane=plane;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888'}
+window.M10css=css;
+function sizeCanvas(c,ratio=1){const w=Math.min(360,$('box').clientWidth-28);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=w*ratio*dpr;c.style.width=w+'px';c.style.height=w*ratio+'px';c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);return [w,w*ratio]}
+window.M10size=sizeCanvas;
+
+const W={
+ slider:{
+  retry:'Яг таараагүй байна. Гулсуураа дахин тохируулаарай.',
+  init(p,el){
+    p.v={};p.params.forEach(q=>p.v[q.k]=q.val);
+    let h='<div class="live" id="live"></div><div class="sl">';
+    p.params.forEach(q=>{const idx=q.list?q.list.indexOf(q.val):0;h+='<label for="s_'+q.k+'">'+q.label+'</label><input type="range" id="s_'+q.k+'" '+(q.list?'min="0" max="'+(q.list.length-1)+'" step="1" value="'+idx+'"':'min="'+q.min+'" max="'+q.max+'" step="'+q.step+'" value="'+q.val+'"')+'><output id="o_'+q.k+'"></output>'});
+    el.innerHTML=h+'</div>';
+    p.params.forEach(q=>{const r=$('s_'+q.k);r.oninput=()=>{p.v[q.k]=q.list?q.list[+r.value]:+r.value;upd()}});
+    const c=p._cv;const upd=()=>{p.params.forEach(q=>{$('o_'+q.k).textContent=String(p.v[q.k]).replace('.',',')});$('live').innerHTML=p.live(p.v);tex($('live'));const [w,h2]=sizeCanvas(c,p.figH||1);p.draw(c.getContext('2d'),w,h2,{v:p.v})};
+    p._upd=upd;upd();
+  },
+  check(p){return p.check(p.v)},
+  reveal(p){const [w,h]=sizeCanvas(p._cv,p.figH||1);p.draw(p._cv.getContext('2d'),w,h,{v:p.v,reveal:true})}
+ },
+ grid:{
+  retry:'Энэ цэг биш. Дахин оролдоорой.',
+  init(p,el){
+    const c=p._cv;p.pt=null;el.innerHTML='<div class="hint" id="pt">Тор дээр дарж цэг сонгоно.</div>';
+    const R=p.range||7;
+    const draw=(ex)=>{const [w,h]=sizeCanvas(c);const P=plane(c,w,h,-R-0.5,R+0.5,-R-0.5,R+0.5);P.grid();p.draw(P,{pt:p.pt,...ex})};
+    p._draw=draw;draw({});
+    c.onclick=e=>{if(S.done)return;const r=c.getBoundingClientRect();const w=r.width;const P=plane(c,w,w,-R-0.5,R+0.5,-R-0.5,R+0.5);const x=Math.round(P.iX(e.clientX-r.left)),y=Math.round(P.iY(e.clientY-r.top));if(Math.abs(x)>R||Math.abs(y)>R)return;p.pt=[x,y];$('pt').innerHTML='Сонгосон цэг: $('+x+';\\ '+y+')$';tex($('pt'));draw({})};
+  },
+  check(p){return !!p.pt&&p.check(p.pt)},
+  reveal(p){p._draw({reveal:true})}
+ },
+ paint:{
+  init(p,el){
+    const R=p.rows,C=p.cols;p.cells=p.start.map(r=>r.slice());
+    let h='<div style="display:grid;grid-template-columns:repeat('+C+',minmax(0,1fr));gap:3px;max-width:340px;margin:8px auto 0" id="pg">';
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){h+='<button data-r="'+r+'" data-c="'+c+'" style="aspect-ratio:1;border-radius:4px;border:1px solid var(--line);padding:0;min-height:0"></button>'}
+    el.innerHTML=h+'</div><div class="hint" style="text-align:center">'+p.legend+'</div>';
+    const paint=(show)=>{document.querySelectorAll('#pg button').forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c;const lock=p.lock[r][c];const on=p.cells[r][c];let bg=on?(lock?'var(--navy)':'var(--acc)'):'var(--card)';if(show&&!lock&&on!==p.goal[r][c])bg=p.goal[r][c]?'color-mix(in srgb,var(--ok) 55%,var(--card))':'color-mix(in srgb,var(--bad) 45%,var(--card))';b.style.background=bg;b.style.outline=p.axis&&p.axis(r,c)?'':'';b.disabled=lock||S.done})};
+    p._paint=paint;paint();
+    $('pg').onclick=e=>{const b=e.target.closest('button');if(!b||S.done)return;const r=+b.dataset.r,c=+b.dataset.c;if(p.lock[r][c])return;p.cells[r][c]=p.cells[r][c]?0:1;paint()};
+  },
+  check(p){for(let r=0;r<p.rows;r++)for(let c=0;c<p.cols;c++)if(p.cells[r][c]!==p.goal[r][c])return false;return true},
+  reveal(p){p._paint(true)}
+ }
+};
+
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&(!S||S.g.id!==id))open(id,0);else if(!id)home()});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!S||!S.round[S.i])return;const p=S.round[S.i];if(p.type==='slider'&&p._upd)p._upd();else if(p.type==='grid'&&p._draw)p._draw({reveal:S.done});else if(p.draw)drawFig(p,{reveal:S.done})},150)});
+const h0=location.hash.slice(1);
+if(h0&&G.find(x=>x.id===h0&&!x.link))open(h0,0);else home();
+}
+</script>
+</body>
+</html>
