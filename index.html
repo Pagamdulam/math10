@@ -583,6 +583,23 @@ video.reel,iframe.reel{aspect-ratio:9/16!important;width:min(100%,330px)!importa
 .gbtn{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;color:#7c2d12;text-decoration:none}
 .gbtn:hover{filter:brightness(.97)}.gbtn .gic{font-size:26px}.gbtn small{display:block;color:#9a3412;font-size:12.5px}
 .gbtns{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+
+.sbadge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#fef3c7;color:#92400e;text-decoration:none}.sbadge.on{background:#dcfce7;color:#166534}
+.smsg{font-size:13.5px;margin:6px 0}.smsg.good{color:#15803d}.smsg.bad{color:#b91c1c}
+.cell.hl{background:linear-gradient(135deg,#eff6ff,#fff)}
+.steps2 li{margin:8px 0;line-height:1.6}
+.docview{width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+.keysel .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.keysel .r>b{min-width:64px}.lgrid{display:flex;flex-wrap:wrap;gap:5px}.chip.sm{padding:4px 9px;min-width:38px;font-size:13px}
+.kblock{border-top:3px solid var(--line);margin-top:22px;padding-top:6px}.kblock h2{margin-bottom:4px}.ksh{font-size:16px;margin:14px 0 6px;color:#1e3a8a}
+@media print{.kblock{break-inside:auto;border-top:2px solid #999}.noprint,.sitebar{display:none!important}}
+.tmr{text-align:center;padding:10px 0;display:flex;flex-direction:column;gap:12px;background:var(--card,#fff);border-radius:16px}
+.tmd{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#1e3a8a}.tmr.big .tmd{font-size:min(28vw,200px)}
+.tmd.warn{color:#dc2626;animation:pulse 1s infinite}.tmd.end{color:#dc2626}@keyframes pulse{50%{opacity:.45}}
+.tmbar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:0 8%}.tmbar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#2563eb);transition:width 1s linear}
+.tmr:fullscreen{justify-content:center;background:#fff}.tmr:fullscreen .tmd{font-size:38vh}
+.pickbig{font-size:min(30vw,170px);font-weight:900;text-align:center;color:#1e3a8a;margin:10px 0 14px;line-height:1.1}.pickbig.empty{color:#cbd5e1}
+.tile.used{outline:3px solid #86efac;outline-offset:-3px}
+.teams.proj{background:#fff;padding:24px;overflow:auto;align-content:start}.teams.proj .team{font-size:22px}.teams.proj .team h4{font-size:26px}
 </style>
 </head>
 <body>
@@ -1557,7 +1574,7 @@ function vTeacher(){
   <div class="card row" style="justify-content:space-between;margin-top:12px"><span>${teacher?"Багшийн горим нээлттэй: хариу, бодолт, «Самбарт үзүүлэх» товч харагдана.":"Багшийн горимд хариу, бодолт, шалгалтын түлхүүр, самбарын горим нээгдэнэ."}</span>${teacher?'<button class="btn" type="button" id="toff">Багшийн горимыг хаах</button>':'<button class="btn p" type="button" id="ton">Багшийн горим нээх</button>'}</div>
   <h2 class="sec">Ангийн дүн</h2>
   <div class="card stack"><p style="margin:0">Сурагчид сорил дуусгасны дараа эсвэл нүүр хуудаснаас <b>M10.</b>-аар эхэлсэн код авч ангийн группт илгээнэ. Группийн чатыг бүхэлд нь хуулж энд буулгахад кодуудыг өөрөө ялгаж авна.</p>
-   <textarea class="copy" id="paste" placeholder="Кодуудыг энд буулгана уу"></textarea><div class="row"><button class="btn p s" type="button" id="imp">Дүн оруулах</button><span class="muted" id="impmsg"></span>${names.length?'<button class="btn s" type="button" id="clr" style="margin-left:auto">Бүх дүнг устгах</button>':""}</div></div>
+   <textarea class="copy" id="paste" placeholder="Кодуудыг энд буулгана уу"></textarea><div class="row"><button class="btn p s" type="button" id="imp">Дүн оруулах</button><span class="muted" id="impmsg"></span>${names.length?'<button class="btn s" type="button" id="tosheet">Google Sheet-д хадгалах</button><span class="smsg" id="tsmsg"></span><button class="btn s" type="button" id="clr" style="margin-left:auto">Бүх дүнг устгах</button>':""}</div></div>
   ${table}
   ${top.length?`<h3 style="margin:18px 0 8px;font-size:17px">Давтлагад анхаарах сэдэв (ангиараа хамгийн их алдсан)</h3><div class="alist">${top.map(([n,c])=>`<div class="arow"><span><b>№${n}</b> ${esc(LBY[n].title)}</span><span class="row"><small>${c} алдаа</small><a class="btn s" href="#board-l${n}">Самбарт давтах</a><a class="btn s" href="#lesson-${n}">Хичээл</a></span></div>`).join("")}</div>`:""}
   ${names.length?`<details style="margin-top:12px"><summary>Excel-д хуулах (CSV)</summary><textarea class="copy" readonly>${esc(["Нэр,хичээл,суурь,"+cols.join(",")].concat(names.map(n=>[n,cd.p[n]?cd.p[n].L.length:"",cd.p[n]?cd.p[n].F.length:""].concat(cols.map(c=>{const r=(cd.t[n]||{})[c];return r?Math.round(100*r.s/r.T):""})).join(","))).join("\n"))}</textarea></details>`:""}
@@ -1586,6 +1603,11 @@ function vTeacher(){
   $("#imp").onclick=()=>{const codes=($("#paste").value.match(/M10\.[A-Za-z0-9_-]+/g)||[]);let n=0;const d=classData();
     codes.forEach(c=>{const o=dec(c);if(!o||!o.n)return;n++;if(o.k==="t"){d.t[o.n]=d.t[o.n]||{};d.t[o.n][o.id+"-"+o.v]={s:o.s,T:o.T,w:o.w,d:o.d}}else if(o.k==="e"){d.e=d.e||{};d.e[o.n]=d.e[o.n]||{};d.e[o.n][o.l]={s:o.s,T:o.T,sa:o.sa,d:o.d}}else if(o.k==="p"){d.p[o.n]={L:o.L||[],F:o.F||[],d:o.d}}});
     store.set("m10class",d);vTeacher();$("#impmsg").textContent=n?n+" код орлоо.":"Код олдсонгүй. M10.-аар эхэлсэн кодыг буулгана уу."};
+  const ts=$("#tosheet");if(ts)ts.onclick=async()=>{const rows=[];const tt=id=>TESTS[id]?TESTS[id].title:id;
+    Object.entries(cd.t).forEach(([n,o])=>Object.entries(o).forEach(([k,r])=>{const [id,v]=k.split("-");rows.push(["t|"+n+"|"+k,n,"Сорил",tt(id),v.toUpperCase()==="A"?"А":"Б",r.s,r.T,Math.round(100*r.s/r.T),r.d||""])}));
+    Object.entries(cd.e||{}).forEach(([n,o])=>Object.entries(o).forEach(([l,r])=>rows.push(["e|"+n+"|"+l,n,"Гарах тасалбар","№"+l+" "+((LBY[l]||{}).title||""),"",r.s,r.T,r.T?Math.round(100*r.s/r.T):"",r.d||""])));
+    Object.entries(cd.p||{}).forEach(([n,r])=>rows.push(["p|"+n,n,"Ахиц","Үзсэн хичээл "+(r.L||[]).length+", суурь "+(r.F||[]).length+"/11","","","","",r.d||""]));
+    const m=window.sheetSend?await window.sheetSend("Дүн",rows,1):{ok:false,msg:"Sheet алга"};const e=$("#tsmsg");e.textContent=m.msg;e.className="smsg "+(m.ok===false?"bad":"good")};
   const clr=$("#clr");if(clr)clr.onclick=()=>{if(clr.dataset.sure){store.set("m10class",{t:{},p:{}});vTeacher()}else{clr.dataset.sure=1;clr.textContent="Дахин дарж баталгаажуулна уу"}};
 }
 
@@ -1817,8 +1839,12 @@ const REFQ=n=>{const d=NP[n];return ["Гарах тасалбарт 3/3 · 2/3 �
   {"баг":"Баг бүрдүүлэх арга, үүргийн хуваарилалт үр дүнтэй байв уу? Аль багт нэг хүн бүгдийг хийсэн бэ?","хос":"Хос бүрдүүлэх арга, «А бодно — Б шалгана» үүрэг үр дүнтэй байв уу?","ганцаар":"Бие даан ажиллахад хэн огт эхэлж чадаагүй вэ? Хөршийн шалгалт үр дүнтэй байв уу?"}[d.form],
   d.inP?"Бодит нөхцөлтэй даалгаврын (PISA) аль асуулт дээр ихэнх нь гацсан бэ? Яагаад?":"Лаборатори (хэмжилт)-ийн аль алхам дээр гацсан бэ? Хэрэглэгдэхүүн хүрэлцсэн үү?",
   "Дэмжлэг хэрэгтэй суралцагчид (нэр биш, журналын дугаараар)","Дараагийн хичээлд өөрчлөх зүйл; «Өмнөх мэдлэг сэргээх» шатанд засах нэг алдаа"]};
-function reflectForm(n){const sv=store.get("m10ref-"+n,{});return `<div class="refl" data-n="${n}"><p><label>Огноо <input type="date" data-k="d" value="${esc(sv.d||new Date().toISOString().slice(0,10))}" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label> <span class="mute small" id="rs"></span></p>${REFQ(n).map((q,i)=>`<label class="rq"><b>${i+1}. ${esc(q)}</b><textarea data-k="${i}" rows="2">${esc(sv[i]||"")}</textarea></label>`).join("")}<p class="mute small">Бичих бүрт энэ төхөөрөмж дээр автоматаар хадгалагдана. Интернэт рүү илгээгдэхгүй.</p></div>`}
-function reflectBind(root){root.querySelectorAll(".refl").forEach(f=>{const n=f.dataset.n;const sv=store.get("m10ref-"+n,{});f.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{sv[x.dataset.k]=x.value;sv.t=Date.now();store.set("m10ref-"+n,sv);const r=f.querySelector("#rs");if(r)r.textContent="✓ хадгалагдлаа"})})}
+function reflectForm(n){const sv=store.get("m10ref-"+n,{});return `<div class="refl" data-n="${n}"><p><label>Огноо <input type="date" data-k="d" value="${esc(sv.d||new Date().toISOString().slice(0,10))}" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label> <span class="mute small" id="rs"></span></p>${REFQ(n).map((q,i)=>`<label class="rq"><b>${i+1}. ${esc(q)}</b><textarea data-k="${i}" rows="2">${esc(sv[i]||"")}</textarea></label>`).join("")}<p class="mute small">Бичих бүрт энэ төхөөрөмж дээр хадгалагдана${SHEET.on()?", бичиж дуусахад Google Sheet-ийн «Эргэцүүлэл» хуудсанд автоматаар орно":". Google Sheet холбовол автоматаар тэнд ч хадгалагдана"}.</p><div class="row"><button class="btn sm" data-send="${n}">Google Sheet-д хадгалах</button><span class="smsg" data-sm></span></div></div>`}
+function reflectBind(root){root.querySelectorAll(".refl").forEach(f=>{const n=f.dataset.n;const sv=store.get("m10ref-"+n,{});let tm=null;const sm=f.querySelector("[data-sm]");
+  const push=async()=>{if(!SHEET.on())return;flash(sm,await SHEET.send("Эргэцүүлэл",[refRow(n)],1))};
+  f.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{sv[x.dataset.k]=x.value;sv.t=Date.now();store.set("m10ref-"+n,sv);const r=f.querySelector("#rs");if(r)r.textContent="✓ хадгалагдлаа";clearTimeout(tm);tm=setTimeout(push,5000)});
+  f.querySelectorAll("textarea,input").forEach(x=>x.addEventListener("blur",()=>{if(tm){clearTimeout(tm);tm=null;push()}}));
+  const b=f.querySelector("[data-send]");if(b)b.onclick=async()=>{clearTimeout(tm);tm=null;if(!SHEET.on())return flash(sm,{ok:false,msg:"Эхлээд Google Sheet холбоно (Багш → Google Sheet)."});flash(sm,{msg:"Илгээж байна…"});flash(sm,await SHEET.send("Эргэцүүлэл",[refRow(n)],1))}})}
 function nav(id){document.querySelectorAll(".sitebar nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===id))}
 
 /* ---------------- Нүүр: бүх хичээл нэг grid ---------------- */
@@ -1898,93 +1924,119 @@ function mark(m,i,sz){if(i==null||i<0)return "";const it=CATS[m].items[i];
   return `<svg viewBox="0 0 24 24" style="width:${sz||20}px;height:${sz||20}px" aria-label="${it[0]}"><circle cx="12" cy="12" r="10" fill="${it[1]}"/></svg>`}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function groupTool(root,opt){opt=opt||{};
-  const cls=store.get("m10class",{N:19});
-  const st={N:cls.N||19,off:new Set(),form:opt.form==="хос"?"pair":"team",m:null,who:"pick",cat:{},res:null,phase:"att",pickd:-1,brush:0};
-  st.m=opt.gk&&GK2M[opt.gk]?GK2M[opt.gk]:(st.form==="pair"?"seat":"color");
+  const st={N:clsN(),off:new Set(absToday()),sz:opt.form==="хос"?2:4,m:null,who:"pick",cat:{},res:null,phase:"att",pickd:-1,brush:0,nr:true,nm:store.get("m10shownm",false),saved:false};
+  st.m=opt.gk&&GK2M[opt.gk]?GK2M[opt.gk]:(st.sz===2?"seat":"color");
   const skey="m10grp-"+(opt.n||0);const sv=(()=>{try{return JSON.parse(sessionStorage.getItem(skey))}catch(e){return null}})();
-  if(sv){Object.assign(st,sv);st.off=new Set(sv.off)}
+  if(sv){Object.assign(st,sv);st.off=new Set(sv.off);if(!sv.sz)st.sz=sv.form==="pair"?2:4}
   const save=()=>{try{sessionStorage.setItem(skey,JSON.stringify({...st,off:[...st.off]}))}catch(e){}};
   const present=()=>{const a=[];for(let i=1;i<=st.N;i++)if(!st.off.has(i))a.push(i);return a};
   const hasCat=()=>!!CATS[st.m].items;
-  function make(){const P=present();const size=st.form==="pair"?2:4;let T=Math.max(1,st.form==="pair"?Math.floor(P.length/2):Math.round(P.length/4));
+  const pair=()=>st.sz===2;
+  const COL=["#2563eb","#f97316","#0d9488","#9333ea","#dc2626","#0891b2","#ca8a04","#4f46e5"];
+  /* өмнөх хуваалттай давхцал: хамт байсан хос бүрт оноо */
+  const hist=()=>store.get("m10ghist",[]);
+  const clash=teams=>{const H=hist();let s=0;H.forEach((g,age)=>{const w=1/(1+age);const mate={};g.forEach(t=>t.forEach(x=>mate[x]=t));
+    teams.forEach(t=>{for(let a=0;a<t.length;a++)for(let b=a+1;b<t.length;b++)if(mate[t[a]]&&mate[t[a]].includes(t[b]))s+=w})});return s};
+  function once(){const P=present();const size=st.sz;const T=Math.max(1,pair()?Math.floor(P.length/2):Math.round(P.length/size));
     let order;
     if(st.m==="count"||st.m==="seat")order=P;
-    else if(hasCat()){const k=CATS[st.m].items.length;
-      if(st.who==="auto"){const sh=shuffle(P);sh.forEach((x,i)=>st.cat[x]=i%k)}
-      const by=[];for(let c=0;c<k;c++)by.push(shuffle(P.filter(x=>st.cat[x]===c)));
-      order=by.flat().concat(shuffle(P.filter(x=>st.cat[x]==null)))}
+    else if(hasCat()){const k=CATS[st.m].items.length;const cat={...st.cat};
+      if(st.who==="auto"){shuffle(P).forEach((x,i)=>cat[x]=i%k);st._cat=cat}else st._cat=cat;
+      const by=[];for(let c=0;c<k;c++)by.push(shuffle(P.filter(x=>cat[x]===c)));
+      order=by.flat().concat(shuffle(P.filter(x=>cat[x]==null)))}
     else order=shuffle(P);
     const teams=Array.from({length:T},()=>[]);
-    if(st.m==="seat")order.forEach((x,i)=>teams[Math.min(Math.floor(i/2),T-1)].push(x));
+    if(st.m==="seat")order.forEach((x,i)=>teams[Math.min(Math.floor(i/size),T-1)].push(x));
     else order.forEach((x,i)=>teams[i%T].push(x));
-    st.res=teams.map(t=>st.m==="count"||st.m==="seat"?t:shuffle(t));st.pickd=-1;save();draw()}
-  function draw(){const P=present(),pair=st.form==="pair";
-    const methods=pair?["seat","rand","level"]:["color","shape","count","level","rand"];if(!methods.includes(st.m))st.m=methods[0];
+    return teams.map(t=>st.m==="count"||st.m==="seat"?t:shuffle(t))}
+  function make(){let best=null,bs=1e9,bc=null;const tries=st.nr&&!["count","seat"].includes(st.m)?120:1;
+    for(let i=0;i<tries;i++){const t=once();const c=clash(t);if(c<bs){bs=c;best=t;bc=st._cat}if(c===0)break}
+    if(st.who==="auto"&&bc)st.cat=bc;st.res=best;st.score=Math.round(bs*10)/10;st.pickd=-1;st.saved=false;save();draw()}
+  const label=x=>who(x,st.nm);
+  const resText=()=>st.res.map((t,k)=>`${pair()?"Хос":"Баг"} ${k+1}: ${t.join(", ")}`).join(" | ");
+  async function commit(){const H=hist();H.unshift(st.res);store.set("m10ghist",H.slice(0,6));st.saved=true;save();
+    const P=present(),off=[...st.off].sort((a,b)=>a-b),ln=opt.n||store.get("m10last","")||"";
+    let m={ok:true,msg:"✓ Хадгаллаа (дараагийн хуваалтад давхцал багасгахад ашиглана)"};
+    if(SHEET.on()){m=await SHEET.send("Баг хуваалт",[["grp-"+Date.now(),today(),nowHM(),ln,pair()?"Хос":st.sz+" хүнтэй баг",CATS[st.m].name,P.length,off.join(", "),resText()]]);
+      SHEET.send("Ирц",[["irts-"+today()+"-"+ln,today(),ln,st.N,P.length,off.length,off.join(", ")]],1)}
+    draw();flash(root.querySelector(".gmsg"),m)}
+  function draw(){const P=present(),pr=pair();
+    const methods=pr?["seat","rand","level"]:["color","shape","count","level","rand","seat"];if(!methods.includes(st.m))st.m=methods[0];
     const phys=opt.gk&&["карт","пазл","эгнээ","цаг","хариу","тойрог"].includes(opt.gk)?(GROUP[opt.gk]||PAIR[opt.gk]):null;
+    const T=Math.max(1,pr?Math.floor(P.length/2):Math.round(P.length/st.sz));
+    const sizes=[[2,"Хос"],[3,"3 хүн"],[4,"4 хүн"],[5,"5 хүн"],[6,"6 хүн"]];
     root.innerHTML=`${phys?`<div class="note"><b>Өнөөдрийн арга — ${esc(phys[0])}:</b> ${esc(phys[1])} <br><span class="mute">Бэлтгэл амжаагүй бол доорх хэрэгслээр шууд хувааж болно.</span></div>`:""}
     <div class="gt">
-      <div class="r"><label>1. Суралцагчийн тоо</label><div><button class="chip" data-a="minus">−</button><b style="min-width:34px;text-align:center;font-size:19px">${st.N}</b><button class="chip" data-a="plus">+</button><span class="mute small">ирсэн: ${P.length}</span></div></div>
-      <div class="r"><label>2. Хэлбэр</label><div><button class="chip ${pair?"":"on"}" data-f="team">4 хүнтэй баг</button><button class="chip ${pair?"on":""}" data-f="pair">Хос</button></div></div>
+      <div class="r"><label>1. Ангийн тоо</label><div><button class="chip" data-a="minus">−</button><b style="min-width:34px;text-align:center;font-size:19px">${st.N}</b><button class="chip" data-a="plus">+</button><span class="mute small">ирсэн: <b>${P.length}</b>${st.off.size?" · ирээгүй: "+[...st.off].sort((a,b)=>a-b).join(", "):""}</span></div></div>
+      <div class="r"><label>2. Хэдэн хүнээр</label><div>${sizes.map(([z,t])=>`<button class="chip ${st.sz===z?"on":""}" data-z="${z}">${t}</button>`).join("")}<span class="mute small">→ ${T} ${pr?"хос":"баг"}${!pr&&P.length%st.sz?" (зарим нь "+(P.length/T>st.sz?st.sz+1:st.sz-1)+" хүнтэй)":""}</span></div></div>
       <div class="r"><label>3. Арга</label><div>${methods.map(m=>`<button class="chip ${st.m===m?"on":""}" data-m="${m}">${CATS[m].name}</button>`).join("")}</div></div>
       ${hasCat()?`<div class="r"><label>4. Хэн сонгох вэ?</label><div><button class="chip ${st.who==="pick"?"on":""}" data-w="pick">${st.m==="level"?"Багш тэмдэглэнэ":"Суралцагч сонгоно"}</button><button class="chip ${st.who==="auto"?"on":""}" data-w="auto">Сайт автоматаар</button></div></div>`:""}
       <div class="r"><label>${hasCat()?5:4}. Дугаар дээр дарна</label><div><button class="chip ${st.phase==="att"?"on":""}" data-p="att">Ирээгүйг хасах</button>${hasCat()&&st.who==="pick"?CATS[st.m].items.map((it,k)=>`<button class="chip ${st.phase==="cat"&&st.brush===k?"on":""}" data-b="${k}"><i class="mk" style="vertical-align:-3px;margin-right:5px">${mark(st.m,k,16)}</i>${it[0]}</button>`).join("")+`<span class="mute small">${st.m==="level"?"дүнг сонгоод тэр дүнтэй дугааруудыг дарна":"«"+CATS[st.m].items[st.brush||0][0]+" сонгосон нь гараа өргө» гээд дугааруудыг нь дарна"}</span>`:""}</div></div>
       <div class="tiles">${Array.from({length:st.N},(_,i)=>i+1).map(i=>`<button class="tile ${st.off.has(i)?"off":""}" data-i="${i}">${i}${hasCat()&&st.who==="pick"&&!st.off.has(i)?mark(st.m,st.cat[i],16):""}</button>`).join("")}</div>
-      <div class="act"><button class="btn p" data-a="make">${st.res?"Дахин холих":(pair?"Хос гаргах":"Баг гаргах")}</button>${st.res?`<button class="btn" data-a="pick">Илтгэгч сугалах</button>${pair?"":`<button class="btn" data-a="rot">Үүрэг сэлгэх</button>`}`:""}<span class="mute small">${esc(CATS[st.m].how)}</span></div>
+      <div class="r"><label>Тохиргоо</label><div><label class="chk"><input type="checkbox" id="gnr" ${st.nr?"checked":""}> Өмнөх ${hist().length} хуваалттай давхардуулахгүй</label>${names().length?`<label class="chk"><input type="checkbox" id="gnm" ${st.nm?"checked":""}> Нэр харуулах</label>`:""}</div></div>
+      <div class="act"><button class="btn p" data-a="make">${st.res?"Дахин холих":(pr?"Хос гаргах":"Баг гаргах")}</button>${st.res?`<button class="btn" data-a="pick">Илтгэгч сугалах</button>${pr?`<button class="btn" data-a="rot">А ↔ Б солих</button>`:`<button class="btn" data-a="rot">Үүрэг сэлгэх</button>`}<button class="btn" data-a="fs">Проектор</button><button class="btn ${st.saved?"":"p"}" data-a="commit">${st.saved?"✓ Хадгалсан":"Хадгалах"+(SHEET.on()?" (Sheet)":"")}</button>`:""}<span class="mute small">${esc(CATS[st.m].how)}</span></div>
+      <p class="gmsg smsg"></p>
     </div>
-    ${st.res?`<div class="teams">${st.res.map((t,k)=>`<div class="team ${st.pickd===k?"pick":""}" style="--i:${k};--c:${["#2563eb","#f97316","#0d9488","#9333ea","#dc2626","#0891b2","#ca8a04","#4f46e5"][k%8]}"><h4>${pair?"Хос":"Баг"} ${k+1}${st.pickd===k?" · илтгэнэ":""}</h4>${t.map((x,j)=>`<div class="m"><b>${x}</b><i class="mk">${hasCat()?mark(st.m,st.cat[x],18):""}</i><span>${pair?(j===0?"А — бодно":j===1?"Б — шалгана":"А, Б-д тусална"):(ROLES[j]||"Туслагч")}</span></div>`).join("")}</div>`).join("")}</div>
-      <p class="mute small">Дэлгэцэд зөвхөн журналын дугаар харагдана. ${pair?"Бодлого бүрт А, Б үүргээ солино.":"Үүргийг дараагийн багийн ажилд «Үүрэг сэлгэх» товчоор шилжүүлнэ."}</p>`:""}`;
+    ${st.res?`<div class="teams" id="gteams">${st.res.map((t,k)=>`<div class="team ${st.pickd===k?"pick":""}" style="--i:${k};--c:${COL[k%8]}"><h4>${pr?"Хос":"Баг"} ${k+1}${st.pickd===k?" · илтгэнэ":""}</h4>${t.map((x,j)=>`<div class="m"><b>${label(x)}</b><i class="mk">${hasCat()?mark(st.m,st.cat[x],18):""}</i><span>${pr?(j===0?"А — бодно":j===1?"Б — шалгана":"А, Б-д тусална"):(ROLES[j]||"Туслагч")}</span></div>`).join("")}</div>`).join("")}</div>
+      <p class="mute small">${st.nr&&st.score!=null?(st.score===0?"Өмнөх хуваалтуудтай нэг ч хос давхцаагүй. ":"Давхцлыг хамгийн бага болгосон. "):""}${pr?"Бодлого бүрт А, Б үүргээ солино.":"Үүргийг дараагийн багийн ажилд «Үүрэг сэлгэх» товчоор шилжүүлнэ."}</p>
+      <h3 style="margin:18px 0 6px">Багийн ажлын цаг</h3><div id="gtm"></div>`:""}`;
+    if(st.res)timerWidget(root.querySelector("#gtm"),{min:opt.min||5});
     root.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==="minus"&&st.N>2){st.N--;st.off.delete(st.N+1);delete st.cat[st.N+1]}if(a==="plus"&&st.N<60)st.N++;
-      if(a==="minus"||a==="plus"){store.set("m10class",{N:st.N});st.res=null}
-      if(a==="make")return make();
+      if(a==="minus"||a==="plus"){store.set("m10classN",st.N);st.res=null}
+      if(a==="make")return make();if(a==="commit")return commit();
       if(a==="pick"){st.pickd=Math.floor(Math.random()*st.res.length)}
       if(a==="rot"){st.res=st.res.map(t=>t.slice(1).concat(t[0]))}
+      if(a==="fs"){const el=root.querySelector("#gteams");if(el){el.classList.add("proj");el.requestFullscreen?el.requestFullscreen().catch(()=>{}):0;document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)el.classList.remove("proj")},{once:true})}return}
       save();draw()});
-    root.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{st.form=b.dataset.f;st.res=null;save();draw()});
+    root.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{st.sz=+b.dataset.z;st.res=null;save();draw()});
     root.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{st.m=b.dataset.m;st.cat={};st.res=null;st.phase=CATS[st.m].items&&st.who==="pick"?"cat":"att";st.brush=0;save();draw()});
     root.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{st.who=b.dataset.w;st.cat={};st.res=null;st.phase=st.who==="pick"?"cat":"att";st.brush=0;save();draw()});
     root.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{st.phase=b.dataset.p;draw()});
     root.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{st.phase="cat";st.brush=+b.dataset.b;draw()});
+    const nr=root.querySelector("#gnr");if(nr)nr.onchange=()=>{st.nr=nr.checked;save()};
+    const nm=root.querySelector("#gnm");if(nm)nm.onchange=()=>{st.nm=nm.checked;store.set("m10shownm",st.nm);save();draw()};
     root.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
       if(st.phase==="cat"&&hasCat()&&st.who==="pick"&&!st.off.has(i)){if(st.cat[i]===st.brush)delete st.cat[i];else st.cat[i]=st.brush}
-      else{st.off.has(i)?st.off.delete(i):st.off.add(i)}
+      else{st.off.has(i)?st.off.delete(i):st.off.add(i);setAbs(st.off)}
       st.res=null;save();draw()})}
   draw()}
-function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баг, хос хуваах</h1><p class="mute">Алхам алхмаар: тоо → хэлбэр → арга → хэн сонгох → гаргах. Нэр оруулахгүй, журналын дугаараар.</p><div id="gt"></div>`;groupTool($("#gt"),{})}
+
+function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баг, хос хуваах</h1><p class="mute">Алхам алхмаар: ирц → хэдэн хүнээр → арга → гаргах → хадгалах. Журналын дугаараар; нэрийн жагсаалт оруулсан бол зөвхөн энэ төхөөрөмж дээр нэр харагдана.</p><div id="gt"></div>`;groupTool($("#gt"),{})}
 
 /* ---------------- Багш ---------------- */
 function vTeacher(){if(!gate())return;nav("teacher");
-  app.innerHTML=`<h1>Багш</h1><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
+  app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
   <h2>Хэрэгсэл</h2><div class="cells" style="--min:200px">
-   <a class="cell" href="#group"><div class="k">Хуваах</div><div class="t">Баг, хос хуваах</div><div class="d">Өнгө, дүрс, тоолох, сугалаа</div></a>
+   <a class="cell hl" href="#docs"><div class="k">Word · v8.2</div><div class="t">Баримт бичиг</div><div class="d">Бүрэн багцыг нээж үзэх, татах</div></a>
+   <a class="cell hl" href="#keys"><div class="k">Хариу</div><div class="t">Бүх хариу нэг дор</div><div class="d">Нэгж, хичээл, хэсгээ сонгоод харах, хэвлэх</div></a>
+   <a class="cell" href="#group"><div class="k">Хуваах</div><div class="t">Баг, хос хуваах</div><div class="d">2–6 хүнээр, давхардалгүй, ирц, цаг</div></a>
+   <a class="cell" href="#pickn"><div class="k">Сугалаа</div><div class="t">Дугаар сугалах</div><div class="d">Ирээгүйг хасаж, давтахгүй</div></a>
+   <a class="cell" href="#timer"><div class="k">Цаг</div><div class="t">Цаг хэмжигч</div><div class="d">Проекторт, дуут дохиотой</div></a>
    <a class="cell" href="#warm"><div class="k">Халаалт</div><div class="t">Өдрийн 5 бодлого</div></a>
    <a class="cell" href="#board-mix"><div class="k">Самбар</div><div class="t">Холимог давтлага</div></a>
    <a class="cell" href="#assess"><div class="k">А / Б</div><div class="t">Сорил, шалгалт</div></a>
    <a class="cell" href="#scores"><div class="k">Дүн</div><div class="t">Ангийн дүн</div><div class="d">Суралцагчийн илгээсэн кодоор</div></a>
-   <a class="cell" href="#reflect"><div class="k">Тэмдэглэл</div><div class="t">Багшийн эргэцүүлэл</div><div class="d">Хичээл бүрийн дараа цахимаар бөглөх</div></a>
+   <a class="cell" href="#reflect"><div class="k">Тэмдэглэл</div><div class="t">Багшийн эргэцүүлэл</div><div class="d">Хичээл бүрийн дараа · Sheet-д хадгална</div></a>
+   <a class="cell" href="#sheet"><div class="k">Хадгалах</div><div class="t">Google Sheet</div><div class="d">${SHEET.on()?"● Холбогдсон":"Холбох заавар"}</div></a>
    <button class="cell" id="tout"><div class="k">Гарах</div><div class="t">Багшийн горимоос гарах</div><div class="d">Нийтийн компьютер дээр ажилласан бол</div></button></div>
-  <h2>Баримт бичиг</h2><div class="cells" style="--min:260px">
-   <a class="cell" href="docs/matematik10_buren_v8.2.docx" download="Математик10_бүрэн_v8.2.docx"><div class="k">Word · v8.2 · 6,7 MB</div><div class="t">Математик 10 — бүрэн багц</div><div class="d">Жилийн төлөвлөлт, 50 ээлжит хичээлийн төлөвлөлт, ажлын хуудас, гарах тасалбар, багшийн түлхүүр, рубрик. Сайттай ижил хувилбар.</div></a></div>
   <h2>Заах горим — хичээлээ сонго</h2>
   ${UNITS.map(u=>`<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span></div><div class="cells u${u.k%7}">${u.ls.map(n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<div class="cell"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}${store.get("m10ref-"+n,0)?" · ✎":""}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#t-${n}">Заах</a><a class="btn sm" href="#key-${n}">Хариу</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a></div></div>`).join("")}</div>`).join("")}`;
   $("#tout").onclick=()=>{store.set("m10teacher",0);location.hash="#home"}}
-function vKey(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vTeacher();nav("teacher");let k=0;
-  const L=(t,a)=>a&&a.length?`<h2>${t}</h2><ol class="q">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`:"";
-  const qa=(q,a)=>`${md(q)}<div class="rvbox" style="display:block">${md(a||"")}</div>`;
+function vKey(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vTeacher();nav("teacher");
   app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><div class="mute small" style="margin-top:10px">ХАРИУНЫ ТҮЛХҮҮР · ХИЧЭЭЛ №${n}</div><h1>${esc(TOC[n])}</h1>
-  <div class="row"><a class="btn sm p" href="#t-${n}">Заах горим</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a><button class="btn sm" onclick="print()">Хэвлэх</button></div>
-  ${L("Өмнөх мэдлэг сэргээх",d.rv.map(r=>qa(r[0],r[1])))}${L("Жишээ 1–3",d.ex.map(r=>qa(r[0],r[1])))}${L("Шалгах цэг",d.ck.map(r=>qa(r[0],r[1])))}
-  <h2>Бие даан бататгах (ажлын хуудас I)</h2><p class="mute small">Ангид: ${esc(d.must)}</p>${d.ws.map(w=>{const s0=k;return `<div class="lvl">${esc(w[0])}</div><ol class="q" style="--s:${s0}">${w[1].map(q=>`<li>${qa(q,d.wsA[k++])}</li>`).join("")}</ol>`}).join("")}
-  ${d.pisa?L(`Бодит нөхцөлтэй даалгавар (PISA): «${esc(d.pisa.t)}»`,d.pisa.q.map(x=>qa(x.q,x.a))):""}${L("Лаборатори / багийн даалгавар",d.labA.map(x=>md(x)))}
-  ${L("Гарах тасалбар",d.quiz.map((q,i)=>qa(q,d.quizA[i])))}${L("Гэрийн даалгавар",d.hw.slice(1).map((q,i)=>qa(q,d.hwA[i])))}`}
+  <div class="row"><a class="btn sm p" href="#t-${n}">Заах горим</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a><a class="btn sm" href="#keys">Бүх хариу</a><button class="btn sm" onclick="print()">Хэвлэх</button></div>${keyHTML(n)}`}
 function vReflect(n){if(!gate())return;nav("teacher");
   if(n){n=+n;if(!NP[n])return vTeacher();app.innerHTML=`<a class="small" href="#reflect">‹ Бүх эргэцүүлэл</a><div class="mute small" style="margin-top:10px">БАГШИЙН ЭРГЭЦҮҮЛЭЛ · ХИЧЭЭЛ №${n}</div><h1>${esc(TOC[n])}</h1>${reflectForm(n)}<div class="row"><a class="btn" href="#key-${n}">Хариуны түлхүүр</a><a class="btn" href="#teacher">Багш</a></div>`;reflectBind(app);return}
   const all=Object.keys(NP).map(Number).filter(x=>store.get("m10ref-"+x,0));
   const txt=()=>all.map(x=>{const sv=store.get("m10ref-"+x,{});return `№${x}. ${TOC[x]} (${sv.d||""})\n`+REFQ(x).map((q,i)=>`${i+1}. ${q}\n   ${sv[i]||"—"}`).join("\n")}).join("\n\n");
-  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Багшийн эргэцүүлэл</h1><p class="mute">Хичээл бүрийн дараа 7 асуултад товч хариулна. Тэмдэглэл зөвхөн энэ төхөөрөмж дээр хадгалагдана. Суралцагчийг нэрээр биш, журналын дугаараар бичээрэй.</p>
+  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Багшийн эргэцүүлэл</h1><p class="mute">Хичээл бүрийн дараа 7 асуултад товч хариулна. Тэмдэглэл энэ төхөөрөмж дээр, Google Sheet холбосон бол тэнд ч хадгалагдана. Суралцагчийг нэрээр биш, журналын дугаараар бичээрэй.</p>
   <div class="row"><button class="btn p" id="rdl" ${all.length?"":"disabled"}>Бүгдийг файлаар татах (.txt)</button><button class="btn" id="rcp" ${all.length?"":"disabled"}>Хуулах</button><span class="mute small">Бөглөсөн: ${all.length} хичээл</span></div>
+  <div class="row" style="margin-top:8px">${sheetBadge()}${SHEET.on()?`<button class="btn sm" id="rsend" ${all.length?"":"disabled"}>Бүгдийг Sheet-д илгээх</button><button class="btn sm" id="rpull">Sheet-ээс татах (өөр төхөөрөмжийнх)</button>`:""}<span class="smsg" id="rmsg"></span></div>
   ${all.length?`<h2>Бөглөсөн</h2><div class="cells">${all.map(x=>{const sv=store.get("m10ref-"+x,{});return `<a class="cell" href="#reflect-${x}"><div class="k">№${x} · ${esc(sv.d||"")}</div><div class="t">${esc(TOC[x])}</div><div class="d">${esc((sv[6]||sv[1]||"").slice(0,90))}</div></a>`}).join("")}</div>`:""}
   <h2>Хичээл сонгож бөглөх</h2><div class="cells" style="--min:90px">${Object.keys(NP).map(x=>`<a class="cell" href="#reflect-${x}"><div class="t">№${x}</div></a>`).join("")}</div>`;
+  const rs=$("#rsend");if(rs)rs.onclick=async()=>flash($("#rmsg"),await SHEET.send("Эргэцүүлэл",all.map(refRow),1));
+  const rp=$("#rpull");if(rp)rp.onclick=async()=>{flash($("#rmsg"),{msg:"Татаж байна…"});const c=await refPull($("#rmsg"));if(c)setTimeout(()=>vReflect(),900)};
   $("#rdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt()],{type:"text/plain;charset=utf-8"}));a.download="Багшийн_эргэцүүлэл.txt";a.click()};
   $("#rcp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt());$("#rcp").textContent="Хуулагдлаа ✓"}}
 
@@ -2038,9 +2090,205 @@ function vTeach(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vLesson(n);
   document.onkeydown=e=>{if(!location.hash.startsWith("#t-")||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1);if(e.key===" "&&sl[cur].rv){show=!show;draw();e.preventDefault()}};
   draw()}
 
+
+/* ================= Google Sheet холболт ================= */
+const SITE="https://pagamdulam.github.io/math10/";
+const SHEET={
+  cfg:()=>store.get("m10sheet",{}),
+  url:()=>SHEET.cfg().url||"", key:()=>SHEET.cfg().key||"",
+  on:()=>/^https:\/\/script\.google(usercontent)?\.com\//.test(SHEET.url()),
+  q:()=>store.get("m10sq",[]),
+  post(o){return fetch(SHEET.url(),{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})},
+  async send(tab,rows,upsert){
+    if(!SHEET.on())return{ok:false,msg:"Google Sheet холбогдоогүй байна. Багш → Хэрэгсэл → «Google Sheet» хэсгээс холбоно."};
+    const o={key:SHEET.key(),tab,rows,upsert:upsert?1:0};
+    try{await SHEET.post(o);SHEET.flush();return{ok:true,msg:"✓ Google Sheet-д хадгаллаа ("+tab+", "+rows.length+" мөр)"}}
+    catch(e){const q=SHEET.q();q.push(o);store.set("m10sq",q);return{ok:false,msg:"Интернэт тасарсан — холбогдохоор автоматаар илгээнэ (хүлээгдэж буй: "+q.length+")"}}},
+  async flush(){const q=SHEET.q();if(!q.length||!SHEET.on()||!navigator.onLine)return;const left=[];
+    for(const o of q){try{await SHEET.post(o)}catch(e){left.push(o)}}store.set("m10sq",left)},
+  async get(params){const u=new URL(SHEET.url());u.searchParams.set("key",SHEET.key());Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+    const r=await fetch(u.toString());return r.json()}
+};
+window.sheetSend=(tab,rows,upsert)=>SHEET.send(tab,rows,upsert);
+addEventListener("online",()=>SHEET.flush());setTimeout(()=>SHEET.flush(),3000);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const sheetBadge=()=>SHEET.on()?`<span class="sbadge on">● Google Sheet холбогдсон</span>`:`<a class="sbadge" href="#sheet">○ Google Sheet холбоогүй — холбох</a>`;
+const flash=(el,m)=>{if(!el)return;el.textContent=m.msg||m;el.className="smsg "+(m.ok===false?"bad":"good")};
+
+/* ---- Apps Script код (багш өөрийн Sheet-д хуулна) ---- */
+const GS_CODE=key=>`/** Математик X — багшийн бүртгэл (math10 сайттай холбоно) */
+const KEY = "${(key||"ЭНД_НУУЦ_ҮГЭЭ_БИЧНЭ").replace(/"/g,"")}";
+const HEAD = {
+  "Эргэцүүлэл": ["ID","Огноо","Хичээл №","Сэдэв","1. Тасалбарын дүн (3/3 · 2/3 · 0–1/3)","2. Сул шалгуур, түгээмэл алдаа","3. Удсан үе шат, «заавал» хэсэг","4. Баг/хос/бие даан","5. PISA эсвэл лаборатори","6. Дэмжлэг хэрэгтэй (дугаар)","7. Дараагийн хичээлд өөрчлөх","Шинэчилсэн"],
+  "Баг хуваалт": ["ID","Огноо","Цаг","Хичээл №","Хэлбэр","Арга","Ирсэн","Ирээгүй (дугаар)","Бүрэлдэхүүн"],
+  "Ирц": ["ID","Огноо","Хичээл №","Нийт","Ирсэн","Ирээгүй","Ирээгүй (дугаар)"],
+  "Дүн": ["ID","Сурагч","Төрөл","Сорил / хичээл","Хувилбар","Оноо","Нийт","%","Огноо"],
+  "Сугалаа": ["ID","Огноо","Цаг","Хичээл №","Сугалсан дугаар","Тэмдэглэл"]
+};
+function sheet_(name){
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    const h = HEAD[name] || ["ID"];
+    sh.getRange(1,1,1,h.length).setValues([h]).setFontWeight("bold").setBackground("#1e3a8a").setFontColor("#ffffff").setWrap(true);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function doPost(e){
+  const o = JSON.parse(e.postData.contents);
+  if (o.key !== KEY) return out_({ok:false, err:"key"});
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = sheet_(o.tab), rows = o.rows || [];
+    if (o.upsert) {
+      const last = sh.getLastRow();
+      const ids = last > 1 ? sh.getRange(2,1,last-1,1).getValues().map(r => String(r[0])) : [];
+      rows.forEach(r => { const i = ids.indexOf(String(r[0]));
+        if (i >= 0) sh.getRange(i+2,1,1,r.length).setValues([r]); else { sh.appendRow(r); ids.push(String(r[0])); } });
+    } else rows.forEach(r => sh.appendRow(r));
+    return out_({ok:true, n:rows.length});
+  } finally { lock.releaseLock(); }
+}
+function doGet(e){
+  const p = e.parameter;
+  if (p.key !== KEY) return out_({ok:false, err:"key"});
+  if (p.ping) return out_({ok:true, ping:1, name:SpreadsheetApp.getActive().getName()});
+  const sh = SpreadsheetApp.getActive().getSheetByName(p.tab);
+  return out_({ok:true, rows: sh ? sh.getDataRange().getDisplayValues() : []});
+}
+function out_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function setup(){ Object.keys(HEAD).forEach(sheet_); }
+`;
+function vSheet(){if(!gate())return;nav("teacher");const c=SHEET.cfg();
+  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Google Sheet холболт</h1>
+  <p class="mute">Эргэцүүлэл, баг хуваалт, ирц, ангийн дүн, сугалааг таны Google Sheet-д хадгална. Аль ч төхөөрөмжөөс нээж, Excel шиг шүүж, хэвлэж болно. Холбоогүй үед өмнөх шигээ зөвхөн энэ төхөөрөмж дээр хадгалагдана.</p>
+  <div class="box">${sheetBadge()} <span class="mute small">${SHEET.q().length?"Илгээгдэхийг хүлээж буй: "+SHEET.q().length:""}</span></div>
+  <h2>1. Нууц үгээ сонго</h2>
+  <p class="mute small">Сайтаас ирсэн мэдээллийг таны Sheet хүлээн авахын тулд ашиглана. Багшийн кодоос өөр, 6-аас дээш тэмдэгт.</p>
+  <div class="row"><input class="search" id="skey" style="max-width:320px" placeholder="жишээ нь: ovpk-math-7391" value="${esc(c.key||"")}"></div>
+  <h2>2. Sheet үүсгээд скриптээ хуулна</h2>
+  <ol class="steps2">
+   <li><a class="btn sm" href="https://sheets.new" target="_blank" rel="noopener">Шинэ Google Sheet нээх ↗</a> — нэрийг нь «Математик X — багшийн бүртгэл» гэж өгнө.</li>
+   <li>Цэснээс <b>Extensions → Apps Script</b> (Өргөтгөл → Apps Script) нээнэ.</li>
+   <li>Тэнд байгаа кодыг бүгдийг устгаад доорх кодыг <button class="btn sm p" id="gscp">Код хуулах</button> дарж хуулаад буулгана. <b>Ctrl+S</b>-ээр хадгална.</li>
+   <li>Дээд талын функц сонгогчоос <b>setup</b>-ийг сонгоод <b>Run</b> дарна — зөвшөөрөл асуухад өөрийн Google бүртгэлээ сонгож <b>Allow</b> дарна. Sheet-д 5 хуудас үүснэ.</li>
+   <li><b>Deploy → New deployment</b> → төрөл: <b>Web app</b> → «Execute as: <b>Me</b>», «Who has access: <b>Anyone</b>» → <b>Deploy</b>.</li>
+   <li>Гарч ирсэн <b>Web app URL</b>-ийг (https://script.google.com/macros/s/…/exec) доор буулгана.</li></ol>
+  <details><summary>Кодыг харах</summary><textarea class="copy" id="gscode" readonly rows="12" style="width:100%;font:12px/1.4 ui-monospace,monospace">${esc(GS_CODE(c.key))}</textarea></details>
+  <h2>3. Холбох</h2>
+  <div class="row"><input class="search" id="surl2" style="flex:1 1 420px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url||"")}"><button class="btn p" id="ssave">Хадгалаад шалгах</button></div>
+  <p id="smsg" class="smsg"></p>
+  ${SHEET.on()?`<div class="row"><button class="btn sm" id="stest">Туршилтын мөр илгээх</button><button class="btn sm" id="soff">Холболтыг салгах</button></div>`:""}
+  <p class="mute small">URL ба нууц үг зөвхөн энэ төхөөрөмж дээр хадгалагдана. Өөр компьютер, утсан дээр ашиглах бол энэ хуудсанд нэг удаа дахин оруулна. Скриптээ өөрчилбөл <b>Deploy → Manage deployments → Edit → New version</b> хийнэ.</p>`;
+  const upd=()=>{$("#gscode").value=GS_CODE($("#skey").value.trim())};$("#skey").oninput=upd;
+  $("#gscp").onclick=()=>{upd();navigator.clipboard&&navigator.clipboard.writeText($("#gscode").value);$("#gscp").textContent="Хуулагдлаа ✓"};
+  $("#ssave").onclick=async()=>{const key=$("#skey").value.trim(),url=$("#surl2").value.trim();
+    if(key.length<6)return flash($("#smsg"),{ok:false,msg:"Нууц үг 6-аас дээш тэмдэгттэй байх ёстой."});
+    if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url))return flash($("#smsg"),{ok:false,msg:"URL нь https://script.google.com/macros/s/…/exec хэлбэртэй байх ёстой."});
+    store.set("m10sheet",{url,key});flash($("#smsg"),{msg:"Шалгаж байна…"});
+    try{const r=await SHEET.get({ping:1});if(r.ok){flash($("#smsg"),{ok:true,msg:"✓ Холбогдлоо: «"+r.name+"»"});setTimeout(vSheet,1200)}
+      else flash($("#smsg"),{ok:false,msg:"Нууц үг таарсангүй. Скрипт дэх KEY-г шалгаад дахин Deploy (New version) хийнэ."})}
+    catch(e){flash($("#smsg"),{ok:false,msg:"Хадгаллаа, гэхдээ шалгаж чадсангүй (интернэт эсвэл «Who has access: Anyone» тохиргоог шалгана). Туршилтын мөр илгээгээд Sheet-ээ хараарай."})}};
+  const t=$("#stest");if(t)t.onclick=async()=>flash($("#smsg"),await SHEET.send("Сугалаа",[["test-"+Date.now(),today(),nowHM(),"","—","Туршилт: сайтаас амжилттай ирлээ"]]));
+  const o=$("#soff");if(o)o.onclick=()=>{store.set("m10sheet",{key:c.key});vSheet()};}
+
+/* ================= Баримт бичиг ================= */
+const DOCS=[{f:"docs/matematik10_buren_v8.2.docx",n:"Математик10_бүрэн_v8.2.docx",t:"Математик 10 — бүрэн багц (v8.2)",d:"Жилийн төлөвлөлт, 50 ээлжит хичээлийн төлөвлөлт, ажлын хуудас, гарах тасалбар, гэрийн даалгавар, багшийн түлхүүр, рубрик. Сайттай яг ижил.",s:"Word · 6,7 MB"}];
+function vDocs(i){if(!gate())return;nav("teacher");i=+i||0;const D=DOCS[i];const abs=SITE+D.f;
+  app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Баримт бичиг</h1>
+  <div class="cells" style="--min:300px">${DOCS.map((d,k)=>`<div class="cell ${k===i?"on":""}"><div class="k">${esc(d.s)}</div><div class="t">${esc(d.t)}</div><div class="d">${esc(d.d)}</div>
+   <div class="row" style="margin-top:10px"><a class="btn sm p" href="#docs-${k}">Нээж үзэх</a><a class="btn sm" href="https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(SITE+d.f)}" target="_blank" rel="noopener">Шинэ цонхонд ↗</a><a class="btn sm" href="${d.f}" download="${esc(d.n)}">Татах</a></div></div>`).join("")}</div>
+  <p class="mute small" style="margin-top:14px">Файл том тул нээгдэхэд 10–30 секунд болно. Нээгдэхгүй бол «Татах» дарж Word-оор нээнэ.</p>
+  <iframe class="docview" src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(abs)}" title="${esc(D.t)}"></iframe>`}
+
+/* ================= Бүх хариу нэг дор ================= */
+const KSEC=[["rv","Өмнөх мэдлэг сэргээх"],["ex","Жишээ"],["ck","Шалгах цэг"],["ws","Ажлын хуудас"],["pisa","PISA"],["quiz","Гарах тасалбар"],["hw","Гэрийн даалгавар"],["book","Номын бодлого"]];
+function keyHTML(n,S,compact){const d=NP[n];let k=0;S=S||new Set(KSEC.map(x=>x[0]));
+  const L=(t,a)=>a&&a.length?`<h3 class="ksh">${t}</h3><ol class="q">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`:"";
+  const qa=(q,a)=>`${md(q)}<div class="rvbox" style="display:block">${md(a||"")}</div>`;
+  let h="";
+  if(S.has("rv"))h+=L("Өмнөх мэдлэг сэргээх",d.rv.map(r=>qa(r[0],r[1])));
+  if(S.has("ex"))h+=L("Жишээ 1–3",d.ex.map(r=>qa(r[0],r[1])));
+  if(S.has("ck"))h+=L("Шалгах цэг",d.ck.map(r=>qa(r[0],r[1])));
+  if(S.has("ws"))h+=`<h3 class="ksh">Бие даан бататгах (ажлын хуудас I)</h3><p class="mute small">Ангид: ${esc(d.must)}</p>${d.ws.map(w=>{const s0=k;return `<div class="lvl">${esc(w[0])}</div><ol class="q" style="--s:${s0}">${w[1].map(q=>`<li>${qa(q,d.wsA[k++])}</li>`).join("")}</ol>`}).join("")}`;
+  if(S.has("pisa")&&d.pisa)h+=L(`Бодит нөхцөлтэй даалгавар (PISA): «${esc(d.pisa.t)}»`,d.pisa.q.map(x=>qa(x.q,x.a)))+L("Лаборатори / багийн даалгавар",d.labA.map(x=>md(x)));
+  if(S.has("quiz"))h+=L("Гарах тасалбар",d.quiz.map((q,i)=>qa(q,d.quizA[i])));
+  if(S.has("hw"))h+=L("Гэрийн даалгавар",d.hw.slice(1).map((q,i)=>qa(q,d.hwA[i])));
+  if(S.has("book")&&(d.tb.length||d.ol.length))h+=L("Номын бодлого",[...d.tb,...d.ol].map(x=>qa(x[0]+` <span class="mute small">(${esc(x[2])})</span>`,x[1])));
+  return h}
+function vKeys(){if(!gate())return;nav("teacher");
+  const st=store.get("m10keys",{ls:[store.get("m10last",1)||1],S:["ws","quiz","hw"]});
+  const all=Object.keys(NP).map(Number);
+  const draw=()=>{store.set("m10keys",st);const S=new Set(st.S);const ls=st.ls.filter(n=>NP[n]).sort((a,b)=>a-b);
+    app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Бүх хариу нэг дор</h1>
+    <div class="box keysel noprint">
+     <div class="r"><b>Хэсэг:</b> ${KSEC.map(([k,t])=>`<button class="chip ${S.has(k)?"on":""}" data-s="${k}">${t}</button>`).join("")}<button class="chip" data-s="*">Бүгд</button></div>
+     <div class="r"><b>Нэгж:</b> ${UNITS.map(u=>{const on=u.ls.filter(n=>NP[n]).every(n=>st.ls.includes(n));return `<button class="chip ${on?"on":""}" data-u="${u.k}" title="${esc(u.name)}">${u.k}</button>`}).join("")}<button class="chip" data-u="0">Цэвэрлэх</button></div>
+     <div class="r"><b>Хичээл:</b> <span class="lgrid">${all.map(n=>`<button class="chip sm ${st.ls.includes(n)?"on":""}" data-l="${n}" title="${esc(TOC[n])}">${n}</button>`).join("")}</span></div>
+     <div class="r"><button class="btn sm p" onclick="print()">Хэвлэх / PDF</button><span class="mute small">${ls.length} хичээл сонгосон</span></div></div>
+    ${ls.length?ls.map(n=>`<section class="kblock"><h2><span class="mute small">№${n}</span> ${esc(TOC[n])} <a class="small noprint" href="#t-${n}">заах ›</a></h2>${keyHTML(n,S)}</section>`).join(""):'<p class="mute">Дээрээс хичээл сонгоно уу.</p>'}`;
+    app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==="*")st.S=KSEC.map(x=>x[0]);else st.S=S.has(s)?st.S.filter(x=>x!==s):st.S.concat(s);draw()});
+    app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const k=+b.dataset.u;if(!k){st.ls=[];return draw()}const u=UNITS.find(x=>x.k===k);const L=u.ls.filter(n=>NP[n]);
+      st.ls=L.every(n=>st.ls.includes(n))?st.ls.filter(n=>!L.includes(n)):[...new Set(st.ls.concat(L))];draw()});
+    app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const n=+b.dataset.l;st.ls=st.ls.includes(n)?st.ls.filter(x=>x!==n):st.ls.concat(n);draw()})};
+  draw()}
+
+/* ================= Цаг хэмжигч ================= */
+let tmIv=null;
+function timerWidget(root,opt){opt=opt||{};let total=(opt.min||5)*60,left=total,run=false;clearInterval(tmIv);
+  const beep=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}};
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const draw=()=>{root.innerHTML=`<div class="tmr ${opt.big?"big":""}"><div class="tmd ${left<=10&&left>0?"warn":""} ${left===0?"end":""}">${fmt(left)}</div>
+    <div class="tmbar"><i style="width:${total?100*left/total:0}%"></i></div>
+    <div class="row" style="justify-content:center">${[1,2,3,5,10,15,20].map(m=>`<button class="chip ${total===m*60?"on":""}" data-m="${m}">${m} мин</button>`).join("")}</div>
+    <div class="row" style="justify-content:center"><button class="btn p" data-a="go">${run?"Түр зогсоох":left===0?"Дахин":"Эхлүүлэх"}</button><button class="btn" data-a="r">Шинээр</button><button class="btn" data-a="p30">+30 сек</button>${opt.big?`<button class="btn" data-a="fs">Бүтэн дэлгэц</button>`:""}</div></div>`;
+    root.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{total=left=+b.dataset.m*60;run=false;clearInterval(tmIv);draw()});
+    root.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==="go"){if(left===0)left=total;run=!run;clearInterval(tmIv);if(run)tmIv=setInterval(tick,1000)}
+      if(a==="r"){run=false;clearInterval(tmIv);left=total}if(a==="p30"){left+=30;total=Math.max(total,left)}
+      if(a==="fs"){const el=root.querySelector(".tmr");el.requestFullscreen&&el.requestFullscreen()}draw()})};
+  const tick=()=>{if(!document.body.contains(root)){clearInterval(tmIv);return}left=Math.max(0,left-1);if(left===0){run=false;clearInterval(tmIv);beep()}
+    const d=root.querySelector(".tmd");if(d&&left>0){d.textContent=fmt(left);d.classList.toggle("warn",left<=10);root.querySelector(".tmbar i").style.width=100*left/total+"%"}else draw()};
+  draw()}
+function vTimer(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Цаг хэмжигч</h1><p class="mute">Проектороор үзүүлнэ. Дуусахад дуут дохио өгнө.</p><div id="tw"></div>`;timerWidget($("#tw"),{min:5,big:1})}
+
+/* ================= Ирц ба дугаар сугалах ================= */
+const clsN=()=>store.get("m10classN",(store.get("m10class",{}).N)||19);
+const absToday=()=>{const a=store.get("m10abs",{});return a.d===today()?a.off||[]:[]};
+const setAbs=off=>store.set("m10abs",{d:today(),off:[...off]});
+const names=()=>store.get("m10names",[]);
+const who=(i,show)=>show&&names()[i-1]?`${i}. ${esc(names()[i-1])}`:String(i);
+function vPick(){if(!gate())return;nav("teacher");
+  const st={off:new Set(absToday()),used:new Set(store.get("m10pickd",{d:"",u:[]}).d===today()?store.get("m10pickd",{u:[]}).u:[]),cur:null,nm:store.get("m10shownm",false),ln:store.get("m10last",0)};
+  const draw=()=>{const N=clsN();const pool=[];for(let i=1;i<=N;i++)if(!st.off.has(i))pool.push(i);
+    app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Дугаар сугалах</h1>
+    <div class="pickbig ${st.cur?"":"empty"}" id="pb">${st.cur?who(st.cur,st.nm):"?"}</div>
+    <div class="row" style="justify-content:center"><button class="btn p" id="go">Сугалах</button><label class="chk"><input type="checkbox" id="nr" checked> Давтахгүй (${st.used.size}/${pool.length})</label>${names().length?`<label class="chk"><input type="checkbox" id="nm" ${st.nm?"checked":""}> Нэр харуулах</label>`:""}<button class="btn sm" id="rs">Шинээр эхлэх</button></div>
+    <p class="mute small" style="text-align:center">Ирээгүй дугаарыг доор дарж хасна (баг хуваах хэрэгсэлтэй нэг ирц). ${sheetBadge()}</p>
+    <div class="tiles">${Array.from({length:N},(_,i)=>i+1).map(i=>`<button class="tile ${st.off.has(i)?"off":""} ${st.used.has(i)?"used":""}" data-i="${i}">${i}</button>`).join("")}</div>`;
+    $("#go").onclick=()=>{let P=pool.filter(x=>!$("#nr").checked||!st.used.has(x));if(!P.length){st.used.clear();P=pool}if(!P.length)return;
+      const pb=$("#pb");let t=0;pb.classList.remove("empty");const iv=setInterval(()=>{pb.textContent=P[Math.floor(Math.random()*P.length)];if(++t>14){clearInterval(iv);
+        st.cur=P[Math.floor(Math.random()*P.length)];st.used.add(st.cur);store.set("m10pickd",{d:today(),u:[...st.used]});
+        if(SHEET.on())SHEET.send("Сугалаа",[["pick-"+Date.now(),today(),nowHM(),st.ln||"",st.cur,""]]);draw()}},60)};
+    $("#rs").onclick=()=>{st.used.clear();st.cur=null;store.set("m10pickd",{d:today(),u:[]});draw()};
+    const nm=$("#nm");if(nm)nm.onchange=()=>{st.nm=nm.checked;store.set("m10shownm",st.nm);draw()};
+    app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;st.off.has(i)?st.off.delete(i):st.off.add(i);setAbs(st.off);draw()})};
+  draw()}
+
+/* ================= Эргэцүүлэл → Sheet ================= */
+const refRow=n=>{const sv=store.get("m10ref-"+n,{});return ["ref-"+n,sv.d||today(),n,TOC[n],...[0,1,2,3,4,5,6].map(i=>sv[i]||""),new Date().toLocaleString("mn-MN")]};
+async function refPull(msgEl){try{const r=await SHEET.get({tab:"Эргэцүүлэл"});if(!r.ok)return flash(msgEl,{ok:false,msg:"Нууц үг таарсангүй"});
+    let c=0;(r.rows||[]).slice(1).forEach(row=>{const m=/^ref-(\d+)$/.exec(row[0]);if(!m)return;const n=+m[1];const sv=store.get("m10ref-"+n,{});
+      if([0,1,2,3,4,5,6].some(i=>sv[i]))return;const nv={d:row[1],t:Date.now()};for(let i=0;i<7;i++)nv[i]=row[4+i]||"";store.set("m10ref-"+n,nv);c++});
+    flash(msgEl,{ok:true,msg:"✓ Sheet-ээс "+c+" эргэцүүлэл татлаа"});return c}
+  catch(e){flash(msgEl,{ok:false,msg:"Татаж чадсангүй — интернэт эсвэл Sheet-ийн тохиргоог шалгана"})}}
+
 /* ---------------- Чиглүүлэгч ---------------- */
 function route(){const h=(location.hash||"#home").slice(1);if(tTimer&&!h.startsWith("t-")){clearInterval(tTimer);tTimer=null}document.body.classList.toggle("boardmode",/^(board-|warm)/.test(h));
-  let m;if(h==="home"||!h||h==="units")vHome();else if(h==="teacher")vTeacher();else if(h==="group")vGroup();else if(h==="reflect")vReflect();else if(m=h.match(/^reflect-(\d+)$/))vReflect(m[1]);else if(m=h.match(/^key-(\d+)$/))vKey(m[1]);else if(h==="found")vFoundList();
+  let m;if(h==="home"||!h||h==="units")vHome();else if(h==="teacher")vTeacher();else if(h==="keys")vKeys();else if(h==="sheet")vSheet();else if(h==="timer")vTimer();else if(h==="pickn")vPick();else if(m=h.match(/^docs(?:-(\d+))?$/))vDocs(m[1]);else if(h==="group")vGroup();else if(h==="reflect")vReflect();else if(m=h.match(/^reflect-(\d+)$/))vReflect(m[1]);else if(m=h.match(/^key-(\d+)$/))vKey(m[1]);else if(h==="found")vFoundList();
   else if(m=h.match(/^u-(\d+)$/))vHome();else if(m=h.match(/^l-(\d+)(?:-(\w+))?$/))vLesson(m[1],m[2]);else if(m=h.match(/^t-(\d+)$/))vTeach(m[1]);
   else if(/^(review|level|assess|warm|scores)$/.test(h)||/^(level|test|board|found)-/.test(h)){nav(h.replace(/-.*/,"").replace("test","assess").replace(/board|warm|scores/,"teacher").replace(/found|level/,"home"));LEG.route()}
   else if(h==="lessons"||h==="videos")location.hash="#home";else if(m=h.match(/^video-(\d+)$/))location.hash="#l-"+m[1];
