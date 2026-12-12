@@ -126,7 +126,7 @@ html.dark .ca{--c:hsl(212,70%,70%)}
  var ap=function(){H.classList.toggle("dark",on);dk.textContent=on?"☀️":"🌙"};ap();dk.onclick=function(){on=!on;try{localStorage.setItem("m10dark",on?"1":"0")}catch(e){}ap()}})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-const DATA_URL="olymp/data.bin?v=1";
+const DATA_URL="olymp/data.bin?v=2";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -189,18 +189,18 @@ const stPill=id=>{const x=S.p[id];if(!x)return "";return x.s==="ok"?`<span class
 function view(html){app.innerHTML=html;math();scrollTo(0,0)}
 
 /* ---------- нүүр ---------- */
-function vHome(){const c=cnt(),l=lvOf(S.xp),a=lvBase(l),b=lvBase(l+1),nm=store.get("m10name",""),dp=daily(),p=P[dp.id],sk=streak();
+function vHome(){const c=cnt(),l=lvOf(S.xp),a=lvBase(l),b=lvBase(l+1),nm=store.get("m10name",""),HB=PL.length>0,dp=HB?daily():null,p=HB?P[dp.id]:null,sk=streak();
   const lastL=S.last&&(P[S.last]?`#p-${S.last}`:T[S.last]?`#t-${S.last}`:"");
   view(`<div class="hero"><i class="orb a"></i><i class="orb b"></i>
-   <h1>${nm?"Сайн уу, "+esc(nm)+"!":"Олимпиадын бэлтгэл"}</h1><p>48 сэдвийн товч хичээл, бүрэн бодолттой ${D.nprob} бодлого. Бодох бүрд оноо цуглуулж түвшин ахина.</p>
-   <div class="stats"><div class="stat"><b>Lv ${l}</b><span>${title(l)}</span></div><div class="stat"><b>${S.xp}</b><span>оноо (нийт ${D.total})</span></div><div class="stat"><b>${c.ok+c.hf+c.ln} / ${D.nprob}</b><span>бодлого</span></div><div class="stat"><b>${tdone()} / ${TL.length}</b><span>сэдэв</span></div><div class="stat"><b>🔥 ${sk}</b><span>өдөр дараалан</span></div></div>
+   <h1>${nm?"Сайн уу, "+esc(nm)+"!":"Олимпиадын бэлтгэл"}</h1><p>${TL.length} сэдвийн товч хичээл. Шалгах асуултад зөв хариулах бүрд оноо цуглуулж түвшин ахина.</p>
+   <div class="stats"><div class="stat"><b>Lv ${l}</b><span>${title(l)}</span></div><div class="stat"><b>${S.xp}</b><span>оноо (нийт ${D.total})</span></div>${HB?`<div class="stat"><b>${c.ok+c.hf+c.ln} / ${D.nprob}</b><span>бодлого</span></div>`:""}<div class="stat"><b>${tdone()} / ${TL.length}</b><span>сэдэв</span></div><div class="stat"><b>🔥 ${sk}</b><span>өдөр дараалан</span></div></div>
    <div class="xpbar"><i style="width:${Math.round(100*(S.xp-a)/(b-a))}%"></i></div><div class="xplab"><span>Lv ${l}</span><span>дараагийн түвшин хүртэл ${b-S.xp} оноо</span></div></div>
-  <h2>Өнөөдрийн бодлого <small>бодвол +10 урамшуулал</small></h2>
-  <a class="card prob" href="#p-${p.id}" style="display:block;text-decoration:none;color:inherit"><div class="ph"><b>Бодлого ${p.no}</b>${p.tag?`<span class="pill">${esc(p.tag)}</span>`:""}<span class="pill pt">${p.pts} оноо</span>${stPill(p.id)}</div><div class="body clip">${p.q}</div></a>
+  ${HB?`  <h2>Өнөөдрийн бодлого <small>бодвол +10 урамшуулал</small></h2>
+  <a class="card prob" href="#p-${p.id}" style="display:block;text-decoration:none;color:inherit"><div class="ph"><b>Бодлого ${p.no}</b>${p.tag?`<span class="pill">${esc(p.tag)}</span>`:""}<span class="pill pt">${p.pts} оноо</span>${stPill(p.id)}</div><div class="body clip">${p.q}</div></a>`:""}
   <h2>Суралцах</h2>
   <div class="cells" style="--min:240px">
    <a class="cell big ca" href="#topics"><div class="e">🧭</div><div class="k">${TL.length} сэдэв</div><div class="t">Сэдэвчилсэн хичээл</div><div class="d">Гол санаа, арга барил, жишээ, шалгах асуулт</div><div class="bar"><i style="width:${Math.round(100*tdone()/TL.length)}%"></i></div></a>
-   <a class="cell big cb" href="#bank"><div class="e">📚</div><div class="k">${D.nprob} бодлого</div><div class="t">Бодлогын сан</div><div class="d">Олимпиадын бодлогын эмхэтгэл, бүрэн бодолттой</div><div class="bar"><i style="width:${Math.round(100*(c.ok+c.hf+c.ln)/D.nprob)}%"></i></div></a>
+   ${HB?`<a class="cell big cb" href="#bank"><div class="e">📚</div><div class="k">${D.nprob} бодлого</div><div class="t">Бодлогын сан</div><div class="d">Олимпиадын бодлогын эмхэтгэл, бүрэн бодолттой</div><div class="bar"><i style="width:${Math.round(100*(c.ok+c.hf+c.ln)/D.nprob)}%"></i></div></a>`:`<div class="cell big cb"><div class="e">📚</div><div class="k">Түр хаалттай</div><div class="t">Бодлогын сан</div><div class="d">Эх сурвалжийн зохиогчийн эрхийг шалгаж байгаа тул түр хаасан. Өөрийн зохиосон бодлогоор шинэчлэгдэнэ.</div></div>`}
    <a class="cell big cc" href="#me"><div class="e">📈</div><div class="k">Миний явц</div><div class="t">Оноо, түвшин, код</div><div class="d">Явцын кодоо багшид илгээнэ</div></a>
    ${isT()?`<a class="cell big cd" href="#class"><div class="e">👩‍🏫</div><div class="k">Багшийн горим</div><div class="t">Ангийн хяналт</div><div class="d">Суралцагчдын код, тэргүүлэгч, Google Sheet</div></a>`:""}
   </div>
@@ -208,11 +208,8 @@ function vHome(){const c=cnt(),l=lvOf(S.xp),a=lvBase(l),b=lvBase(l+1),nm=store.g
   <h2>Оноо хэрхэн цуглуулах вэ</h2>
   <div class="card"><div class="scroll"><table class="tbl"><tbody>
    <tr><td>Сэдвийн шалгах асуултад эхний оролдлогоор зөв хариулах</td><td><b>+${D.tq}</b></td></tr>
-   <tr><td>Бодлогыг өөрөө бүрэн бодох (тоон хариутай бол хариугаа оруулж шалгуулна)</td><td><b>10–30</b></td></tr>
-   <tr><td>Хагас бодсон, эсвэл хоёр дахь оролдлогоор зөв хариулсан</td><td><b>50%</b></td></tr>
-   <tr><td>Бодож чадаагүй ч бодолтыг уншиж ойлгосон</td><td><b>20%</b></td></tr>
-   <tr><td>Өнөөдрийн бодлого</td><td><b>+10</b></td></tr></tbody></table></div>
-   <p class="small mute" style="margin:10px 0 0">Оноо шударга зарчмаар явна: бодолтыг нээхээсээ өмнө өөрөө оролдоорой. Хэсгийн эхний бодлого хялбар, сүүлийнх хүнд тул оноо өсөж явна.</p></div>`)}
+   </tbody></table></div>
+   <p class="small mute" style="margin:10px 0 0">Оноо шударга зарчмаар явна: хариултыг харахаасаа өмнө өөрөө бодоорой.</p></div>`)}
 
 /* ---------- сэдэв ---------- */
 function vTopics(){view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Сэдэвчилсэн хичээл</h1><p class="lead">Дөрвөн цуврал, тус бүр 12 хичээл. Хичээл бүр гол санаа, арга барил, жишээ, нэг шалгах асуулттай. Доор нь тухайн сэдвийн бодлогууд холбогдсон.</p>
@@ -241,7 +238,7 @@ function vTopic(id){const l=T[id];if(!l)return vTopics();S.last=id;save();const 
 /* ---------- бодлогын сан ---------- */
 let flt="";
 function chProg(c){const all=c.secs.flatMap(s=>s.probs);return [all.filter(p=>S.p[p.id]).length,all.length]}
-function vBank(){view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Бодлогын сан</h1><p class="lead">Т.Пагамдуламын эмхэтгэсэн бодлогын эмхэтгэлүүд. Бодлого бүр бүрэн бодолттой. Бүлгээ сонгоод бод.</p>
+function vBank(){if(!PL.length)return vHome();view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Бодлогын сан</h1><p class="lead">Т.Пагамдуламын эмхэтгэсэн бодлогын эмхэтгэлүүд. Бодлого бүр бүрэн бодолттой. Бүлгээ сонгоод бод.</p>
   ${D.books.map((b,bi)=>`<div class="unith c${"ab"[bi]}"><b>Эмхэтгэл ${bi+1}</b><span>${esc(b.t)}</span></div><div class="cells c${"ab"[bi]}" style="--min:260px">${b.chs.map(c=>{const [d,n]=chProg(c);return `<a class="cell${d===n?" done":""}" href="#c-${b.id}-${c.n}"><div class="k">${b.chs.length>1?c.n+"-р бүлэг":"Бүлэг"} · ${n} бодлого</div><div class="t">${esc(c.t)}</div><div class="d">${d} / ${n} бодсон</div><div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></a>`}).join("")}</div>`).join("")}`)}
 function vChapter(bid,cn){const b=D.books.find(x=>x.id===bid),c=b&&b.chs.find(x=>x.n==cn);if(!c)return vBank();
   const ars=[...new Set(c.secs.flatMap(s=>s.probs.map(p=>p.ar)).filter(Boolean))];
@@ -276,10 +273,10 @@ function vMe(){const c=cnt(),l=lvOf(S.xp),nm=store.get("m10name","");const days=
   const byA={};PL.forEach(p=>{const a=p.ar||"other";byA[a]=byA[a]||[0,0];byA[a][1]++;if(S.p[p.id])byA[a][0]++});
   view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Миний явц</h1>
   <div class="card row"><label for="me" style="font-weight:800">Миний нэр</label><input class="in" id="me" style="flex:1 1 220px" placeholder="Овог нэрээ бичнэ" value="${esc(nm)}"><span class="pill">Lv ${l} · ${title(l)}</span><span class="pill pt">${S.xp} оноо</span></div>
-  <div class="cells" style="--min:150px"><div class="cell ca"><div class="k">Бүрэн бодсон</div><div class="t" style="font-size:24px">${c.ok}</div></div><div class="cell cc"><div class="k">Хагас бодсон</div><div class="t" style="font-size:24px">${c.hf}</div></div><div class="cell cd"><div class="k">Суралцсан</div><div class="t" style="font-size:24px">${c.ln}</div></div><div class="cell cb"><div class="k">Сэдэв</div><div class="t" style="font-size:24px">${tdone()} / ${TL.length}</div></div></div>
+  <div class="cells" style="--min:150px">${PL.length?`<div class="cell ca"><div class="k">Бүрэн бодсон</div><div class="t" style="font-size:24px">${c.ok}</div></div><div class="cell cc"><div class="k">Хагас бодсон</div><div class="t" style="font-size:24px">${c.hf}</div></div><div class="cell cd"><div class="k">Суралцсан</div><div class="t" style="font-size:24px">${c.ln}</div></div>`:""}<div class="cell cb"><div class="k">Сэдэв</div><div class="t" style="font-size:24px">${tdone()} / ${TL.length}</div></div></div>
   <div class="card"><h3>Сүүлийн 14 өдөр · 🔥 ${streak()} өдөр дараалан</h3><div class="days">${days.map(d=>`<i class="${S.days[d]?"on":""}" title="${d}: ${S.days[d]||0} оноо"></i>`).join("")}</div></div>
-  <div class="card"><h3>Чиглэлээр</h3>${Object.entries(byA).map(([a,[d,n]])=>`<div class="small" style="margin-top:8px"><b>${AR[a]||"Холимог"}</b> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`).join("")}</div>
-  <div class="card"><h3>Бүлгээр</h3>${D.books.flatMap(b=>b.chs.map(ch=>{const [d,n]=chProg(ch);return `<div class="small" style="margin-top:8px"><a href="#c-${b.id}-${ch.n}"><b>${esc(ch.t)}</b></a> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`})).join("")}</div>
+  ${!PL.length?"":`<div class="card"><h3>Чиглэлээр</h3>${Object.entries(byA).map(([a,[d,n]])=>`<div class="small" style="margin-top:8px"><b>${AR[a]||"Холимог"}</b> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`).join("")}</div>`}
+  ${!PL.length?"":`<div class="card"><h3>Бүлгээр</h3>${D.books.flatMap(b=>b.chs.map(ch=>{const [d,n]=chProg(ch);return `<div class="small" style="margin-top:8px"><a href="#c-${b.id}-${ch.n}"><b>${esc(ch.t)}</b></a> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`})).join("")}</div>`}
   <div class="card ans"><h3>Явцын кодоо багшид илгээх</h3><p class="small" style="margin:0 0 8px">Товчийг дарж гарсан кодыг хуулаад багшдаа Teams-ээр илгээнэ. Багш кодоор таны оноог ангийн тэргүүлэгчийн хүснэгтэд оруулна.</p><div class="row"><button class="btn p" id="mk">Код үүсгэх</button><button class="btn" id="cp" hidden>Хуулах</button></div><div id="cb" style="margin-top:10px"></div></div>`);
   $("#me").onchange=e=>store.set("m10name",e.target.value.trim());
   $("#mk").onclick=()=>{const n=$("#me").value.trim();if(!n){$("#cb").innerHTML=`<p class="fb bad">Эхлээд нэрээ бичнэ үү.</p>`;return}store.set("m10name",n);$("#cb").innerHTML=`<div class="code" id="cd">${esc(myCode())}</div>`;$("#cp").hidden=false};
