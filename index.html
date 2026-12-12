@@ -1924,7 +1924,7 @@ function mark(m,i,sz){if(i==null||i<0)return "";const it=CATS[m].items[i];
   return `<svg viewBox="0 0 24 24" style="width:${sz||20}px;height:${sz||20}px" aria-label="${it[0]}"><circle cx="12" cy="12" r="10" fill="${it[1]}"/></svg>`}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function groupTool(root,opt){opt=opt||{};
-  const st={N:clsN(),off:new Set(absToday()),sz:opt.form==="хос"?2:4,m:null,who:"pick",cat:{},res:null,phase:"att",pickd:-1,brush:0,nr:true,nm:store.get("m10shownm",false),saved:false};
+  const st={N:clsN(),off:new Set(absToday()),sz:opt.form==="хос"?2:4,m:null,who:"pick",cat:{},res:null,phase:"att",pickd:-1,brush:0,nr:true,nm:store.get("m10shownm",true),saved:false};
   st.m=opt.gk&&GK2M[opt.gk]?GK2M[opt.gk]:(st.sz===2?"seat":"color");
   const skey="m10grp-"+(opt.n||0);const sv=(()=>{try{return JSON.parse(sessionStorage.getItem(skey))}catch(e){return null}})();
   if(sv){Object.assign(st,sv);st.off=new Set(sv.off);if(!sv.sz)st.sz=sv.form==="pair"?2:4}
@@ -2006,7 +2006,7 @@ function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="smal
 
 /* ---------------- Багш ---------------- */
 function vTeacher(){if(!gate())return;nav("teacher");
-  app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
+  if(SHEET.on()&&Date.now()-store.get("m10namesT",0)>864e5)namesPull();app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
   <h2>Хэрэгсэл</h2><div class="cells" style="--min:200px">
    <a class="cell hl" href="#docs"><div class="k">Word · PDF</div><div class="t">Баримт бичиг</div><div class="d">Бүрэн багц v8.2, нэгжийн шалгалт, түлхүүр</div></a>
    <a class="cell hl" href="#keys"><div class="k">Хариу</div><div class="t">Бүх хариу нэг дор</div><div class="d">Нэгж, хичээл, хэсгээ сонгоод харах, хэвлэх</div></a>
@@ -2124,7 +2124,8 @@ const HEAD = {
   "Баг хуваалт": ["ID","Огноо","Цаг","Хичээл №","Хэлбэр","Арга","Ирсэн","Ирээгүй (дугаар)","Бүрэлдэхүүн"],
   "Ирц": ["ID","Огноо","Хичээл №","Нийт","Ирсэн","Ирээгүй","Ирээгүй (дугаар)"],
   "Дүн": ["ID","Сурагч","Төрөл","Сорил / хичээл","Хувилбар","Оноо","Нийт","%","Огноо"],
-  "Сугалаа": ["ID","Огноо","Цаг","Хичээл №","Сугалсан дугаар","Тэмдэглэл"]
+  "Сугалаа": ["ID","Огноо","Цаг","Хичээл №","Сугалсан дугаар","Тэмдэглэл"],
+  "Ангийн жагсаалт": ["№","Овог нэр","Тэмдэглэл"]
 };
 function sheet_(name){
   const ss = SpreadsheetApp.getActive();
@@ -2181,18 +2182,19 @@ function vSheet(){if(!gate())return;nav("teacher");const c=SHEET.cfg();
   <h2>3. Холбох</h2>
   <div class="row"><input class="search" id="surl2" style="flex:1 1 420px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url||"")}"><button class="btn p" id="ssave">Хадгалаад шалгах</button></div>
   <p id="smsg" class="smsg"></p>
-  ${SHEET.on()?`<div class="row"><button class="btn sm" id="stest">Туршилтын мөр илгээх</button><button class="btn sm" id="soff">Холболтыг салгах</button></div>`:""}
-  <p class="mute small">URL ба нууц үг зөвхөн энэ төхөөрөмж дээр хадгалагдана. Өөр компьютер, утсан дээр ашиглах бол энэ хуудсанд нэг удаа дахин оруулна. Скриптээ өөрчилбөл <b>Deploy → Manage deployments → Edit → New version</b> хийнэ.</p>`;
+  ${SHEET.on()?`<div class="row"><button class="btn sm p" id="snames">Ангийн нэрс татах (${names().length||0})</button><button class="btn sm" id="stest">Туршилтын мөр илгээх</button><button class="btn sm" id="soff">Холболтыг салгах</button></div>`:""}
+  <p class="mute small">Сурагчдын нэрс зөвхөн таны Sheet-ийн «Ангийн жагсаалт» хуудсанд байна — сайт руу (GitHub) орохгүй, энэ төхөөрөмжид л татагдана. URL ба нууц үг зөвхөн энэ төхөөрөмж дээр хадгалагдана. Өөр компьютер, утсан дээр ашиглах бол энэ хуудсанд нэг удаа дахин оруулна. Скриптээ өөрчилбөл <b>Deploy → Manage deployments → Edit → New version</b> хийнэ.</p>`;
   const upd=()=>{$("#gscode").value=GS_CODE($("#skey").value.trim())};$("#skey").oninput=upd;
   $("#gscp").onclick=()=>{upd();navigator.clipboard&&navigator.clipboard.writeText($("#gscode").value);$("#gscp").textContent="Хуулагдлаа ✓"};
   $("#ssave").onclick=async()=>{const key=$("#skey").value.trim(),url=$("#surl2").value.trim();
     if(key.length<6)return flash($("#smsg"),{ok:false,msg:"Нууц үг 6-аас дээш тэмдэгттэй байх ёстой."});
     if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url))return flash($("#smsg"),{ok:false,msg:"URL нь https://script.google.com/macros/s/…/exec хэлбэртэй байх ёстой."});
     store.set("m10sheet",{url,key});flash($("#smsg"),{msg:"Шалгаж байна…"});
-    try{const r=await SHEET.get({ping:1});if(r.ok){flash($("#smsg"),{ok:true,msg:"✓ Холбогдлоо: «"+r.name+"»"});setTimeout(vSheet,1200)}
+    try{const r=await SHEET.get({ping:1});if(r.ok){const k=await namesPull();flash($("#smsg"),{ok:true,msg:"✓ Холбогдлоо: «"+r.name+"»"+(k?" · ангийн "+k+" сурагчийн нэр татлаа":"")});setTimeout(vSheet,1800)}
       else flash($("#smsg"),{ok:false,msg:"Нууц үг таарсангүй. Скрипт дэх KEY-г шалгаад дахин Deploy (New version) хийнэ."})}
     catch(e){flash($("#smsg"),{ok:false,msg:"Хадгаллаа, гэхдээ шалгаж чадсангүй (интернэт эсвэл «Who has access: Anyone» тохиргоог шалгана). Туршилтын мөр илгээгээд Sheet-ээ хараарай."})}};
   const t=$("#stest");if(t)t.onclick=async()=>flash($("#smsg"),await SHEET.send("Сугалаа",[["test-"+Date.now(),today(),nowHM(),"","—","Туршилт: сайтаас амжилттай ирлээ"]]));
+  const sn=$("#snames");if(sn)sn.onclick=async()=>{flash($("#smsg"),{msg:"Татаж байна…"});const k=await namesPull();flash($("#smsg"),k?{ok:true,msg:"✓ «Ангийн жагсаалт»-аас "+k+" нэр татлаа. Баг хуваах, сугалаанд «Нэр харуулах»-ыг чагтлана."}:{ok:false,msg:"Татаж чадсангүй — «Ангийн жагсаалт» хуудас, нууц үгийг шалгана."});sn.textContent="Ангийн нэрс татах ("+names().length+")"};
   const o=$("#soff");if(o)o.onclick=()=>{store.set("m10sheet",{key:c.key});vSheet()};}
 
 /* ================= Баримт бичиг ================= */
@@ -2275,7 +2277,7 @@ const setAbs=off=>store.set("m10abs",{d:today(),off:[...off]});
 const names=()=>store.get("m10names",[]);
 const who=(i,show)=>show&&names()[i-1]?`${i}. ${esc(names()[i-1])}`:String(i);
 function vPick(){if(!gate())return;nav("teacher");
-  const st={off:new Set(absToday()),used:new Set(store.get("m10pickd",{d:"",u:[]}).d===today()?store.get("m10pickd",{u:[]}).u:[]),cur:null,nm:store.get("m10shownm",false),ln:store.get("m10last",0)};
+  const st={off:new Set(absToday()),used:new Set(store.get("m10pickd",{d:"",u:[]}).d===today()?store.get("m10pickd",{u:[]}).u:[]),cur:null,nm:store.get("m10shownm",true),ln:store.get("m10last",0)};
   const draw=()=>{const N=clsN();const pool=[];for(let i=1;i<=N;i++)if(!st.off.has(i))pool.push(i);
     app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Дугаар сугалах</h1>
     <div class="pickbig ${st.cur?"":"empty"}" id="pb">${st.cur?who(st.cur,st.nm):"?"}</div>
@@ -2291,6 +2293,9 @@ function vPick(){if(!gate())return;nav("teacher");
     app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;st.off.has(i)?st.off.delete(i):st.off.add(i);setAbs(st.off);draw()})};
   draw()}
 
+async function namesPull(){try{const r=await SHEET.get({tab:"Ангийн жагсаалт"});if(!r.ok||!r.rows)return null;
+  const L=[];r.rows.slice(1).forEach(row=>{const n=parseInt(row[0]);const nm=(row[1]||"").trim();if(n>0&&nm)L[n-1]=nm});
+  const out=Array.from({length:L.length},(_,i)=>L[i]||"");if(out.length){store.set("m10names",out);store.set("m10classN",out.length);store.set("m10namesT",Date.now())}return out.length}catch(e){return null}}
 /* ================= Эргэцүүлэл → Sheet ================= */
 const refRow=n=>{const sv=store.get("m10ref-"+n,{});return ["ref-"+n,sv.d||today(),n,TOC[n],...[0,1,2,3,4,5,6].map(i=>sv[i]||""),new Date().toLocaleString("mn-MN")]};
 async function refPull(msgEl){try{const r=await SHEET.get({tab:"Эргэцүүлэл"});if(!r.ok)return flash(msgEl,{ok:false,msg:"Нууц үг таарсангүй"});
