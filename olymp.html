@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Олимпиад · Математик X</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(fonts/nunito-cyrillic-ext-wght-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(fonts/nunito-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#eef1f6;--ink:#22262b;--mute:#6a6f76;--line:#d9dfe8;--soft:#e9edf3;--pri:#1e3a5f;--pri2:#eef1f4;--acc:#b5532f;--gold:#e0a930;--ok:#3d6b45;--teal:#2f7f7a;--plum:#7a4a78;--panel:#fff;--onpri:#fff;--solbg:#fffdf9;--ansbg:#fffbee;--bar:rgba(255,255,255,.9);--cardb:#e3e8f0;--glow:#dfe7f5;--r:14px;--sh:0 10px 24px -14px rgba(20,30,60,.45),0 2px 4px rgba(20,30,60,.06)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.6 "Nunito",system-ui,sans-serif;background:radial-gradient(1200px 500px at 80% -10%,var(--glow) 0,transparent 60%),var(--bg);min-height:100vh}
+a{color:var(--pri)}
+.sitebar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(8px);border-bottom:1px solid #dfe4ec}
+.sitebar .sin{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:10px}
+.sitebar .brand{font-weight:800;color:var(--ink);text-decoration:none;padding:14px 0;white-space:nowrap;font-size:18px;line-height:1.25;display:flex;align-items:baseline;gap:10px}
+.sitebar .brand small{font-weight:500;font-size:11.5px;color:var(--mute)}
+.sitebar nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;padding:8px 0}
+.sitebar nav a{padding:6px 14px;display:flex;align-items:center;color:var(--mute);text-decoration:none;font-weight:600;border-radius:10px;white-space:nowrap}
+.sitebar nav a.on{color:#fff;background:#1b2b4b;box-shadow:0 6px 14px -6px rgba(27,43,75,.7)}
+.musbtn{align-self:center;border:1px solid var(--line);background:var(--panel);font:inherit;font-weight:700;font-size:13.5px;padding:7px 9px;border-radius:10px;cursor:pointer}
+#app{max-width:1040px;margin:0 auto;padding:20px 20px 70px}
+h1{font-weight:800;color:var(--pri);font-size:27px;margin:6px 0 4px;line-height:1.25}
+h2{font-size:20px;font-weight:800;margin:28px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+h3{font-size:16px;margin:0 0 6px;font-weight:800;color:var(--pri)}
+.lead{color:var(--mute);max-width:72ch;margin:6px 0 0;font-size:15px}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:6px}.crumb a{color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--cardb);border-radius:var(--r);padding:16px 18px;margin:12px 0;box-shadow:var(--sh)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;padding:8px 15px;border-radius:10px;border:1px solid var(--pri);background:var(--panel);color:var(--pri);font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--pri);color:var(--onpri)}.btn.g{background:var(--gold);border-color:var(--gold);color:#3a2a00}.btn.sm{font-size:13.5px;padding:5px 11px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.in:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:inherit;min-width:0}
+.pill{display:inline-block;font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--pri2);color:var(--pri);font-weight:700;white-space:nowrap}
+.pill.pt{background:#fbf1d5;color:#7a5400}.pill.ok{background:#e4f1e6;color:var(--ok)}.pill.hf{background:#e2f0ef;color:var(--teal)}.pill.ln{background:#f0e6ef;color:var(--plum)}
+.mute{color:var(--mute)}.small{font-size:13.5px}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 26px 22px;color:#fff;background:linear-gradient(135deg,#16304f,#1e3a5f 55%,#2f5d8a);box-shadow:0 22px 40px -22px rgba(20,30,60,.7)}
+.hero h1{color:#fff;font-size:30px;margin:0}
+.hero p{margin:6px 0 0;opacity:.88;max-width:60ch}
+.hero .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.hero .orb.a{width:220px;height:220px;right:-60px;top:-80px;background:radial-gradient(circle at 30% 30%,#e0a930,transparent 70%)}
+.hero .orb.b{width:160px;height:160px;right:120px;bottom:-90px;background:radial-gradient(circle at 30% 30%,#b5532f,transparent 70%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px;position:relative}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.2}.stat span{font-size:12.5px;opacity:.85}
+.xpbar{height:10px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:14px;position:relative}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#e0a930,#ffd873);border-radius:999px;transition:width .5s}
+.xplab{display:flex;justify-content:space-between;font-size:13px;opacity:.9;margin-top:5px;position:relative}
+/* grid cells */
+.cells{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(var(--min,230px),1fr))}
+.cell{position:relative;overflow:hidden;display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--cardb);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px 14px 20px;transition:transform .18s,box-shadow .18s}
+.cell:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--pri))}
+.cell:hover{transform:translateY(-3px);box-shadow:0 18px 30px -16px rgba(20,30,60,.55)}
+.cell .k{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--c,var(--mute));text-transform:uppercase}
+.cell .t{font-weight:800;margin-top:2px;line-height:1.3}
+.cell .d{font-size:13.5px;color:var(--mute);margin-top:4px}
+.cell.done .k:after{content:" · ✓";color:var(--ok)}
+.cell.big{padding:20px 20px 18px 24px}.cell.big .t{font-size:19px}.cell.big .e{font-size:30px;line-height:1;margin-bottom:6px}
+.bar{height:7px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--c,var(--ok));border-radius:999px}
+.unith{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px;flex-wrap:wrap}
+.unith b{background:var(--c,var(--pri));color:#fff;padding:3px 12px;border-radius:999px;font-size:12px;letter-spacing:.05em}
+.unith span{font-weight:800}
+.ca{--c:#1e3a5f}.cb{--c:#b5532f}.cc{--c:#2f7f7a}.cd{--c:#7a4a78}.ce{--c:#b8860b}
+/* problem */
+.prob{border-left:5px solid var(--pri)}
+.prob .ph{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.prob .ph b{font-weight:800;color:var(--pri)}
+.clip{max-height:5.2em;overflow:hidden;position:relative}
+.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;background:linear-gradient(transparent,var(--panel))}
+.body p{margin:.5em 0}.body ol,.body ul{margin:.4em 0;padding-left:1.4em}
+.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.fig{display:block;text-align:center;margin:10px 0}.fig svg{max-width:100%;height:auto}
+.sol{border-left:5px solid var(--acc);background:var(--panel)df9}
+.ans{border-left:5px solid var(--gold);background:var(--panel)bee}
+.fb{font-weight:700;margin-top:8px}.fb.good{color:var(--ok)}.fb.bad{color:var(--acc)}
+.rate{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+.rate button{text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;cursor:pointer}
+.rate button b{display:block}.rate button small{color:var(--mute)}
+.rate button:hover{border-color:var(--pri);background:var(--pri2)}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--pri)}
+.opts button.good{border-color:var(--ok);background:#e9f4eb}.opts button.bad{border-color:var(--acc);background:#fbece6}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;font:inherit;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
+.chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left}.tbl th{background:var(--pri2)}
+.scroll{overflow-x:auto}
+.code{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px dashed var(--pri);border-radius:10px;background:var(--pri2);word-break:break-all}
+.days{display:flex;gap:5px;margin-top:8px}.days i{width:22px;height:22px;border-radius:6px;background:var(--soft);display:block}.days i.on{background:var(--gold)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--pri);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.3s;z-index:50;pointer-events:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.cf{position:fixed;top:-30px;font-size:22px;z-index:49;animation:fall 2.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.lock{max-width:440px;margin:8vh auto 0;text-align:center}
+.lock .e{font-size:48px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+@media (max-width:640px){.sitebar .sin{gap:8px;padding:0 12px}.sitebar .brand small{display:none}#app{padding:14px 12px 60px}.hero{padding:20px 18px}.hero h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.sitebar,.noprint{display:none!important}body{background:var(--panel)}}
+html.dark{color-scheme:dark;--bg:hsl(222,30%,10%);--ink:hsl(220,20%,88%);--mute:hsl(220,14%,62%);--line:hsl(222,22%,28%);--soft:hsl(222,24%,20%);--pri:hsl(212,70%,76%);--pri2:hsl(222,28%,20%);--panel:hsl(222,28%,15%);--onpri:hsl(222,40%,12%);--solbg:hsl(18,22%,15%);--ansbg:hsl(42,24%,15%);--bar:hsla(222,30%,12%,.92);--cardb:hsl(222,22%,24%);--glow:hsl(222,40%,18%);--ok:hsl(130,40%,62%);--acc:hsl(16,70%,66%)}
+html.dark .sitebar{border-bottom-color:var(--line)}
+html.dark .sitebar nav a.on{background:hsl(212,70%,76%);color:hsl(222,40%,12%)}
+html.dark .pill.pt,html.dark .pill.ok,html.dark .pill.hf,html.dark .pill.ln{filter:brightness(.92)}
+html.dark .opts button.good,html.dark .opts button.bad{color:#22262b}
+html.dark .fig svg{background:#fff;border-radius:8px;padding:6px}
+html.dark .btn.g{color:#3a2a00}
+html.dark .ca{--c:hsl(212,70%,70%)}
+</style>
+</head>
+<body>
+<div class="sitebar"><div class="sin"><a class="brand" href="index.html#home">Математик X<small>ӨВПК · 1-р курс · Т.Пагамдулам</small></a><nav><a href="index.html#home">Хичээл</a><a href="index.html#review">Давтлага</a><a href="index.html#assess">Сорил</a><a href="index.html#play">Тоглоом</a><a href="olymp.html" class="on">Олимпиад</a><a href="index.html#teacher">Багш</a></nav><button type="button" id="dk" class="musbtn" title="Харанхуй горим">🌙</button></div></div>
+<main id="app"><p class="mute">Ачаалж байна…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+"use strict";
+(function(){var dk=document.getElementById("dk"),H=document.documentElement,on=false;/* m10dark: үндсэн сайттай нэг тохиргоо */try{on=localStorage.getItem("m10dark")==="1"}catch(e){}
+ var ap=function(){H.classList.toggle("dark",on);dk.textContent=on?"☀️":"🌙"};ap();dk.onclick=function(){on=!on;try{localStorage.setItem("m10dark",on?"1":"0")}catch(e){}ap()}})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+const DATA_URL="olymp/data.bin?v=1";
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayAdd=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isT=()=>store.get("m10teacher",0)===1;
+const b64=u=>{let s="";u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function enc(o){return "M10."+b64(new TextEncoder().encode(JSON.stringify(o))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(c){try{let s=c.trim().slice(4).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(new TextDecoder().decode(ub64(s)))}catch(e){return null}}
+
+/* ---------- тайлах ---------- */
+let D=null,P={},PL=[],T={},TL=[];
+async function fetchBin(){const r=await fetch(DATA_URL);if(!r.ok)throw new Error("net");return new Uint8Array(await r.arrayBuffer())}
+async function decryptWith(key,bin){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:bin.slice(16,28)},key,bin.slice(28));return JSON.parse(new TextDecoder().decode(pt))}
+async function keyFromPass(pass,bin){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:bin.slice(0,16),iterations:600000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},true,["decrypt"])}
+function index(){P={};PL=[];T={};TL=[];
+  D.books.forEach(b=>b.chs.forEach(c=>c.secs.forEach((s,si)=>s.probs.forEach(p=>{p.b=b;p.c=c;p.s=s;P[p.id]=p;PL.push(p)}))));
+  D.series.forEach((s,i)=>s.L.forEach((l,j)=>{l.se=s;l.n=j+1;l.cls="c"+"abcd"[i];T[l.id]=l;TL.push(l)}))}
+async function boot(){let bin;
+  try{bin=await fetchBin()}catch(e){app.innerHTML=`<div class="card lock"><div class="e">📡</div><h1>Холболт алга</h1><p class="lead">Олимпиадын агуулгыг татаж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.</p><p><button class="btn p" onclick="location.reload()">Дахин оролдох</button></p></div>`;return}
+  const saved=store.get("m10-ol-key","");
+  if(saved){try{const key=await crypto.subtle.importKey("raw",ub64(saved),"AES-GCM",true,["decrypt"]);D=await decryptWith(key,bin);index();start();return}catch(e){store.set("m10-ol-key","")}}
+  lockView(bin)}
+function lockView(bin){app.innerHTML=`<div class="card lock"><div class="e">🏆</div><h1>Олимпиадын бэлтгэл</h1><p class="lead">Энэ хэсэг нууц үгтэй. Нууц үгийг багшаасаа аваарай. Нэг удаа оруулахад энэ төхөөрөмж дээр хадгалагдана.</p>
+  <form id="lf" class="row" style="justify-content:center;margin-top:16px"><input class="in" id="pw" type="password" autocomplete="current-password" placeholder="Нууц үг" aria-label="Нууц үг" required><button class="btn p" id="lb">Нээх</button></form><div class="fb bad" id="le" hidden>Нууц үг буруу байна.</div></div>`;
+  $("#pw").focus();
+  $("#lf").onsubmit=async e=>{e.preventDefault();const b=$("#lb");b.disabled=true;b.textContent="Шалгаж байна…";$("#le").hidden=true;
+    try{const key=await keyFromPass($("#pw").value.trim(),bin);D=await decryptWith(key,bin);store.set("m10-ol-key",b64(new Uint8Array(await crypto.subtle.exportKey("raw",key))));index();start()}
+    catch(err){b.disabled=false;b.textContent="Нээх";$("#le").hidden=false}}}
+
+/* ---------- явц, оноо ---------- */
+const SK="m10-ol-v1";let S=Object.assign({p:{},t:{},xp:0,days:{},open:{},last:""},store.get(SK,{}));
+const save=()=>store.set(SK,S);
+const lvOf=xp=>Math.floor(Math.sqrt(xp/50))+1,lvBase=l=>50*(l-1)*(l-1);
+const TITLES=["Шинэхэн","Сонирхогч","Бодогч","Шалгарсан","Мэргэн","Мастер","Шидтэн","Аварга"];
+const title=l=>TITLES[Math.min(l-1,TITLES.length-1)];
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
+function boom(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const em=["⭐","✨","🎉","🏆","🔶"];for(let i=0;i<24;i++){const e=document.createElement("span");e.className="cf";e.textContent=em[i%em.length];e.style.left=(Math.random()*96)+"vw";e.style.animationDelay=(Math.random()*.6)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}}
+function addXP(n,why){if(!n)return;const l0=lvOf(S.xp);S.xp+=n;const d=today();S.days[d]=(S.days[d]||0)+n;save();
+  /* үндсэн сайтын XP-д мөн нэмнэ (түвшин, долоо хоногийн тэргүүлэгч) */
+  try{const X=Object.assign({xp:0,q:{}},JSON.parse(localStorage.getItem("m10-xp-v1"))||{});X.xp+=n;const wk=weekKey();X.w={[wk]:((X.w||{})[wk]||0)+n};localStorage.setItem("m10-xp-v1",JSON.stringify(X))}catch(e){}
+  const l1=lvOf(S.xp);if(l1>l0){toast("🎉 Шинэ түвшин! Lv "+l1+" · "+title(l1));boom()}else toast("+"+n+" оноо"+(why?" · "+why:""))}
+function streak(){let d=today(),n=0;if(!S.days[d])d=dayAdd(d,-1);while(S.days[d]){n++;d=dayAdd(d,-1)}return n}
+const cnt=()=>{const c={ok:0,hf:0,ln:0};Object.values(S.p).forEach(x=>{if(x.s==="ok")c.ok++;else if(x.s==="half")c.hf++;else c.ln++});return c};
+const tdone=()=>Object.keys(S.t).filter(k=>T[k]).length;
+function daily(){const d=today();if(S.dp&&S.dp.d===d&&P[S.dp.id])return S.dp;const un=PL.filter(p=>!S.p[p.id]);const pool=un.length?un:PL;let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))>>>0;S.dp={d,id:pool[h%pool.length].id,got:0};save();return S.dp}
+function rateProblem(p,s){if(S.p[p.id])return;const f=s==="ok"?1:s==="half"?.5:.2;let pts=Math.round(p.pts*f);S.p[p.id]={s,pts,d:today()};let why=s==="ok"?"бүрэн бодсон":s==="half"?"хагас бодсон":"суралцсан";
+  const dp=daily();if(dp.id===p.id&&!dp.got){dp.got=1;pts+=10;why+=" · өдрийн бодлогын урамшуулал"}save();addXP(pts,why);if(s==="ok")boom()}
+
+/* ---------- математик ---------- */
+const KM={"\\tg":"\\operatorname{tg}"};
+function math(root){(root||app).querySelectorAll("span.math").forEach(el=>{if(el.dataset.k)return;let t=el.textContent.trim();const disp=el.classList.contains("display");t=t.replace(/^\\[(\[]/,"").replace(/\\[)\]]$/,"");
+  try{katex.render(t,el,{displayMode:disp,throwOnError:false,strict:"ignore",macros:KM})}catch(e){}el.dataset.k=1})}
+const tx=s=>esc(s).replace(/\$([^$]+)\$/g,(m,a)=>`<span class="math inline">\\(${a}\\)</span>`);
+const AR={alg:"Алгебр",nt:"Тооны онол",geo:"Геометр",comb:"Комбинаторик",logic:"Логик"};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const stPill=id=>{const x=S.p[id];if(!x)return "";return x.s==="ok"?`<span class="pill ok">✓ бодсон · ${x.pts}</span>`:x.s==="half"?`<span class="pill hf">◐ хагас · ${x.pts}</span>`:`<span class="pill ln">📖 суралцсан · ${x.pts}</span>`};
+function view(html){app.innerHTML=html;math();scrollTo(0,0)}
+
+/* ---------- нүүр ---------- */
+function vHome(){const c=cnt(),l=lvOf(S.xp),a=lvBase(l),b=lvBase(l+1),nm=store.get("m10name",""),dp=daily(),p=P[dp.id],sk=streak();
+  const lastL=S.last&&(P[S.last]?`#p-${S.last}`:T[S.last]?`#t-${S.last}`:"");
+  view(`<div class="hero"><i class="orb a"></i><i class="orb b"></i>
+   <h1>${nm?"Сайн уу, "+esc(nm)+"!":"Олимпиадын бэлтгэл"}</h1><p>48 сэдвийн товч хичээл, бүрэн бодолттой ${D.nprob} бодлого. Бодох бүрд оноо цуглуулж түвшин ахина.</p>
+   <div class="stats"><div class="stat"><b>Lv ${l}</b><span>${title(l)}</span></div><div class="stat"><b>${S.xp}</b><span>оноо (нийт ${D.total})</span></div><div class="stat"><b>${c.ok+c.hf+c.ln} / ${D.nprob}</b><span>бодлого</span></div><div class="stat"><b>${tdone()} / ${TL.length}</b><span>сэдэв</span></div><div class="stat"><b>🔥 ${sk}</b><span>өдөр дараалан</span></div></div>
+   <div class="xpbar"><i style="width:${Math.round(100*(S.xp-a)/(b-a))}%"></i></div><div class="xplab"><span>Lv ${l}</span><span>дараагийн түвшин хүртэл ${b-S.xp} оноо</span></div></div>
+  <h2>Өнөөдрийн бодлого <small>бодвол +10 урамшуулал</small></h2>
+  <a class="card prob" href="#p-${p.id}" style="display:block;text-decoration:none;color:inherit"><div class="ph"><b>Бодлого ${p.no}</b>${p.tag?`<span class="pill">${esc(p.tag)}</span>`:""}<span class="pill pt">${p.pts} оноо</span>${stPill(p.id)}</div><div class="body clip">${p.q}</div></a>
+  <h2>Суралцах</h2>
+  <div class="cells" style="--min:240px">
+   <a class="cell big ca" href="#topics"><div class="e">🧭</div><div class="k">${TL.length} сэдэв</div><div class="t">Сэдэвчилсэн хичээл</div><div class="d">Гол санаа, арга барил, жишээ, шалгах асуулт</div><div class="bar"><i style="width:${Math.round(100*tdone()/TL.length)}%"></i></div></a>
+   <a class="cell big cb" href="#bank"><div class="e">📚</div><div class="k">${D.nprob} бодлого</div><div class="t">Бодлогын сан</div><div class="d">Олимпиадын бодлогын эмхэтгэл, бүрэн бодолттой</div><div class="bar"><i style="width:${Math.round(100*(c.ok+c.hf+c.ln)/D.nprob)}%"></i></div></a>
+   <a class="cell big cc" href="#me"><div class="e">📈</div><div class="k">Миний явц</div><div class="t">Оноо, түвшин, код</div><div class="d">Явцын кодоо багшид илгээнэ</div></a>
+   ${isT()?`<a class="cell big cd" href="#class"><div class="e">👩‍🏫</div><div class="k">Багшийн горим</div><div class="t">Ангийн хяналт</div><div class="d">Суралцагчдын код, тэргүүлэгч, Google Sheet</div></a>`:""}
+  </div>
+  ${lastL?`<p style="margin-top:18px"><a class="btn" href="${lastL}">↩ Сүүлд үзсэнээ үргэлжлүүлэх</a></p>`:""}
+  <h2>Оноо хэрхэн цуглуулах вэ</h2>
+  <div class="card"><div class="scroll"><table class="tbl"><tbody>
+   <tr><td>Сэдвийн шалгах асуултад эхний оролдлогоор зөв хариулах</td><td><b>+${D.tq}</b></td></tr>
+   <tr><td>Бодлогыг өөрөө бүрэн бодох (тоон хариутай бол хариугаа оруулж шалгуулна)</td><td><b>10–30</b></td></tr>
+   <tr><td>Хагас бодсон, эсвэл хоёр дахь оролдлогоор зөв хариулсан</td><td><b>50%</b></td></tr>
+   <tr><td>Бодож чадаагүй ч бодолтыг уншиж ойлгосон</td><td><b>20%</b></td></tr>
+   <tr><td>Өнөөдрийн бодлого</td><td><b>+10</b></td></tr></tbody></table></div>
+   <p class="small mute" style="margin:10px 0 0">Оноо шударга зарчмаар явна: бодолтыг нээхээсээ өмнө өөрөө оролдоорой. Хэсгийн эхний бодлого хялбар, сүүлийнх хүнд тул оноо өсөж явна.</p></div>`)}
+
+/* ---------- сэдэв ---------- */
+function vTopics(){view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Сэдэвчилсэн хичээл</h1><p class="lead">Дөрвөн цуврал, тус бүр 12 хичээл. Хичээл бүр гол санаа, арга барил, жишээ, нэг шалгах асуулттай. Доор нь тухайн сэдвийн бодлогууд холбогдсон.</p>
+  ${D.series.map((s,i)=>`<div class="unith c${"abcd"[i]}"><b>${esc(s.t)}</b><span>${esc(s.sub)}</span><span class="small mute" style="margin-left:auto">${s.L.filter(l=>S.t[l.id]).length} / ${s.L.length}</span></div>
+   <div class="cells c${"abcd"[i]}">${s.L.map(l=>`<a class="cell${S.t[l.id]?" done":""}" href="#t-${l.id}"><div class="k">Хичээл ${l.n} · ${AR[l.a]}</div><div class="t">${esc(l.t)}</div></a>`).join("")}</div>`).join("")}`)}
+function related(l){const kw=l.kw||[];const sc=p=>{let s=0;const t=(p.tag||"").toLowerCase();if(l.book&&p.b.id===l.book)s+=10;kw.forEach(k=>{if(t.includes(k))s+=3});if(p.ar===l.a)s+=1;
+    const g=l.se.id==="D"?/5–7|7-р|7, 8/:l.se.id==="A"?/7, 8|8-р|9/:/9|10|11|12/;if(s&&g.test(p.tag+p.c.t))s+=1;return s};
+  return PL.map(p=>[sc(p),p]).filter(x=>x[0]>=3).sort((a,b)=>b[0]-a[0]||a[1].pts-b[1].pts).slice(0,l.book?25:10).map(x=>x[1])}
+function vTopic(id){const l=T[id];if(!l)return vTopics();S.last=id;save();const i=TL.indexOf(l),rel=related(l),opts=shuffle(l.q[1]);let tries=0;
+  view(`<div class="crumb"><a href="#home">Олимпиад</a> › <a href="#topics">Сэдэвчилсэн хичээл</a> › ${esc(l.se.t)} (${esc(l.se.sub)})</div>
+  <div class="row"><span class="pill">Хичээл ${l.n}</span><span class="pill">${AR[l.a]}</span>${S.t[id]?`<span class="pill ok">✓ үзсэн · ${S.t[id].pts}</span>`:`<span class="pill pt">${D.tq} оноо</span>`}</div>
+  <h1>${esc(l.t)}</h1>
+  <div class="card ${l.cls}" style="border-left:5px solid var(--c)"><h3>Гол санаа</h3><div class="body"><p>${tx(l.idea)}</p></div></div>
+  <div class="card"><h3>Арга барил</h3><div class="body"><ol>${l.steps.map(s=>`<li>${tx(s)}</li>`).join("")}</ol></div></div>
+  <div class="card prob"><h3>Жишээ</h3><div class="body"><p>${tx(l.ex[0])}</p></div><div id="exs" hidden><div class="card sol" style="box-shadow:none"><h3>Бодолт</h3><div class="body"><p>${tx(l.ex[1])}</p></div></div></div><p class="noprint" style="margin:8px 0 0"><button class="btn sm" id="exb">Эхлээд өөрөө бод, дараа нь бодолтыг харах</button></p></div>
+  <div class="card ans"><h3>Шалгах асуулт</h3><div class="body"><p>${tx(l.q[0])}</p></div><div class="opts" id="opts">${opts.map((o,k)=>`<button type="button" data-k="${k}">${tx(o)}</button>`).join("")}</div><div class="fb" id="qfb"></div></div>
+  ${rel.length?`<h2>Энэ сэдвийн бодлогууд <small>бодлогын сангаас</small></h2><div class="cells" style="--min:200px">${rel.map(p=>`<a class="cell${S.p[p.id]?" done":""}" href="#p-${p.id}"><div class="k">Бодлого ${p.no}</div><div class="t" style="font-weight:700">${esc(p.tag||p.c.t)}</div><div class="d">${p.pts} оноо</div></a>`).join("")}</div>`:""}
+  ${isT()?`<div class="card noprint"><h3>Багшид</h3><p class="small" style="margin:0">Энэ хичээлийн бичлэг, тэмдэглэл, бодлогын эх материал таны OneDrive-д бий (зөвхөн сургуулийн хаягаар нэвтэрсэн танд нээгдэнэ): <a href="${esc(l.url)}" target="_blank" rel="noopener">хавтсыг нээх</a></p></div>`:""}
+  <div class="navrow noprint">${i>0?`<a class="btn" href="#t-${TL[i-1].id}">‹ ${esc(TL[i-1].t)}</a>`:"<span></span>"}${i<TL.length-1?`<a class="btn p" href="#t-${TL[i+1].id}">${esc(TL[i+1].t)} ›</a>`:""}</div>`);
+  $("#exb").onclick=()=>{$("#exs").hidden=false;$("#exb").hidden=true};
+  $("#opts").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const ok=opts[+b.dataset.k]===l.q[1][0];tries++;const fb=$("#qfb");
+    if(ok){b.classList.add("good");$("#opts").querySelectorAll("button").forEach(x=>x.disabled=true);fb.className="fb good";fb.innerHTML="Зөв. "+tx(l.q[2]);math(fb);
+      if(!S.t[id]){const pts=tries===1?D.tq:5;S.t[id]={pts,d:today()};save();addXP(pts,"сэдэв")}}
+    else{b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Буруу байна. Гол санааг дахин уншаад оролдоорой."}}}
+
+/* ---------- бодлогын сан ---------- */
+let flt="";
+function chProg(c){const all=c.secs.flatMap(s=>s.probs);return [all.filter(p=>S.p[p.id]).length,all.length]}
+function vBank(){view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Бодлогын сан</h1><p class="lead">Т.Пагамдуламын эмхэтгэсэн бодлогын эмхэтгэлүүд. Бодлого бүр бүрэн бодолттой. Бүлгээ сонгоод бод.</p>
+  ${D.books.map((b,bi)=>`<div class="unith c${"ab"[bi]}"><b>Эмхэтгэл ${bi+1}</b><span>${esc(b.t)}</span></div><div class="cells c${"ab"[bi]}" style="--min:260px">${b.chs.map(c=>{const [d,n]=chProg(c);return `<a class="cell${d===n?" done":""}" href="#c-${b.id}-${c.n}"><div class="k">${b.chs.length>1?c.n+"-р бүлэг":"Бүлэг"} · ${n} бодлого</div><div class="t">${esc(c.t)}</div><div class="d">${d} / ${n} бодсон</div><div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></a>`}).join("")}</div>`).join("")}`)}
+function vChapter(bid,cn){const b=D.books.find(x=>x.id===bid),c=b&&b.chs.find(x=>x.n==cn);if(!c)return vBank();
+  const ars=[...new Set(c.secs.flatMap(s=>s.probs.map(p=>p.ar)).filter(Boolean))];
+  const show=p=>!flt||(flt==="un"?!S.p[p.id]:p.ar===flt);
+  view(`<div class="crumb"><a href="#home">Олимпиад</a> › <a href="#bank">Бодлогын сан</a> › ${esc(b.t)}</div><h1>${b.chs.length>1?c.n+". ":""}${esc(c.t)}</h1><div class="body lead">${c.intro}</div>
+  <div class="chips noprint" id="chips"><button data-f="" class="${flt===""?"on":""}">Бүгд</button><button data-f="un" class="${flt==="un"?"on":""}">Бодоогүй</button>${ars.map(a=>`<button data-f="${a}" class="${flt===a?"on":""}">${AR[a]}</button>`).join("")}</div>
+  ${c.secs.map(s=>{const ps=s.probs.filter(show);if(!ps.length)return "";return `<h2>${esc(s.t)}</h2>${s.src?`<p class="small mute" style="margin:0 0 6px">${s.src}</p>`:""}${s.pre?`<div class="body small">${s.pre}</div>`:""}
+   ${ps.map(p=>`<a class="card prob" href="#p-${p.id}" style="display:block;text-decoration:none;color:inherit"><div class="ph"><b>Бодлого ${p.no}</b>${p.tag?`<span class="pill">${esc(p.tag)}</span>`:""}<span class="pill pt">${p.pts} оноо</span>${stPill(p.id)}</div><div class="body clip">${p.q}</div></a>`).join("")}`}).join("")||`<p class="mute">Энэ шүүлтүүрт тохирох бодлого алга.</p>`}`);
+  $("#chips").onclick=e=>{const x=e.target.closest("button");if(!x)return;flt=x.dataset.f;const y=scrollY;vChapter(bid,cn);scrollTo(0,Math.min(y,300))}}
+function parseNum(s){s=s.trim().replace(/\s/g,"").replace(/[°]/g,"").replace(/,/g,".").replace(/−/g,"-");if(!s)return NaN;if(s.includes("/")){const [a,b]=s.split("/");return parseFloat(a)/parseFloat(b)}return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function vProblem(id){const p=P[id];if(!p)return vBank();S.last=id;save();const i=PL.indexOf(p),auto=p.chk!==undefined&&p.chk!==null;
+  const nextUn=PL.slice(i+1).concat(PL.slice(0,i)).find(x=>!S.p[x.id]);
+  const draw=()=>{const done=S.p[id],opened=S.open[id]||done;
+    view(`<div class="crumb"><a href="#home">Олимпиад</a> › <a href="#bank">Бодлогын сан</a> › <a href="#c-${p.b.id}-${p.c.n}">${esc(p.c.t)}</a> › ${esc(p.s.t)}</div>
+    <div class="card prob"><div class="ph"><b style="font-size:19px">Бодлого ${p.no}</b>${p.tag?`<span class="pill">${esc(p.tag)}</span>`:""}<span class="pill pt">${p.pts} оноо</span>${stPill(id)}</div><div class="body">${p.q}</div></div>
+    ${!done&&auto&&!S.open[id]?`<div class="card ans noprint"><h3>Хариугаа оруулж шалгуул</h3><form id="af" class="row"><input class="in" id="av" inputmode="text" autocomplete="off" placeholder="Жишээ нь: 12 эсвэл -1/3" aria-label="Хариу"><button class="btn p">Шалгах</button></form><div class="fb" id="afb"></div><p class="small mute" style="margin:8px 0 0">Эхний оролдлогоор зөв бол бүтэн оноо, хоёр дахь оролдлогоор 50%.</p></div>`:""}
+    ${!opened?`<div class="row noprint">${!auto&&p.ans.length?`<button class="btn" id="ba">💡 Хариуг харах</button>`:""}<button class="btn" id="bs">📖 Бодолтыг харах</button></div><div id="anx"></div><p class="small mute noprint">Бодолтыг нээхээсээ өмнө цаасан дээр өөрөө бодоорой. Нээсний дараа өөрийгөө үнэлнэ.</p>`:""}
+    ${opened?`${p.ans.length?`<div class="card ans"><h3>Хариу</h3><div class="body">${p.ans.map(a=>`<p>${a}</p>`).join("")}</div></div>`:""}<div class="card sol"><h3>${esc(p.sl||"Бодолт")}</h3><div class="body">${p.sol}</div></div>`:""}
+    ${opened&&!done?`<div class="card noprint"><h3>Өөрийгөө үнэл</h3><div class="rate" id="rate">${auto?"":`<button data-s="ok"><b>✓ Өөрөө бүрэн бодсон</b><small>+${p.pts} оноо</small></button><button data-s="half"><b>◐ Хагас бодсон</b><small>санаа нь таарсан, дутуу эсвэл алдаатай · +${Math.round(p.pts*.5)}</small></button>`}<button data-s="learn"><b>📖 Бодолтоос суралцсан</b><small>бодож чадаагүй, уншиж ойлгосон · +${Math.round(p.pts*.2)}</small></button></div></div>`:""}
+    <div class="navrow noprint">${i>0?`<a class="btn" href="#p-${PL[i-1].id}">‹ ${PL[i-1].no}</a>`:"<span></span>"}<span class="row">${nextUn?`<a class="btn g" href="#p-${nextUn.id}">Дараагийн бодоогүй бодлого</a>`:""}${i<PL.length-1?`<a class="btn p" href="#p-${PL[i+1].id}">${PL[i+1].no} ›</a>`:""}</span></div>`);
+    const af=$("#af");if(af){let tries=S.try&&S.try[id]||0;af.onsubmit=e=>{e.preventDefault();const v=parseNum($("#av").value),fb=$("#afb");if(isNaN(v)){fb.className="fb bad";fb.textContent="Тоо оруулна уу (бутархайг 3/4 хэлбэрээр).";return}
+      const ok=Math.abs(v-p.chk)<=1e-6*Math.max(1,Math.abs(p.chk));tries++;S.try=S.try||{};S.try[id]=tries;save();
+      if(ok){rateProblem(p,tries===1?"ok":"half");draw()}else{fb.className="fb bad";fb.textContent=tries>=2?"Буруу байна. Дахин бодож үзээрэй, эсвэл бодолтыг нээж суралцаарай.":"Буруу байна. Дахин нэг оролдлого үлдлээ (50%).";if(tries>=3){$("#av").disabled=true;af.querySelector("button").disabled=true}}}}
+    const ba=$("#ba");if(ba)ba.onclick=()=>{$("#anx").innerHTML=`<div class="card ans"><h3>Хариу</h3><div class="body">${p.ans.map(a=>`<p>${a}</p>`).join("")}</div></div>`;math($("#anx"));ba.hidden=true};
+    const bs=$("#bs");if(bs)bs.onclick=()=>{S.open[id]=1;save();draw()};
+    const rt=$("#rate");if(rt)rt.onclick=e=>{const b=e.target.closest("button");if(!b)return;rateProblem(p,b.dataset.s);draw()}};
+  draw()}
+
+/* ---------- миний явц ---------- */
+function myCode(){const c=cnt(),nm=store.get("m10name","");return enc({k:"o",n:nm,xp:S.xp,ok:c.ok,hf:c.hf,ln:c.ln,tq:tdone(),d:today()})}
+function vMe(){const c=cnt(),l=lvOf(S.xp),nm=store.get("m10name","");const days=[];for(let k=13;k>=0;k--)days.push(dayAdd(today(),-k));
+  const byA={};PL.forEach(p=>{const a=p.ar||"other";byA[a]=byA[a]||[0,0];byA[a][1]++;if(S.p[p.id])byA[a][0]++});
+  view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Миний явц</h1>
+  <div class="card row"><label for="me" style="font-weight:800">Миний нэр</label><input class="in" id="me" style="flex:1 1 220px" placeholder="Овог нэрээ бичнэ" value="${esc(nm)}"><span class="pill">Lv ${l} · ${title(l)}</span><span class="pill pt">${S.xp} оноо</span></div>
+  <div class="cells" style="--min:150px"><div class="cell ca"><div class="k">Бүрэн бодсон</div><div class="t" style="font-size:24px">${c.ok}</div></div><div class="cell cc"><div class="k">Хагас бодсон</div><div class="t" style="font-size:24px">${c.hf}</div></div><div class="cell cd"><div class="k">Суралцсан</div><div class="t" style="font-size:24px">${c.ln}</div></div><div class="cell cb"><div class="k">Сэдэв</div><div class="t" style="font-size:24px">${tdone()} / ${TL.length}</div></div></div>
+  <div class="card"><h3>Сүүлийн 14 өдөр · 🔥 ${streak()} өдөр дараалан</h3><div class="days">${days.map(d=>`<i class="${S.days[d]?"on":""}" title="${d}: ${S.days[d]||0} оноо"></i>`).join("")}</div></div>
+  <div class="card"><h3>Чиглэлээр</h3>${Object.entries(byA).map(([a,[d,n]])=>`<div class="small" style="margin-top:8px"><b>${AR[a]||"Холимог"}</b> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`).join("")}</div>
+  <div class="card"><h3>Бүлгээр</h3>${D.books.flatMap(b=>b.chs.map(ch=>{const [d,n]=chProg(ch);return `<div class="small" style="margin-top:8px"><a href="#c-${b.id}-${ch.n}"><b>${esc(ch.t)}</b></a> · ${d} / ${n}<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`})).join("")}</div>
+  <div class="card ans"><h3>Явцын кодоо багшид илгээх</h3><p class="small" style="margin:0 0 8px">Товчийг дарж гарсан кодыг хуулаад багшдаа Teams-ээр илгээнэ. Багш кодоор таны оноог ангийн тэргүүлэгчийн хүснэгтэд оруулна.</p><div class="row"><button class="btn p" id="mk">Код үүсгэх</button><button class="btn" id="cp" hidden>Хуулах</button></div><div id="cb" style="margin-top:10px"></div></div>`);
+  $("#me").onchange=e=>store.set("m10name",e.target.value.trim());
+  $("#mk").onclick=()=>{const n=$("#me").value.trim();if(!n){$("#cb").innerHTML=`<p class="fb bad">Эхлээд нэрээ бичнэ үү.</p>`;return}store.set("m10name",n);$("#cb").innerHTML=`<div class="code" id="cd">${esc(myCode())}</div>`;$("#cp").hidden=false};
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#cd").textContent);toast("Код хуулагдлаа")}catch(e){const r=document.createRange();r.selectNodeContents($("#cd"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Кодыг сонголоо, хуулна уу")}}}
+
+/* ---------- багш ---------- */
+function vClass(){if(!isT()){view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Ангийн хяналт</h1><div class="card"><p style="margin:0">Энэ хэсэг багшийн горимд нээгдэнэ. Үндсэн сайтын <a href="index.html#teacher">«Багш»</a> цэсээр багшийн горимоо нээгээд буцаж ирнэ үү.</p></div>`);return}
+  const C=store.get("m10-ol-class",{}),sh=store.get("m10sheet",{}),shOn=/^https:\/\/script\.google(usercontent)?\.com\//.test(sh.url||"");
+  const rows=Object.values(C).sort((a,b)=>b.xp-a.xp);
+  view(`<div class="crumb"><a href="#home">Олимпиад</a></div><h1>Ангийн хяналт</h1><p class="lead">Суралцагчид «Миний явц» хэсгээс үүсгэсэн кодоо илгээнэ. Кодуудыг доор буулгахад хүснэгт шинэчлэгдэнэ. Нэрс зөвхөн энэ хөтөч дээр хадгалагдана.</p>
+  <div class="card"><h3>Код оруулах</h3><textarea class="in" id="codes" rows="4" style="width:100%" placeholder="M10.… кодуудыг мөр мөрөөр буулгана"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="imp">Нэмэх</button><span class="fb" id="ifb"></span></div></div>
+  <h2>Тэргүүлэгч <small>${rows.length} суралцагч</small></h2>
+  ${rows.length?`<div class="card scroll"><table class="tbl"><thead><tr><th>#</th><th>Нэр</th><th>Оноо</th><th>Түвшин</th><th>Бүрэн</th><th>Хагас</th><th>Суралцсан</th><th>Сэдэв</th><th>Огноо</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td><b>${r.xp}</b></td><td>Lv ${lvOf(r.xp)}</td><td>${r.ok}</td><td>${r.hf}</td><td>${r.ln}</td><td>${r.tq} / ${TL.length}</td><td>${esc(r.d)}</td><td><button class="btn sm" data-del="${esc(r.n)}">Хасах</button></td></tr>`).join("")}</tbody></table></div>
+   <div class="row"><button class="btn" id="tosheet"${shOn?"":" disabled"}>Google Sheet-д илгээх («Дүн» хуудас)</button>${shOn?"":`<span class="small mute">Google Sheet холбоогүй. <a href="index.html#sheet">Холбох</a></span>`}<span class="fb" id="sfb"></span></div>`:`<p class="mute">Одоогоор код оруулаагүй байна.</p>`}
+  <div class="card"><h3>Тэмдэглэл</h3><ul class="small" style="margin:0;padding-left:1.2em"><li>Агуулга шифрлэгдсэн тул нууц үггүй хүн бодлого, бодолтыг үзэж чадахгүй. Нууц үгийг зөвхөн өөрийн суралцагчдад өгнө.</li><li>Оноо суралцагчийн төхөөрөмж дээр хадгалагдана. Төхөөрөмж сольбол оноо шилжихгүй тул кодоо тогтмол илгээлгээрэй.</li><li>Сэдэв бүрийн хуудасны доор эх материалын OneDrive хавтасны холбоос зөвхөн багшийн горимд харагдана.</li></ul></div>`);
+  $("#imp").onclick=()=>{let ok=0,bad=0;($("#codes").value.match(/M10\.[A-Za-z0-9_-]+/g)||[]).forEach(c=>{const o=dec(c);if(o&&o.k==="o"&&o.n){C[o.n]={n:String(o.n).slice(0,60),xp:+o.xp||0,ok:+o.ok||0,hf:+o.hf||0,ln:+o.ln||0,tq:+o.tq||0,d:String(o.d||"").slice(0,10)};ok++}else bad++});store.set("m10-ol-class",C);if(ok)vClass();const f=$("#ifb");f.className="fb "+(ok?"good":"bad");f.textContent=ok?`${ok} код нэмэгдлээ`+(bad?`, ${bad} танигдсангүй`:""):"Олимпиадын код олдсонгүй."};
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{delete C[b.dataset.del];store.set("m10-ol-class",C);vClass()});
+  const ts=$("#tosheet");if(ts)ts.onclick=async()=>{const f=$("#sfb");f.className="fb";f.textContent="Илгээж байна…";
+    const out=rows.map(r=>["ol|"+r.n,r.n,"Олимпиад",`Бүрэн ${r.ok} · хагас ${r.hf} · суралцсан ${r.ln} · сэдэв ${r.tq}/${TL.length}`,"",r.xp,D.total,Math.round(100*r.xp/D.total),r.d]);
+    try{await fetch(sh.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:sh.key||"",tab:"Дүн",rows:out,upsert:1})});f.className="fb good";f.textContent=`✓ ${out.length} мөр илгээлээ`}catch(e){f.className="fb bad";f.textContent="Илгээж чадсангүй. Интернэтээ шалгана уу."}}}
+
+/* ---------- чиглүүлэгч ---------- */
+function route(){if(!D)return;const h=(location.hash||"#home").slice(1);let m;
+  if(h==="topics")vTopics();else if(m=h.match(/^t-([A-D]\d+)$/))vTopic(m[1]);else if(h==="bank")vBank();else if(m=h.match(/^c-(b\d+)-(\d+)$/))vChapter(m[1],m[2]);
+  else if(m=h.match(/^p-(b\d+-\d+-\d+)$/))vProblem(m[1]);else if(h==="me")vMe();else if(h==="class")vClass();else vHome()}
+function start(){addEventListener("hashchange",route);route()}
+if(!(window.crypto&&crypto.subtle))app.innerHTML=`<div class="card lock"><h1>Хөтөч дэмжихгүй байна</h1><p class="lead">Энэ хуудсыг Chrome, Edge, Safari-ийн шинэ хувилбараар https холбоосоор нээнэ үү.</p></div>`;else boot();
+</script>
+</body>
+</html>
