@@ -254,6 +254,7 @@ function show(){
   else if(p.type==='num'){const inp=$('ans');$('chk').onclick=checkNum;inp.onkeydown=e=>{if(e.key==='Enter')checkNum()};}
   else{W[p.type].init(p,$('cust'));$('chk').onclick=()=>{if(S.done)return;finish(W[p.type].check(p),true)}}
   if(p.draw&&p.type!=='slider'&&p.type!=='grid')drawFig(p);
+  if(p.solid&&p.type!=='slider'&&window.M103D)M103D.mount(p,p._cv);
 }
 function drawFig(p,extra){const c=p._cv;if(!c)return;const w=Math.min(360,$('box').clientWidth-28);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=(p.figH?p.figH*w:w)*dpr;c.style.width=w+'px';c.style.height=(p.figH?p.figH*w:w)+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);p.draw(ctx,w,p.figH?p.figH*w:w,extra||{})}
 window.M10drawFig=drawFig;window.M10state=()=>S;

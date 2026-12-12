@@ -461,5 +461,79 @@ G.push({id:'ogtlol',unit:U12,name:'Огтлогч',les:'51, 52',desc:'Куб, ц
   return nm(`${body} суурийн талбай ${S}. Оройгоос өндрийн ${M(ft(n,d))} хэсэгт суурьтай параллель огтлол хийв. Огтлолын талбайг ол.`,v,`Огтлол суурьтай төсөөтэй, ${M(`k=${ft(n,d)}`)}: ${M(`S'=k^{2}S=${ft(n*n,d*d)}\\cdot${S}=${dec(v)}`)}.`)}}
 ]});
 
+/* ===== 3D: огторгуйн координат, биет ===== */
+const D3=(()=>{
+ const F0=14,PAL=['#60a5fa','#f59e0b','#34d399','#f472b6','#a78bfa','#fb7185','#22d3ee','#fbbf24'];
+ const cam=(r,w,h,sc)=>{const cy=Math.cos(r.yaw),sy=Math.sin(r.yaw),cp=Math.cos(r.pitch),sp=Math.sin(r.pitch);
+  return (x,y,z)=>{const x1=x*cy-y*sy,y1=x*sy+y*cy,up=z*cp+y1*sp,dp=y1*cp-z*sp,k=F0/(F0+dp);return [w/2+x1*sc*k,h/2-up*sc*k,dp]}};
+ const ring=(n,rad,z,a0=0)=>Array.from({length:n},(_,i)=>[rad*Math.cos(a0+i*2*Math.PI/n),rad*Math.sin(a0+i*2*Math.PI/n),z]);
+ const prism=(n,rad=1.25,hh=1.4,a0=0)=>{const V=ring(n,rad,-hh).concat(ring(n,rad,hh,a0)),F=[Array.from({length:n},(_,i)=>n-1-i),Array.from({length:n},(_,i)=>n+i)];for(let i=0;i<n;i++)F.push([i,(i+1)%n,n+(i+1)%n,n+i]);return {V,F}};
+ const pyr=(n,rad=1.4,a0=0)=>{const V=ring(n,rad,-1.1,a0).concat([[0,0,1.5]]),F=[Array.from({length:n},(_,i)=>n-1-i)];for(let i=0;i<n;i++)F.push([i,(i+1)%n,n]);return {V,F}};
+ const box=(a,b,c)=>{const x=a/2,y=b/2,z=c/2,V=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];return {V,F:[[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]}};
+ const octa=()=>{const r=1.6,V=[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]];const F=[];[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]].forEach(f=>F.push(f));return {V,F}};
+ const SOL=[['Шоо (куб)',()=>box(2.2,2.2,2.2)],['Гурвалжин призм',()=>prism(3,1.5,1.2)],['Дөрвөн өнцөгт пирамид',()=>pyr(4,1.5,Math.PI/4)],['Гурвалжин пирамид (тетраэдр)',()=>pyr(3,1.6)],['Таван өнцөгт призм',()=>prism(5,1.3,1.1)],['Таван өнцөгт пирамид',()=>pyr(5)],['Зургаан өнцөгт призм',()=>prism(6,1.3,1.0)],['Зургаан өнцөгт пирамид',()=>pyr(6)],['Октаэдр (найман талст)',octa]];
+ const cnt=S=>{const e=new Set();S.F.forEach(f=>f.forEach((a,i)=>{const b=f[(i+1)%f.length];e.add(a<b?a+'_'+b:b+'_'+a)}));return {V:S.V.length,E:e.size,F:S.F.length}};
+ const rot=()=>({yaw:-.6+Math.random()*1.2,pitch:.45,auto:!matchMedia('(prefers-reduced-motion:reduce)').matches});
+ function solid(ctx,w,h,r,S){ctx.clearRect(0,0,w,h);const P=cam(r,w,h,Math.min(w,h)*.30),pts=S.V.map(v=>P(v[0],v[1],v[2]));
+  const fs=S.F.map((f,i)=>({f,i,d:f.reduce((a,j)=>a+pts[j][2],0)/f.length})).sort((a,b)=>b.d-a.d);
+  ctx.lineJoin='round';fs.forEach(o=>{ctx.beginPath();o.f.forEach((j,k)=>k?ctx.lineTo(pts[j][0],pts[j][1]):ctx.moveTo(pts[j][0],pts[j][1]));ctx.closePath();ctx.globalAlpha=.42;ctx.fillStyle=PAL[o.i%PAL.length];ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#1f2937';ctx.lineWidth=1.8;ctx.stroke()});
+  ctx.fillStyle='#1f2937';pts.forEach(q=>{ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,7);ctx.fill()})}
+ function axes(ctx,w,h,r,R,items,segs){ctx.clearRect(0,0,w,h);const P=cam(r,w,h,Math.min(w,h)*.38/R),L=(a,b,col,lw,dash)=>{const p=P(...a),q=P(...b);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.setLineDash([])};
+  for(let i=-R;i<=R;i++){L([i,-R,0],[i,R,0],'#dbe3ee',.8);L([-R,i,0],[R,i,0],'#dbe3ee',.8)}
+  [['x','#dc2626',[1,0,0]],['y','#16a34a',[0,1,0]],['z','#2563eb',[0,0,1]]].forEach(a=>{const d=a[2];L(d.map(v=>-v*R),d.map(v=>v*R),a[1],2.2);const t=P(d[0]*(R+.7),d[1]*(R+.7),d[2]*(R+.7));ctx.fillStyle=a[1];ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a[0],t[0],t[1]);
+   ctx.font='10px system-ui';ctx.fillStyle='#64748b';for(let i=-R+1;i<R;i++){if(!i||(R>5&&i%2))continue;const q=P(d[0]*i,d[1]*i,d[2]*i);ctx.fillText(i,q[0]+(d[2]?-9:0),q[1]+(d[2]?0:9))}});
+  (segs||[]).forEach(s=>L(s.a,s.b,s.c||'#f97316',s.w||2.5,s.dash));
+  items.forEach(it=>{const [x,y,z]=it.p,c=it.c||'#f97316';if(it.proj!==false){L([x,y,z],[x,y,0],c,1.2,[4,3]);L([x,y,0],[x,0,0],c,1.2,[4,3]);L([x,y,0],[0,y,0],c,1.2,[4,3]);const f=P(x,y,0);ctx.fillStyle=c;ctx.beginPath();ctx.arc(f[0],f[1],2.6,0,7);ctx.fill()}
+   const q=P(x,y,z);ctx.fillStyle=c;ctx.strokeStyle='#fff';ctx.lineWidth=2;if(it.star){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?5:11;ctx.lineTo(q[0]+rr*Math.cos(a),q[1]+rr*Math.sin(a))}ctx.closePath();ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.arc(q[0],q[1],6.5,0,7);ctx.fill();ctx.stroke()}
+   if(it.t){ctx.fillStyle='#111827';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(it.t,q[0]+9,q[1]-6)}})}
+ function mount(p,c){const r=p._r||(p._r=rot());c.style.touchAction='none';c.style.cursor='grab';let dr=null;
+  c.onpointerdown=e=>{dr=[e.clientX,e.clientY];r.auto=false;try{c.setPointerCapture(e.pointerId)}catch(x){}};
+  c.onpointermove=e=>{if(!dr)return;r.yaw+=(e.clientX-dr[0])*.012;r.pitch=Math.max(-1.2,Math.min(1.35,r.pitch+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY]};
+  c.onpointerup=c.onpointercancel=()=>{dr=null};
+  const loop=()=>{if(!c.isConnected)return;if(p._wh){if(r.auto)r.yaw+=.012;p.draw(c.getContext('2d'),p._wh[0],p._wh[1],{reveal:p._rev})}requestAnimationFrame(loop)};loop()}
+ return {SOL,cnt,rot,solid,axes,mount,box,prism,pyr};
+})();
+window.M103D=D3;
+const s3=(t,S)=>{t.solid=true;t.figH=.85;t.draw=(ctx,w,h)=>{t._wh=[w,h];D3.solid(ctx,w,h,t._r||(t._r=D3.rot()),S)};return t};
+const a3=(t,R,items,segs)=>{t.solid=true;t.figH=.95;t.draw=(ctx,w,h,ex)=>{t._wh=[w,h];if(ex&&ex.reveal!==undefined)t._rev=ex.reveal;D3.axes(ctx,w,h,t._r||(t._r=D3.rot()),R,typeof items==='function'?items(t._rev):items,segs)};return t};
+const cr=p=>`(${p[0]};\\ ${p[1]};\\ ${p[2]})`,cs3=p=>M(cr(p));
+const GN={V:'оройн',E:'ирмэгийн',F:'талсын'};
+
+G.push({id:'biet3d',unit:U12,name:'3D биет: орой, ирмэг, талс',les:'51, 53',desc:'Биетийг хулганаар чирж эргүүлээд орой, ирмэг, талсыг тоолно. Эйлерийн томьёо, эзэлхүүн.',levels:[
+ {name:'Тоолъё',n:6,gen(){const [nme,f]=pick(D3.SOL),S=f(),c=D3.cnt(S),k=pick(['V','E','F']);
+  return s3(nm(`Зурагт биетийн ${GN[k]} тоог ол. Зургийг чирж эргүүлээд тоол.`,c[k],`Орой ${c.V}, ирмэг ${c.E}, талс ${c.F}. Шалгах: ${M(`${c.V}-${c.E}+${c.F}=2`)}.`),S)}},
+ {name:'Эйлерийн томьёо',n:6,gen(){const [nme,f]=pick(D3.SOL),S=f(),c=D3.cnt(S),ks=sh(['V','E','F']),m=ks[0];
+  return s3(nm(`Гүдгэр олон талстын ${GN[ks[1]]} тоо ${c[ks[1]]}, ${GN[ks[2]]} тоо ${c[ks[2]]}. ${M('V-E+F=2')} томьёогоор ${GN[m]} тоог ол.`,c[m],`${M(`V-E+F=2`)} ⇒ ${GN[m]} тоо ${c[m]}. Зургаас тоолж шалгаарай.`),S)}},
+ {name:'Биетийн нэр',n:6,gen(){const i=ri(0,D3.SOL.length-1),S=D3.SOL[i][1](),nmz=D3.SOL.map(x=>x[0]),a=nmz[i];
+  return s3(ch('Зурагт байгаа биет аль нь вэ? Эргүүлж харна уу.',a,sh(nmz.filter(z=>z!==a)).slice(0,3),`Энэ нь «${a}». Суурийн хэлбэр, талсын тоо, оройн тоогоор ялгана.`,{nopt:4}),S)}},
+ {name:'Эзэлхүүн',n:5,gen(){const t=ri(0,2);
+  if(t===0){const a=ri(2,8);return s3(nm(`Ирмэг нь ${M(a+'')} см шооны эзэлхүүнийг ол.`,a**3,`${M(`V=a^{3}=${a}^{3}=${a**3}`)} см³.`,{unit:'см³'}),D3.box(2.2,2.2,2.2))}
+  if(t===1){let a,h;do{a=ri(3,9);h=ri(2,9)}while((a*a*h)%3);return s3(nm(`Суурь нь ${M(a+'')} см талтай квадрат, өндөр нь ${M(h+'')} см дөрвөн өнцөгт пирамидын эзэлхүүнийг ол.`,a*a*h/3,`${M(`V=\\tfrac13 S h=\\tfrac13\\cdot${a*a}\\cdot${h}=${a*a*h/3}`)} см³.`,{unit:'см³'}),D3.pyr(4,1.5,Math.PI/4))}
+  let a,b;do{a=ri(3,9);b=ri(3,9)}while((a*b)%2);const h=ri(2,9);return s3(nm(`Суурь нь тэгш өнцөгт гурвалжин (катетууд ${M(a+'')} см, ${M(b+'')} см), өндөр нь ${M(h+'')} см гурвалжин призмийн эзэлхүүнийг ол.`,a*b*h/2,`${M(`S=\\tfrac12\\cdot${a}\\cdot${b}=${a*b/2}`)}, ${M(`V=S h=${a*b/2}\\cdot${h}=${a*b*h/2}`)} см³.`,{unit:'см³'}),D3.prism(3,1.5,1.2))}}
+]});
+
+const QD=[[1,2,2,3],[2,3,6,7],[2,2,1,3],[4,4,7,9],[1,4,8,9],[6,6,7,11],[4,8,8,12]];
+const rs=()=>pick([-1,1]);
+const SYM=[['Oxy хавтгай',v=>[v[0],v[1],-v[2]]],['Oxz хавтгай',v=>[v[0],-v[1],v[2]]],['Oyz хавтгай',v=>[-v[0],v[1],v[2]]],['Ox тэнхлэг',v=>[v[0],-v[1],-v[2]]],['координатын эхлэл',v=>[-v[0],-v[1],-v[2]]]];
+G.push({id:'koord3d',unit:U5,name:'Огторгуйн координат (3D)',les:'31, 32',desc:'Гурван хэмжээст координатын системд цэг олох, зай бодох, тэгш хэмтэй цэг байрлуулах. Зургийг чирж эргүүлнэ.',levels:[
+ {name:'Цэгийн координат',n:5,gen(){const P=[ri(1,5)*rs(),ri(1,5)*rs(),ri(1,5)*rs()],a=cs3(P);const w=[[P[1],P[0],P[2]],[P[0],P[2],P[1]],[P[2],P[1],P[0]],[-P[0],P[1],P[2]],[P[0],P[1],-P[2]],[P[0],-P[1],P[2]]].map(cs3);
+  return a3(ch('Зурагт цэг P-ийн координатыг ол. Зургийг чирж эргүүл; тасархай шугамууд x, y, z тэнхлэг рүү буулгасан проекц.',a,sh(w.filter(z=>z!==a)).slice(0,3),`${M('x')} (улаан тэнхлэг), ${M('y')} (ногоон), ${M('z')} (цэнхэр) дагуух утгыг уншина: ${a}.`,{nopt:4}),6,[{p:P,t:'P'}])}},
+ {name:'Эхлэлээс зай',n:5,gen(){const q=pick(QD),d=sh(q.slice(0,3)).map(v=>v*rs()),L=q[3];
+  return a3(nm(`${M('O(0;\\ 0;\\ 0)')} ба ${M(`P${cr(d)}`)} цэгийн хоорондох зайг ол.`,L,`${M(`OP=\\sqrt{x^{2}+y^{2}+z^{2}}=\\sqrt{${d[0]**2}+${d[1]**2}+${d[2]**2}}=\\sqrt{${L*L}}=${L}`)}.`),Math.max(6,Math.max(...d.map(Math.abs))+1),[{p:d,t:'P'},{p:[0,0,0],t:'O',proj:false,c:'#374151'}],[{a:[0,0,0],b:d,c:'#f97316',w:2.5}])}},
+ {name:'Хоёр цэгийн зай',n:5,gen(){const q=pick(QD),dv=sh(q.slice(0,3)).map(v=>v*rs()),L=q[3];const A=dv.map(v=>-Math.sign(v)*ri(0,Math.max(0,Math.min(2,8-Math.abs(v)))));const B=A.map((v,i)=>v+dv[i]);
+  return a3(nm(`${M(`A${cr(A)}`)} ба ${M(`B${cr(B)}`)} цэгийн хоорондох зайг ол.`,L,`${M(`AB=\\sqrt{${dv[0]**2}+${dv[1]**2}+${dv[2]**2}}=\\sqrt{${L*L}}=${L}`)}.`),9,[{p:A,t:'A',c:'#2563eb'},{p:B,t:'B',c:'#f97316'}],[{a:A,b:B,c:'#7c3aed',w:2.5}])}},
+ {name:'Цэгээ тавь',n:4,gen(){const T=[ri(-4,4),ri(-4,4),ri(-4,4)];
+  return {type:'slider',figH:.95,q:`Гулсуураар ${M(`A${cr(T)}`)} цэгийг тавь. «Эргүүлэх» гулсуур харах өнцгийг өөрчилнө.`,params:[{k:'x',label:'x',min:-4,max:4,step:1,val:0},{k:'y',label:'y',min:-4,max:4,step:1,val:0},{k:'z',label:'z',min:-4,max:4,step:1,val:0},{k:'ry',label:'Эргүүлэх',min:0,max:360,step:5,val:40}],
+   live:v=>M(`A${cr([v.x,v.y,v.z])}`),check:v=>v.x===T[0]&&v.y===T[1]&&v.z===T[2],
+   draw(ctx,w,h,ex){const v=(ex&&ex.v)||{x:0,y:0,z:0,ry:40},it=[{p:[v.x,v.y,v.z],t:'A',c:'#f97316'}];if(ex&&ex.reveal)it.push({p:T,c:'#16a34a',star:true,t:'зорилт'});D3.axes(ctx,w,h,{yaw:v.ry*Math.PI/180,pitch:.45},6,it)},
+   sol:`Хариу: ${cs3(T)}. ${M('x')}-ээр тэнхлэгийн дагуу, ${M('y')}-ээр хажуу тийш, ${M('z')}-ээр дээш доош хөдөлгөнө.`}}},
+ {name:'Тэгш хэмтэй цэг',n:4,gen(){const O=[ri(1,4)*rs(),ri(1,4)*rs(),ri(1,4)*rs()],[nme,fn]=pick(SYM),T=fn(O);
+  return {type:'slider',figH:.95,q:`${M(`A${cr(O)}`)} цэгийн ${nme}-д харьцсан тэгш хэмтэй цэгийг гулсуураар тавь.`,params:[{k:'x',label:'x',min:-4,max:4,step:1,val:0},{k:'y',label:'y',min:-4,max:4,step:1,val:0},{k:'z',label:'z',min:-4,max:4,step:1,val:0},{k:'ry',label:'Эргүүлэх',min:0,max:360,step:5,val:40}],
+   live:v=>M(`B${cr([v.x,v.y,v.z])}`),check:v=>v.x===T[0]&&v.y===T[1]&&v.z===T[2],
+   draw(ctx,w,h,ex){const v=(ex&&ex.v)||{x:0,y:0,z:0,ry:40},it=[{p:O,t:'A',c:'#2563eb'},{p:[v.x,v.y,v.z],t:'B',c:'#f97316'}];if(ex&&ex.reveal)it.push({p:T,c:'#16a34a',star:true,t:'зөв'});D3.axes(ctx,w,h,{yaw:v.ry*Math.PI/180,pitch:.45},6,it)},
+   sol:`${nme}-д харьцсан тэгш хэмд харгалзах координатын тэмдэг солигдоно: ${cs3(O)} → ${cs3(T)}.`}}}
+]});
+G.sort((a,b)=>parseInt(a.unit)-parseInt(b.unit));
+
 window.GAMES=G;
 })();
