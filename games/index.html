@@ -15,6 +15,41 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding:12px 14px 48px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== хөдөлгөөн, интерактив ===== */
+#box{position:relative}
+.trk{position:relative;height:58px;margin:2px 0 8px;border-radius:12px;background:linear-gradient(#e8f1fb,#f7fbff);overflow:hidden;border:1px solid var(--line)}
+.trk .road{position:absolute;left:10px;right:44px;bottom:11px;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,#9db6d6 0 10px,transparent 10px 18px)}
+.trk .flag{position:absolute;right:10px;bottom:6px;font-size:26px;animation:bob 1.6s ease-in-out infinite}
+.trk .rn{position:absolute;bottom:8px;font-size:28px;transition:left .8s cubic-bezier(.3,1.3,.5,1);margin-left:8px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.trk .rn.hop{animation:hop .7s}
+.trk .cmb{position:absolute;left:12px;top:6px;font-size:13px;font-weight:800;color:#c2410c;background:#fff3e0;border-radius:10px;padding:1px 8px;animation:pop .4s}
+.trk .sn{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 0 0/34px 22px,radial-gradient(circle,#fff 0 1px,transparent 1.5px) 12px 9px/27px 19px;opacity:.9;animation:snd 6s linear infinite}
+@keyframes snd{to{background-position:-34px 22px,-15px 28px}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-12px) rotate(-8deg)}70%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes slidein{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes starpop{0%{transform:scale(0) rotate(-120deg);opacity:0}70%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes flo{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+@keyframes spk{to{transform:translate(var(--sx),var(--sy)) scale(.4);opacity:0}}
+.opts button{animation:slidein .35s both;transition:transform .12s,box-shadow .12s,border-color .12s}
+.opts button:nth-child(2){animation-delay:.06s}.opts button:nth-child(3){animation-delay:.12s}.opts button:nth-child(4){animation-delay:.18s}.opts button:nth-child(5){animation-delay:.24s}
+.opts button:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 8px 16px -8px rgba(20,40,80,.4);border-color:var(--acc)}
+.opts button:not(:disabled):active{transform:scale(.96)}
+.opts button.yes{animation:pop .45s}.opts button.no{animation:shake .45s}
+.q{animation:slidein .3s both}
+.fig{animation:slidein .4s .05s both}
+.go{transition:transform .12s,box-shadow .12s}.go:hover{transform:translateY(-2px);box-shadow:0 8px 14px -8px rgba(20,40,80,.5)}.go:active{transform:scale(.96)}
+.coach .av{animation:pop .4s}.coach .bub{animation:slidein .35s .1s both}
+#box.shk{animation:shake .45s}
+.fx{position:absolute;left:50%;top:44%;font-weight:800;font-size:24px;color:#16a34a;text-shadow:0 2px 0 #fff;pointer-events:none;z-index:5;animation:flo 1.1s ease-out forwards;white-space:nowrap}
+.fx.sp{left:50%;top:50%;font-size:18px;animation:spk .8s ease-out forwards}
+.dots i{transition:background .3s,transform .3s}.dots i.ok,.dots i.no{transform:scaleY(1.6)}
+.res .big span{display:inline-block;animation:starpop .6s both}
+.res .xpl{animation:pop .5s .8s both}
+@media (prefers-reduced-motion:reduce){.opts button,.q,.fig,.coach .av,.coach .bub,.msg.ok,.res .big span,.res .xpl,.trk .flag,.trk .sn{animation:none!important}.trk .rn{transition:none}.fx{display:none}}
 </style>
 </head>
 <body>
@@ -142,8 +177,14 @@ function boom(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const COACH=[{n:'Мэргэн',c:'#2563eb',i:'М'},{n:'Уран',c:'#ea7a1a',i:'У'}];
 const GOOD=['Яг зөв! Үргэлжлүүл.','Сайн байна, чи бодож чадаж байна.','Гайхалтай, дараагийнх руу!','Зөв! Хурд нэмж болно.'],OK=['Хоёр дахь оролдлогоор зөв. Алдсанаасаа суралц.','Болсон! Бодолтыг нэг харчих.'],BAD=['Зүгээр, алдаанаас суралцдаг. Бодолтыг уншаад дараагийнхыг бод.','Алдах нь хэвийн. Бодолтоос аргыг нь ол.','Анхаар: бодолтын эхний алхмыг нягтал.'];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function fx(ok,pts){const b=$('box'),rn=$('rn');if(!b)return;
+  if(rn){rn.style.left='calc((100% - 90px)*'+Math.min(1,(S.res.filter(x=>x!==undefined).length)/S.round.length).toFixed(3)+')';if(ok){rn.classList.remove('hop');void rn.offsetWidth;rn.classList.add('hop')}}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(!ok){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
+  if(pts){const t=document.createElement('span');t.className='fx';t.textContent='+'+pts+' XP';b.appendChild(t);setTimeout(()=>t.remove(),1200)}
+  const em=['⭐','✨','❄','🎉','💫'];for(let k=0;k<10;k++){const e=document.createElement('span'),a=k/10*6.283,d=50+Math.random()*50;e.className='fx sp';e.textContent=em[k%5];e.style.setProperty('--sx',Math.cos(a)*d+'px');e.style.setProperty('--sy',Math.sin(a)*d+'px');b.appendChild(e);setTimeout(()=>e.remove(),900)}}
 function award(ok){const f=ok&&S.tries===0;let pts=0;if(f){S.combo++;pts=10+Math.min(S.combo-1,5)*2}else if(ok)pts=5,S.combo=0;else S.combo=0;
-  S.pts+=pts;addXP(pts);const ch=COACH[(G.indexOf(S.g)+S.i)%2];
+  S.pts+=pts;addXP(pts);fx(ok,pts);const ch=COACH[(G.indexOf(S.g)+S.i)%2];
   const t=f?rnd(GOOD)+(S.combo>=3?' <b>Серийн бонус ×'+S.combo+'!</b>':''):ok?rnd(OK):rnd(BAD);
   const el=$('coach');if(el)el.innerHTML='<div class="av" style="background:'+ch.c+'">'+ch.i+'</div><div class="bub"><b>'+ch.n+':</b> '+t+(pts?' <b>+'+pts+' XP</b>':'')+'</div>'}
 function bonus(st){const b=st===3?20:st===2?10:0;S.pts+=b;addXP(b);if(st===3)boom();
@@ -189,7 +230,8 @@ function drawLv(){
 }
 $('lv').onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&S)open(S.g.id,+b.dataset.l)};
 
-function dots(){const n=S.round.length;let h='<div class="dots">';for(let k=0;k<n;k++){const r=S.res[k];h+='<i class="'+(r===true?'ok':r===false?'no':k===S.i?'cur':'')+'"></i>'}return h+'</div>'}
+function track(){const n=S.round.length,pos=Math.min(1,(S.res.filter(x=>x!==undefined).length)/n);return '<div class="trk" id="trk"><span class="sn"></span><span class="road"></span><span class="flag">🎁</span><span class="rn" id="rn" style="left:calc((100% - 90px)*'+pos.toFixed(3)+')">🛷</span>'+(S.combo>=3?'<span class="cmb">🔥 серий ×'+S.combo+'</span>':'')+'</div>'}
+function dots(){const n=S.round.length;let h=track()+'<div class="dots">';for(let k=0;k<n;k++){const r=S.res[k];h+='<i class="'+(r===true?'ok':r===false?'no':k===S.i?'cur':'')+'"></i>'}return h+'</div>'}
 
 function show(){
   const p=S.round[S.i];S.tries=0;S.done=false;
@@ -268,6 +310,7 @@ function result(){
   bonus(st);totals();drawLv();
   const nextLv=S.lv<S.g.levels.length-1;
   $('box').innerHTML=dots()+'<div class="res"><div class="big">'+stars(st)+'</div><h3>'+c+' / '+n+' бодлогыг эхний оролдлогоор бодлоо</h3><div class="xpl">+'+S.pts+' XP</div><p style="color:var(--mut)">'+(st===3?'Гайхалтай! Дараагийн түвшин рүү.':st>=1?'Сайн байна. Дахин тоглоод ★★★ аваарай.':'Бодолтуудыг дахин уншаад оролдоорой.')+'</p></div><div class="row"><button class="go alt" id="again">Дахин тоглох</button>'+(nextLv?'<button class="go" id="nlv">Дараагийн түвшин →</button>':'<button class="go" id="hm">Бусад тоглоом</button>')+'</div>';
+  {const bg=$('box').querySelector('.big');if(bg)bg.innerHTML=[...bg.textContent].map((c,i)=>'<span style="animation-delay:'+(i*.25)+'s">'+c+'</span>').join('')}
   $('again').onclick=()=>open(S.g.id,S.lv);
   if(nextLv)$('nlv').onclick=()=>open(S.g.id,S.lv+1);else $('hm').onclick=home;
 }
