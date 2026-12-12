@@ -488,6 +488,7 @@ body{background:radial-gradient(1200px 500px at 80% -10%,#dfe7f5 0,transparent 6
 .sitebar nav{gap:6px;padding:8px 0}
 .sitebar nav a{border:0!important;border-radius:10px;padding:0 14px}
 .sitebar nav a.on{background:var(--pri);box-shadow:0 6px 14px -6px rgba(27,43,75,.7)}
+details.udet{margin-bottom:6px}details.udet>summary{list-style:none;cursor:pointer}details.udet>summary::-webkit-details-marker{display:none}details.udet>summary::before{content:"▸";margin-right:4px}details.udet[open]>summary::before{content:"▾"}
 /* cards instead of ruled cells */
 .cells{border:0!important;gap:14px!important;perspective:1200px}
 .cells>*{border:1px solid #fff!important;border-radius:var(--r)!important;box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease;transform-style:preserve-3d;position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#fafbfd)!important}
@@ -2006,24 +2007,31 @@ function vGroup(){if(!gate())return;nav("teacher");app.innerHTML=`<a class="smal
 
 /* ---------------- Багш ---------------- */
 function vTeacher(){if(!gate())return;nav("teacher");
-  if(SHEET.on()&&Date.now()-store.get("m10namesT",0)>864e5)namesPull();app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div><p class="mute" style="margin:0">Хичээлээ сонгоход «Заах горим» нээгдэнэ: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p>
-  <h2>Хэрэгсэл</h2><div class="cells" style="--min:200px">
-   <a class="cell hl" href="#docs"><div class="k">Word · PDF</div><div class="t">Баримт бичиг</div><div class="d">Бүрэн багц v8.2, нэгжийн шалгалт, түлхүүр</div></a>
-   <a class="cell hl" href="#keys"><div class="k">Хариу</div><div class="t">Бүх хариу нэг дор</div><div class="d">Нэгж, хичээл, хэсгээ сонгоод харах, хэвлэх</div></a>
-   <a class="cell" href="#group"><div class="k">Хуваах</div><div class="t">Баг, хос хуваах</div><div class="d">2–6 хүнээр, давхардалгүй, ирц, цаг</div></a>
-   <a class="cell" href="#pickn"><div class="k">Сугалаа</div><div class="t">Дугаар сугалах</div><div class="d">Ирээгүйг хасаж, давтахгүй</div></a>
-   <a class="cell" href="#timer"><div class="k">Цаг</div><div class="t">Цаг хэмжигч</div><div class="d">Проекторт, дуут дохиотой</div></a>
-   <a class="cell" href="#warm"><div class="k">Халаалт</div><div class="t">Өдрийн 5 бодлого</div></a>
-   <a class="cell" href="#board-mix"><div class="k">Самбар</div><div class="t">Холимог давтлага</div></a>
-   <a class="cell" href="#assess"><div class="k">А / Б</div><div class="t">Сорил, шалгалт</div></a>
-   <a class="cell hl" href="#plan"><div class="k">Төлөв</div><div class="t">Хичээл заасан төлөв</div><div class="d">Заасан: ${taughtCount()} / 54 · Sheet-д хадгална</div></a>
-   <a class="cell hl" href="#grades"><div class="k">Дүн</div><div class="t">Дүн оруулах, шинжлэх</div><div class="d">Шалгалтын оноо, дундаж, түвшин, өөрчлөлт</div></a>
-   <a class="cell" href="#scores"><div class="k">Дүн</div><div class="t">Ангийн дүн</div><div class="d">Суралцагчийн илгээсэн кодоор</div></a>
-   <a class="cell" href="#reflect"><div class="k">Тэмдэглэл</div><div class="t">Багшийн эргэцүүлэл</div><div class="d">Хичээл бүрийн дараа · Sheet-д хадгална</div></a>
-   <a class="cell" href="#sheet"><div class="k">Хадгалах</div><div class="t">Google Sheet</div><div class="d">${SHEET.on()?"● Холбогдсон":"Холбох заавар"}</div></a>
+  if(SHEET.on()&&Date.now()-store.get("m10namesT",0)>864e5)namesPull();
+  const td=taught(),nxt=UNITS.flatMap(u=>u.ls).find(n=>!td[n]&&NP[n]);
+  const T=(h,k,t,d,hl)=>`<a class="cell${hl?" hl":""}" href="${h}"><div class="k">${k}</div><div class="t">${t}</div>${d?`<div class="d">${d}</div>`:""}</a>`;
+  const lessonCard=n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<div class="cell"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}${store.get("m10ref-"+n,0)?" · ✎":""}${taughtMark(n)}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#t-${n}">Заах</a><a class="btn sm" href="#key-${n}">Хариу</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a></div></div>`;
+  app.innerHTML=`<h1>Багш</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div>
+  ${nxt?`<div class="box"><div class="mute small">ДАРААГИЙН ХИЧЭЭЛ · заасан ${taughtCount()} / 54</div><div style="font-weight:700;font-size:17px;margin:4px 0 10px">№${nxt} · ${esc(TOC[nxt])}</div><div class="row"><a class="btn p" href="#t-${nxt}">Заах горим</a><a class="btn" href="#key-${nxt}">Хариу</a><a class="btn" href="#reflect-${nxt}">Эргэцүүлэл</a></div><p class="mute small" style="margin:8px 0 0">Заах горим: ангид орохоос гарах хүртэл алхам алхмаар, цаг хэмжигчтэй. ← → товчоор шилжинэ, Space товчоор хариу нээнэ.</p></div>`:""}
+  <h2>1 · Дүн, бүртгэл</h2><div class="cells" style="--min:200px">
+   ${T("#grades","Дүн","Дүн оруулах, шинжлэх","Оношлох, нэгжийн шалгалт · даалгаврын задаргаа · гарын үсэгтэй хэвлэх хуудас",1)}
+   ${T("#plan","Төлөв","Хичээл заасан төлөв","Заасан: "+taughtCount()+" / 54 · Sheet-д хадгална",1)}
+   ${T("#reflect","Тэмдэглэл","Багшийн эргэцүүлэл","Хичээл бүрийн дараа · Sheet-д хадгална")}
+   ${T("#scores","Дүн","Суралцагчийн илгээсэн дүн","Суралцагчийн илгээсэн кодоор")}</div>
+  <h2>2 · Хичээл дээр хэрэглэх</h2><div class="cells" style="--min:170px">
+   ${T("#keys","Хариу","Бүх хариу нэг дор","Нэгж, хичээлээр харах, хэвлэх")}
+   ${T("#group","Хуваах","Баг, хос хуваах","Давхардалгүй, ирц, цаг")}
+   ${T("#pickn","Сугалаа","Дугаар сугалах","Ирээгүйг хасаж, давтахгүй")}
+   ${T("#timer","Цаг","Цаг хэмжигч","Проекторт, дуут дохиотой")}
+   ${T("#warm","Халаалт","Өдрийн 5 бодлого")}
+   ${T("#board-mix","Самбар","Холимог давтлага")}</div>
+  <h2>3 · Баримт, тохиргоо</h2><div class="cells" style="--min:200px">
+   ${T("#docs","Word · PDF","Баримт бичиг","Бүрэн багц v8.2, нэгжийн шалгалт, түлхүүр")}
+   ${T("#assess","А / Б","Сорил, шалгалт")}
+   ${T("#sheet","Хадгалах","Google Sheet",SHEET.on()?"● Холбогдсон":"Холбох заавар")}
    <button class="cell" id="tout"><div class="k">Гарах</div><div class="t">Багшийн горимоос гарах</div><div class="d">Нийтийн компьютер дээр ажилласан бол</div></button></div>
-  <h2>Заах горим — хичээлээ сонго</h2>
-  ${UNITS.map(u=>`<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span></div><div class="cells u${u.k%7}">${u.ls.map(n=>ASSESS[n]?`<a class="cell" href="#l-${n}"><div class="k">№${n} · үнэлгээ</div><div class="t">${esc(TOC[n])}</div></a>`:`<div class="cell"><div class="k">№${n} · ${NP[n].stype} · ${FORMN[NP[n].form]}${store.get("m10ref-"+n,0)?" · ✎":""}${taughtMark(n)}</div><div class="t">${esc(TOC[n])}</div><div class="d">${esc(NP[n].form==="ганцаар"?"":NP[n].gname)}</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#t-${n}">Заах</a><a class="btn sm" href="#key-${n}">Хариу</a><a class="btn sm" href="#reflect-${n}">Эргэцүүлэл</a></div></div>`).join("")}</div>`).join("")}`;
+  <h2>4 · Бүх хичээл</h2>
+  ${UNITS.map(u=>{const done=u.ls.filter(n=>td[n]).length;return `<details class="udet" ${u.ls.includes(nxt)?"open":""}><summary class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span><span class="small mute" style="margin-left:auto">${done} / ${u.ls.length} заасан</span></summary><div class="cells u${u.k%7}">${u.ls.map(lessonCard).join("")}</div></details>`}).join("")}`;
   $("#tout").onclick=()=>{store.set("m10teacher",0);location.hash="#home"}}
 function vKey(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vTeacher();nav("teacher");
   app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><div class="mute small" style="margin-top:10px">ХАРИУНЫ ТҮЛХҮҮР · ХИЧЭЭЛ №${n}</div><h1>${esc(TOC[n])}</h1>
@@ -2351,9 +2359,10 @@ function vGrades(id){if(!gate())return;nav("teacher");let all=GR();const clean=a
   <p class="mute">Шалгалт, сорилын оноог сурагч бүрээр оруулж, ангийн дундаж, түвшин, өөрчлөлтийг харна. Дүн зөвхөн таны төхөөрөмж болон Google Sheet-д хадгалагдана (нийтийн сайтад ордоггүй).</p>
   <div class="row"><button class="btn p" id="gnew">+ Шинэ шалгалтын дүн</button>${SHEET.on()?`<button class="btn" id="gpull">↓ Google Sheet-ээс дүн татах</button>`:""}${all.length>1?`<a class="btn p" href="#grades-stat">Бүх шалгалтын дүн шинжилгээ</a>`:""}<span class="smsg" id="gpm"></span></div>
   <details style="margin-top:8px"><summary class="small">Sheet-ийн «Дүн» хуудаснаас хуулж буулгах (Sheet холбоогүй үед)</summary><textarea class="copy" id="gtsv" placeholder="Sheet-ийн Дүн хуудасны мөрүүдийг (A–I багана) хуулж энд буулгана"></textarea><button class="btn sm" id="gtsvb">Оруулах</button></details>
-  ${all.length?`<table class="tbl" style="margin-top:12px"><thead><tr><th>Огноо</th><th>Шалгалт</th><th>Орсон</th><th>Дундаж</th><th></th></tr></thead><tbody>${all.map(a=>{const s=stats(a);return `<tr><td>${esc(a.date||"")}</td><td>${esc(a.name)}${a.ver?` <span class="small mute">· ${esc(a.ver)}</span>`:""}</td><td>${s?s.n:0}</td><td>${s?f1(s.avg)+" / "+a.max+" ("+Math.round(100*s.avg/a.max)+"%)":"—"}</td><td><a class="btn sm" href="#grades-${a.id}">Нээх</a></td></tr>`}).join("")}</tbody></table>`:`<p class="mute" style="margin-top:12px">Одоогоор дүн алга. «Шинэ шалгалтын дүн» дарна.</p>`}`;
+  ${all.length?`<table class="tbl" style="margin-top:12px"><thead><tr><th>Огноо</th><th>Шалгалт</th><th>Орсон</th><th>Дундаж</th><th></th></tr></thead><tbody>${all.map(a=>{const s=stats(a);return `<tr><td>${esc(a.date||"")}</td><td>${esc(a.name)}${a.ver?` <span class="small mute">· ${esc(a.ver)}</span>`:""}</td><td>${s?s.n:0}</td><td>${s?f1(s.avg)+" / "+a.max+" ("+Math.round(100*s.avg/a.max)+"%)":"—"}</td><td style="white-space:nowrap"><a class="btn sm" href="#grades-${a.id}">Нээх</a> <button class="btn sm gpr" data-id="${a.id}">🖨 Хуудас</button></td></tr>`}).join("")}</tbody></table>`:`<p class="mute" style="margin-top:12px">Одоогоор дүн алга. «Шинэ шалгалтын дүн» дарна.</p>`}`;
   const gm=n=>{const e=$("#gpm");if(e){e.textContent=n?("✓ "+n+" шалгалт орлоо"):"Дүн олдсонгүй";e.className="smsg "+(n?"good":"bad")}if(n)vGrades()};
   if($("#gpull"))$("#gpull").onclick=async()=>{try{const r=await SHEET.get({tab:"Дүн"});let rr=r.ok&&r.rows?r.rows:[];try{const t=await SHEET.get({tab:"Даалгавар"});if(t.ok&&t.rows)rr=rr.concat(t.rows)}catch(e){}gm(rr.length?grFromRows(rr):0)}catch(e){const x=$("#gpm");x.textContent="Sheet-тэй холбогдсонгүй";x.className="smsg bad"}};
+  document.querySelectorAll(".gpr").forEach(b=>b.onclick=()=>{const q=all.find(x=>x.id===b.dataset.id);if(q)openHtml(buildSheet(q,names(),false),"Хуудас")});
   $("#gtsvb").onclick=()=>gm(grFromRows($("#gtsv").value.split("\n").map(l=>l.split("\t"))));
   $("#gnew").onclick=()=>{GDRAFT={id:"g"+Date.now().toString(36),name:"Шинэ шалгалт",max:30,date:today(),ver:"",scores:[]};location.hash="#grades-"+GDRAFT.id}}
 function vGEdit(a){const nm=names();const N=Math.max(nm.length,clsN());
@@ -2369,7 +2378,9 @@ function vGEdit(a){const nm=names();const N=Math.max(nm.length,clsN());
   <details id="gtd" style="margin-top:8px" ${a.tasks?"open":""}><summary class="small"><b>Даалгаврын задаргаа</b> (даалгавар бүрийн оноо)</summary>
    <textarea class="copy" id="gtk" placeholder="Мөр бүрт нэг даалгавар: Сэдэв|дээд оноо&#10;жишээ: Сөрөг бүхэл илтгэгч|2">${esc((a.tasks||[]).map(t=>t.t+"|"+t.m).join("\n"))}</textarea><button class="btn sm" id="gtkb" type="button">Даалгавар тохируулах</button><div id="gtg" style="overflow:auto;margin-top:6px"></div></details>
   <details style="margin-top:8px"><summary class="small">Оноог нэг дор буулгах</summary><textarea class="copy" id="gpaste" placeholder="Нэрсийн дарааллаар, мөр бүрт нэг тоо (ирээгүйг «-» гэж)"></textarea><button class="btn sm" id="gpb">Буулгах</button></details>
-  <div class="row" style="margin-top:10px"><button class="btn p" id="gsave">Хадгалах · Sheet-д илгээх</button><a class="btn" href="#grades">Жагсаалт</a><button class="btn" id="grep" type="button">📄 Тайлан (PDF)</button><button class="btn" id="gdoc" type="button">⬇ Word</button><button class="btn" id="gxls" type="button">⬇ Excel</button><label class="small"><input type="checkbox" id="gnmchk" checked> нэртэй</label><button class="btn s" id="gdel">Устгах</button><span class="smsg" id="gmsg"></span></div>
+  <div class="row" style="margin-top:12px"><button class="btn p" id="gsave">Хадгалах · Sheet-д илгээх</button><a class="btn" href="#grades">‹ Жагсаалт</a><button class="btn s" id="gdel">Устгах</button><span class="smsg" id="gmsg"></span></div>
+  <div class="box" style="margin-top:12px"><div class="small mute">БҮРТГЭЛИЙН ХУУДАС · гарын үсэгтэй, A4</div><div class="row" style="margin:6px 0 12px"><button class="btn p" id="gsig" type="button">🖨 Хэвлэх</button><button class="btn" id="gsigw" type="button">⬇ Word</button></div>
+  <div class="small mute">ШИНЖИЛГЭЭНИЙ ТАЙЛАН · дүгнэлт, график, даалгаврын задаргаа</div><div class="row" style="margin-top:6px"><button class="btn" id="grep" type="button">📄 PDF</button><button class="btn" id="gdoc" type="button">⬇ Word</button><button class="btn" id="gxls" type="button">⬇ Excel</button><label class="small"><input type="checkbox" id="gnmchk" checked> нэртэй</label></div></div>
   <div id="gan"></div>`;
   const read=()=>{a.name=$("#gn").value.trim()||"Шалгалт";a.ver=$("#gv").value.trim();a.max=+$("#gm").value||1;a.date=$("#gd").value;a.scores=[...document.querySelectorAll(".gs")].map(e=>num(e.value));if(a.tasks&&document.querySelector("#gtg tr[data-i]")){a.ts=[...document.querySelectorAll("#gtg tr[data-i]")].map(r=>[...r.querySelectorAll(".gt")].map(e=>num(e.value)))}};
   const prev=()=>{const all=GR(),i=all.findIndex(x=>x.id===a.id);for(let k=i-1;k>=0;k--)if(!isTry(all[k]))return all[k];return null};
@@ -2398,6 +2409,8 @@ function vGEdit(a){const nm=names();const N=Math.max(nm.length,clsN());
     g.innerHTML=`<table class="tbl" style="font-size:12px"><thead><tr><th>№</th><th>Сурагч</th>${a.tasks.map((t,j)=>`<th title="${esc(t.t)}">${j+1}<br><span class="small">/${t.m}</span></th>`).join("")}</tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr data-i="${i}"><td>${i+1}</td><td style="white-space:nowrap">${esc(nm[i]||"")}</td>${a.tasks.map((t,j)=>{const v=a.ts&&a.ts[i]?num(a.ts[i][j]):null;return `<td><input type="number" class="gt" min="0" max="${t.m}" step="0.5" style="width:46px" value="${v===null?"":v}" data-i="${i}"></td>`}).join("")}</tr>`).join("")}</tbody></table><p class="small mute">Даалгаврын оноог оруулахад тухайн сурагчийн нийт оноо автоматаар бодогдоно.</p>`;
     g.querySelectorAll(".gt").forEach(e=>e.oninput=()=>{const i=+e.dataset.i;const tot=[...g.querySelectorAll(`.gt[data-i="${i}"]`)].reduce((p,x)=>p+(num(x.value)||0),0);if([...g.querySelectorAll(`.gt[data-i="${i}"]`)].some(x=>x.value!==""))document.querySelector(`.gs[data-i="${i}"]`).value=tot;draw()})};
   $("#gtkb").onclick=()=>{read();const T=$("#gtk").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const q=l.split("|");return{t:q[0].trim(),m:parseFloat(q[1])||1}});a.tasks=T.length?T:null;if(a.tasks){a.ts=Array.from({length:N},(_,i)=>a.tasks.map((t,j)=>a.ts&&a.ts[i]&&a.ts[i][j]!==undefined?a.ts[i][j]:null))}else a.ts=null;grid();draw()};
+  $("#gsig").onclick=()=>{read();openHtml(buildSheet(a,nm,false),"Хуудас")};
+  $("#gsigw").onclick=()=>{read();dlDoc(buildSheet(a,nm,true),"Бүртгэл_"+a.name.replace(/[^\wа-яөүёА-ЯӨҮЁ-]+/g,"_"))};
   $("#grep").onclick=()=>{read();openHtml(buildReport(a,nm,$("#gnmchk").checked),"Тайлан")};
   $("#gdoc").onclick=()=>{read();dlDoc(buildReport(a,nm,$("#gnmchk").checked,true),"Тайлан_"+a.name.replace(/[^\wа-яөүёА-ЯӨҮЁ-]+/g,"_"))};
   $("#gxls").onclick=()=>{read();dlXls(examRows(a,$("#gnmchk").checked?nm:nm.map((_,i)=>"Сурагч "+(i+1))),a.name.replace(/[^\wа-яөүёА-ЯӨҮЁ-]+/g,"_"))};
@@ -2450,6 +2463,24 @@ function buildReport(a,nm,showNames,word){const s=stats(a);if(!s)return"";const 
   <h2>Сурагчийн оноо</h2>${students}
   <p class="small mute" style="margin-top:10px">Энэ тайланг math10 сайтын «Дүн шинжилгээ» хэсгээс автоматаар гаргасан.</p></body></html>`.replace(/style="([^"]*?)background:(#[0-9a-fA-F]{3,6})/g,(m,pre,c)=>word?`bgcolor="${c}" style="${pre}background:${c}`:m).replace(/<table/g,(m)=>word?'<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse"':m)}
 function dlDoc(html,fname){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+html],{type:"application/msword;charset=utf-8"}));l.download=fname+".doc";l.click()}
+function buildSheet(a,nm,word){const tk=a.tasks&&a.ts?a.tasks:null;let rows=[];a.scores.forEach((v,i)=>{if(num(v)!==null)rows.push(i)});const all0=rows.length;if(tk)rows=rows.filter(i=>(a.ts[i]||[]).some(v=>num(v)!==null));if(!rows.length)return"";const skipped=all0-rows.length,n=rows.length;
+  const key=tk&&tk.every(t=>/^Хариу:\s/.test(t.t)),lab=t=>key?t.t.replace(/^Хариу:\s*/,""):t.t;
+  const sums=tk?tk.map((t,j)=>rows.reduce((q,i)=>q+(num((a.ts[i]||[])[j])||0),0)):[];
+  const tot=rows.reduce((q,i)=>q+num(a.scores[i]),0);
+  const title="ХЭРЭГЛЭЭНИЙ ПРОГРАММ МЭРГЭЖЛИЙН 1-1 ДҮГЭЭР АНГИЙН СУРАЛЦАГЧДЫН МАТЕМАТИКИЙН ХИЧЭЭЛИЙН "+(a.name+(a.ver&&a.ver!=="оролдлого"&&a.ver!=="эцсийн"?" "+a.ver:"")).toLocaleUpperCase("mn");
+  const rs=tk?2:1;
+  const head=`<tr><th rowspan="${rs}">Д/д</th><th rowspan="${rs}">Нэр</th>${tk?tk.map((t,j)=>`<th>Д-№${j+1}</th>`).join(""):""}<th rowspan="${rs}">Нийт<br>оноо /${a.max}/</th><th rowspan="${rs}">Хувь</th><th rowspan="${rs}">Түвшин</th></tr>${tk?`<tr>${tk.map(t=>`<th class="k">${esc(lab(t))}</th>`).join("")}</tr>`:""}`;
+  const body=rows.map((i,k)=>{const sc=num(a.scores[i]),p=100*sc/a.max;return `<tr><td>${k+1}</td><td class="nm">${esc(nm[i]||"№"+(i+1))}</td>${tk?tk.map((t,j)=>{const v=num((a.ts[i]||[])[j]);return `<td>${v===null?"":f1(v)}</td>`}).join(""):""}<td><b>${f1(sc)}</b></td><td><b>${f1(p)}</b></td><td>${lvl(p)[0]}</td></tr>`}).join("");
+  const foot=`<tr class="ft"><td colspan="2"><b>Нийт</b></td>${tk?sums.map(x=>`<td><b>${f1(x)}</b></td>`).join(""):""}<td><b>${f1(tot)}</b></td><td><b>${f1(100*tot/(n*a.max))}</b></td><td></td></tr>`;
+  const ln="_".repeat(word?14:24),sg=(r,nmv)=>`<tr><td class="r">${r}:</td><td>${nmv||ln}</td><td>${ln}</td><td class="sm">/ гарын үсэг /</td></tr>`;
+  const css=`@page{size:A4 ${tk?"landscape":"portrait"};margin:12mm}${word?`@page Section1{size:${tk?"841.9pt 595.3pt":"595.3pt 841.9pt"};mso-page-orientation:${tk?"landscape":"portrait"};margin:1.5cm}div.Section1{page:Section1}`:""}body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:11px;color:#000;margin:0 auto;padding:8px}h1{font-size:14px;text-align:center;margin:4px 0 4px;line-height:1.35}.sub{text-align:center;margin:0 0 10px;font-size:11px}table.t{border-collapse:collapse;width:100%}table.t th,table.t td{border:1px solid #000;padding:3px 5px;text-align:center}table.t td.nm{text-align:left;white-space:nowrap}table.t th{background:#eee;white-space:nowrap}table.t th.k{font-weight:400;font-size:9px;white-space:normal}table.t tr.ft td{background:#f3f3f3}table.sg{margin-top:26px;border-collapse:collapse}table.sg td{padding:9px 8px 2px;border:0}table.sg td.r{font-weight:700;white-space:nowrap}table.sg td.sm{font-size:9px;color:#444}.pr{margin:0 0 10px}.fn{font-size:9px;color:#444;margin-top:5px}@media print{.pr{display:none}}`;
+  const html=`<!doctype html><html lang="mn" ${word?`xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"`:""}><head><meta charset="utf-8"><title>${esc(a.name)}</title><style>${css}</style></head><body><div class="Section1">
+  ${word?"":`<div class="pr"><button onclick="print()" style="padding:6px 14px;font-size:13px">🖨 Хэвлэх / PDF болгох</button> <span class="small">Хэвлэх цонхонд «Save as PDF» сонгож болно. Хуудасны чиглэл автоматаар тохирно.</span></div>`}
+  <h1>${esc(title)}</h1><div class="sub">${esc(a.date||"")} · ${n} сурагч</div>
+  <table class="t"><thead>${head}</thead><tbody>${body}${foot}</tbody></table>
+  ${key?`<div class="fn">Д-№ дор — зөв хариу. Түвшин: ≥85% Маш сайн, 70–84% Сайн, 50–69% Дунд, &lt;50% Хангалтгүй.</div>`:`<div class="fn">Түвшин: ≥85% Маш сайн, 70–84% Сайн, 50–69% Дунд, &lt;50% Хангалтгүй.</div>`}${skipped?`<div class="fn">Даалгавар тус бүрийн оноо бүртгээгүй ${skipped} сурагч энэ хуудаснаас хасагдсан.</div>`:""}
+  <table class="sg">${sg("Хичээл заасан багш","Т.Пагамдулам")}${sg("Арга зүйч")}${sg("Сургалтын албаны дарга")}<tr><td class="r">Огноо:</td><td colspan="3">20____ оны ______ сарын ______ өдөр</td></tr></table></div></body></html>`;
+  return word?html.replace(/<table(?! class="sg")/g,'<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse"'):html}
 function openHtml(html,fname){const u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));const w=window.open(u,"_blank");if(!w){const l=document.createElement("a");l.href=u;l.download=fname+".html";l.click()}}
 function dlXls(rows,fname){const t=`<html><head><meta charset="utf-8"></head><body><table border="1">${rows.map(r=>"<tr>"+r.map(c=>`<td>${esc(c===null||c===undefined?"":c)}</td>`).join("")+"</tr>").join("")}</table></body></html>`;
   const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"application/vnd.ms-excel;charset=utf-8"}));l.download=fname+".xls";l.click()}
