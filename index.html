@@ -552,6 +552,45 @@ body.s-nd .lights{height:6px;animation:none;filter:none;background:linear-gradie
 .gsteps b{font-size:15px}.gsteps span{grid-column:2;font-size:13.5px;color:var(--mute);line-height:1.45}.gsteps span b{font-size:inherit;color:var(--ink)}
 .gsteps .gt{grid-column:1/-1;background:#fff8e8;border-color:#e0b86a}.gsteps .gt i{background:#f97316}
 .okm{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;color:#166534;background:#dcfce7;border-radius:999px;padding:2px 10px}.cell.dn{opacity:.78}
+
+/* v32 design tidy */
+.u1{--c:#1e4fa8}.u2{--c:#0f766e}.u3{--c:#5b3fa6}.u4{--c:#475569}.u5{--c:#1e4fa8}.u6{--c:#0f766e}.u0{--c:#5b3fa6}
+.unith b{background:var(--c,var(--pri))!important;color:#fff!important}
+details.ublk>summary.unith{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+details.ublk>summary::-webkit-details-marker{display:none}
+details.ublk>summary.unith::after{content:"▾";color:var(--mute);margin-left:6px;transition:transform .15s}
+details.ublk:not([open])>summary.unith::after{transform:rotate(-90deg)}
+details.ublk>.cells{margin-bottom:8px}
+.cells .cell .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#today .cells .cell .t{-webkit-line-clamp:3}
+.utool{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.qk{display:inline-block;padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 #cfd6e2;color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px}
+.qk:hover{border-color:var(--c,#1e4fa8)}
+.hero9{padding:18px 22px 16px!important;border-radius:18px!important}
+.hero9 h1{font-size:26px!important;margin:0 0 4px!important}
+.hero9 p{font-size:14.5px}
+.hero9::after{font-size:54px!important;bottom:-4px!important}
+.hero9 .search{margin-top:10px}
+body.season .hero9 h1{margin-top:20px!important}
+.duo{position:absolute;right:92px;top:50%;margin-top:-34px;display:flex;gap:12px;pointer-events:none}
+.av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;align-content:center;font:800 26px "Nunito",sans-serif;color:#fff;border:3px solid rgba(255,255,255,.7);position:relative}
+.av small{position:absolute;top:66px;left:50%;transform:translateX(-50%);font:700 11px "Nunito",sans-serif;color:#c9d6ee;white-space:nowrap}
+.av.m{background:#2563eb}.av.u{background:#0f766e}
+.musbtn,.txbtn{border-radius:12px!important}
+html.dark .u1,html.dark .u5{--c:#3463c0!important}html.dark .u2,html.dark .u6{--c:#14867a!important}html.dark .u3,html.dark .u0{--c:#6c52c0!important}html.dark .u4{--c:#5b6a80!important}
+html.dark .unith b{background:var(--c)!important;color:#fff!important}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:12px;background:#fff}
+@media (max-width:720px){
+ .duo{display:none}
+ .hero9{padding:14px 16px 14px!important}
+ .hero9::after{font-size:40px!important}
+ .tabnav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.14);justify-content:space-between;flex-wrap:nowrap}
+ .tabnav .btn{flex:1;text-align:center;padding:12px 8px}
+ #app:has(.tabnav){padding-bottom:84px}
+ .qk{flex:1 1 44%;text-align:center}
+}
+@media print{.tabnav{position:static;box-shadow:none}}
 [hidden]{display:none!important}
 /* cards instead of ruled cells */
 .cells{border:0!important;gap:14px!important;perspective:1200px}
@@ -562,7 +601,7 @@ body.s-nd .lights{height:6px;animation:none;filter:none;background:linear-gradie
 .cell .k{color:var(--c,var(--mute))}
 .cell.done:after{content:"✓";position:absolute;right:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
 .cell.done .k:after{content:""}
-.u1{--c:#2563eb}.u2{--c:#f97316}.u3{--c:#0d9488}.u4{--c:#9333ea}.u5{--c:#dc2626}.u6{--c:#0891b2}.u0{--c:#ca8a04}
+.u1{--c:#1e4fa8}.u2{--c:#0f766e}.u3{--c:#5b3fa6}.u4{--c:#475569}.u5{--c:#1e4fa8}.u6{--c:#0f766e}.u0{--c:#5b3fa6}
 .unith{margin:30px 0 12px}
 .unith b{background:var(--c,var(--pri));color:#fff!important;padding:3px 10px;border-radius:999px;letter-spacing:.05em}
 /* hero */
@@ -708,7 +747,7 @@ document.addEventListener("visibilitychange",function(){if(!AC)return;if(documen
 if(st.on){var first=function(){removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true);if(st.on){chk();start()}};addEventListener("pointerdown",first,true);addEventListener("keydown",first,true)}
 ui();chk();
 window.M10aud={start:start,stop:stop}})()</script>
-<script>(function(){try{var sn=document.querySelector(".snow");if(!sn||matchMedia("(prefers-reduced-motion:reduce)").matches)throw 0;var ch=["❄","❅","❆","•"],h="";for(var k=0;k<26;k++){var sz=10+Math.random()*14,d=9+Math.random()*12;h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;font-size:'+sz.toFixed(0)+'px;opacity:'+(0.55+Math.random()*0.4).toFixed(2)+';animation-duration:'+d.toFixed(1)+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s;--dx:'+((Math.random()*80)-40).toFixed(0)+'px">'+ch[k%4]+'</i>'}sn.innerHTML=h}catch(e){}
+<script>(function(){try{var sn=document.querySelector(".snow");if(!sn||matchMedia("(prefers-reduced-motion:reduce)").matches)throw 0;var ch=["❄","❅","❆","•"],h="";for(var k=0;k<12;k++){var sz=10+Math.random()*14,d=9+Math.random()*12;h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;font-size:'+sz.toFixed(0)+'px;opacity:'+(0.55+Math.random()*0.4).toFixed(2)+';animation-duration:'+d.toFixed(1)+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s;--dx:'+((Math.random()*80)-40).toFixed(0)+'px">'+ch[k%4]+'</i>'}sn.innerHTML=h}catch(e){}
 (function(){var d=new Date(),y=d.getFullYear(),md=(d.getMonth()+1)*100+d.getDate(),S=null,TS={2027:[201,214]};
  if(md>=1210||md<=115)S=["ny","✨ Шинэ жилийн мэнд хүргэе · "+(md>=1210?y+1:y)+" ✨","🎄"];
  else if(TS[y]&&md>=TS[y][0]&&md<=TS[y][1])S=["ts","🏔 Сар шинэдээ сайхан шинэлээрэй","🥛"];
@@ -1988,12 +2027,13 @@ function nav(id){document.querySelectorAll(".sitebar nav a").forEach(a=>a.classL
 
 /* ---------------- Нүүр: бүх хичээл нэг grid ---------------- */
 function lessonCell(n,pre){const d=done();const a=ASSESS[n];
-  return `<a class="cell ${d[n]?"done":""}" href="#${pre}-${n}"><div class="k">№${n}${a?" · үнэлгээ":""}</div><div class="t">${esc(TOC[n])}</div></a>`}
+  return `<a class="cell ${d[n]?"done":""}" href="#${pre}-${n}" title="${esc(TOC[n])}"><div class="k">№${n}${a?" · үнэлгээ":""}</div><div class="t">${esc(TOC[n])}</div></a>`}
 const mastered=u=>{const rv=store.get("m10rv",{}),ls=store.get("m10s",{});return (rv["u"+u.k]||0)>=80&&(ls["u"+u.k]||0)>=80};
-function unitBlocks(pre){const d=done();return UNITS.map(u=>{const L=ulist(u),dn=L.filter(n=>d[n]).length;return `<div class="unith u${u.k%7}"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span><span class="small mute" style="margin-left:auto">${mastered(u)?"🏅 эзэмшсэн · ":""}${dn} / ${L.length}</span></div><div class="cells u${u.k%7}">${L.map(n=>lessonCell(n,pre)).join("")}<div class="cell"><div class="k">Нэгж ${u.k} · төгсгөл</div><div class="t">Бататгал → сорил</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#review-u${u.k}">Бататгах</a><a class="btn sm" href="#test-u${u.k}-a">Сорил</a></div></div></div>`}).join("")}
+function curUnit(){const d=done(),sc=store.get("m10s",{}),isD=n=>!!d[n]||(ASSESS[n]&&sc[n===54?"final":"h"+n]!=null),l=+store.get("m10last",0),all=UNITS.flatMap(ulist),c=(l&&TOC[l]&&!isD(l))?l:(all.find(n=>!isD(n))||all[all.length-1]);return (UNITS.find(u=>ulist(u).includes(c))||UNITS[0]).k}
+function unitBlocks(pre,openK){const d=done();return UNITS.map(u=>{const L=ulist(u),dn=L.filter(n=>d[n]).length;return `<details class="ublk u${u.k%7}" data-k="${u.k}" ${openK==null||u.k===openK?"open":""}><summary class="unith"><b>НЭГЖ ${u.k}</b><span>${esc(uname(u))}</span><span class="small mute" style="margin-left:auto">${mastered(u)?"🏅 эзэмшсэн · ":""}${dn} / ${L.length}</span></summary><div class="cells">${L.map(n=>lessonCell(n,pre)).join("")}<div class="cell"><div class="k">Нэгж ${u.k} · төгсгөл</div><div class="t">Бататгал → сорил</div><div class="row" style="margin-top:10px"><a class="btn sm p" href="#review-u${u.k}">Бататгах</a><a class="btn sm" href="#test-u${u.k}-a">Сорил</a></div></div></div></details>`}).join("")}
 function vHome(){nav("home");const last=store.get("m10last",0);
-  app.innerHTML=`<div class="hero9"><i class="orb a"></i><i class="orb b"></i><div class="scene"><div class="cube"><i>x²</i><i>π</i><i>√</i><i>∑</i><i>∠</i><i>f</i></div></div>
-  <h1>${store.get("m10name","")?"Сайн уу, "+esc(store.get("m10name",""))+"!":"10-р ангийн математик"}</h1><p>54 хичээл. Хичээл бүр 5 алхамтай: үзэх → жишээ → дадлага → бодит даалгавар → тасалбар, гэрийн даалгавар.</p>
+  app.innerHTML=`<div class="hero9"><i class="orb a"></i><i class="orb b"></i><div class="duo"><span class="av m">М<small>Мэргэн</small></span><span class="av u">У<small>Уран</small></span></div>
+  <h1>${store.get("m10name","")?"Сайн уу, "+esc(store.get("m10name",""))+"!":"10-р ангийн математик"}</h1><p>54 хичээл · хичээл бүр 5 алхамтай: үзэх → жишээ → дадлага → даалгавар → тасалбар</p>
   <input class="search" id="q" placeholder="Сэдэв хайх (жишээ нь: матриц, тойрог)" autocomplete="off"></div><div id="res"></div>
   ${(()=>{const d0=done(),sc=store.get("m10s",{}),rvp=store.get("m10rv",{}),isD=n=>!!d0[n]||(ASSESS[n]&&sc[n===54?"final":"h"+n]!=null),all=UNITS.flatMap(ulist),dn=all.filter(isD).length;
     let X={};try{X=JSON.parse(localStorage.getItem("m10-xp-v1")||"{}")||{}}catch(e){}const xp=X.xp||0,lv=Math.floor(Math.sqrt(xp/50))+1;
@@ -2017,13 +2057,9 @@ function vHome(){nav("home");const last=store.get("m10last",0);
     <div><i>7</i><b>Дээд талын товчнууд</b><span>🌙 — бараан горим · 🎧 — анхаарал төвлөрүүлэх ая (унтрааж болно).</span></div>
     ${isT()?`<div class="gt"><i>★</i><b>Багшид</b><span>«Багш» цэс: <b>Заах горим</b> (← → алхам, Space хариу, T цаг) · <b>Дүн оруулах, шинжлэх</b> · <b>Хичээл заасан төлөв</b> · сурагчдын кодыг «Суралцагчийн илгээсэн дүн»-д буулгана. Ажил дуусмагц баруун дээд «Гарах».</span></div>`:""}
    </div></details>
-  <div class="cells" style="margin-top:14px;--min:200px">
-    <a class="cell" href="#level"><div class="k">Шалгах</div><div class="t">Түвшингээ шалгах</div><div class="d">Аль сэдвийг нөхөхөө мэдэх</div></a>
-    <a class="cell" href="#play"><div class="k">27 тоглоом</div><div class="t">Математик тоглоомууд</div><div class="d">Мэргэн, Урантай хамт тоглож сур</div></a>
-    <a class="cell" href="#review"><div class="k">Даваа, Пүрэв</div><div class="t">Давтлага</div><div class="d">Нэгж бүрийн бататгал, гэрчилгээ</div></a>
-    <a class="cell" href="#found"><div class="k">6–9-р анги</div><div class="t">Суурь мэдлэг</div><div class="d">Мартсанаа сэргээх</div></a>
-  </div>
-  <div id="all">${unitBlocks("l")}</div>`;
+  <nav class="quick"><a class="qk" href="#level">🎯 Түвшингээ шалгах</a><a class="qk" href="#play">🎮 Тоглоом</a><a class="qk" href="#review">🔁 Давтлага</a><a class="qk" href="#found">📚 Суурь мэдлэг</a></nav>
+  <div id="all"><div class="utool"><button class="btn sm" id="uopen">Бүгдийг нээх</button><button class="btn sm" id="uclose">Одоогийн нэгжээс бусдыг хураах</button></div>${unitBlocks("l",curUnit())}</div>`;
+  $("#uopen").onclick=()=>document.querySelectorAll("#all details.ublk").forEach(x=>x.open=true);$("#uclose").onclick=()=>{const k=curUnit();document.querySelectorAll("#all details.ublk").forEach(x=>x.open=+x.dataset.k===k)}
   $("#q").oninput=e=>{const v=e.target.value.trim().toLowerCase();$("#all").hidden=!!v;if(!v){$("#res").innerHTML="";return}
     const hits=Object.entries(TOC).filter(([n,t])=>t.toLowerCase().includes(v)||("№"+n)===v||n===v).slice(0,12);
     $("#res").innerHTML=hits.length?`<div class="cells" style="margin-top:14px">${hits.map(([n])=>lessonCell(+n,"l")).join("")}</div>`:'<p class="mute">Олдсонгүй</p>'}}
@@ -2046,7 +2082,7 @@ function vLesson(n,tab){n=+n;const t=TOC[n];if(!t)return vHome();nav("home");sto
   const seen=store.get("m10step-"+n,{});seen[tab]=1;store.set("m10step-"+n,seen);
   app.innerHTML=`${head}<p class="mute" style="margin:0">${md(d.goal)}</p>
   <div class="steps">${tabs.map(([k,l],i)=>`<button data-t="${k}" class="${k===tab?"on":seen[k]?"was":""}"><i>${i+1}</i>${l}</button>`).join("")}</div><div id="tab"></div>
-  <div class="row" style="margin-top:18px">${ti?`<button class="btn" data-go="${tabs[ti-1][0]}">‹ ${tabs[ti-1][1]}</button>`:""}${ti<tabs.length-1?`<button class="btn p" data-go="${tabs[ti+1][0]}">Дараах: ${tabs[ti+1][1]} ›</button>`:`<button class="btn p" id="mark">${done()[n]?"✓ Үзсэн":"Хичээлийг үзсэн гэж тэмдэглэх"}</button>`}</div>${pager}`;
+  <div class="row tabnav" style="margin-top:18px">${ti?`<button class="btn" data-go="${tabs[ti-1][0]}">‹ ${tabs[ti-1][1]}</button>`:""}${ti<tabs.length-1?`<button class="btn p" data-go="${tabs[ti+1][0]}">Дараах: ${tabs[ti+1][1]} ›</button>`:`<button class="btn p" id="mark">${done()[n]?"✓ Үзсэн":"Хичээлийг үзсэн гэж тэмдэглэх"}</button>`}</div>${pager}`;
   const go=k=>{history.replaceState(null,"",`#l-${n}-${k}`);vLesson(n,k);scrollTo(0,0)};
   app.querySelectorAll(".steps button").forEach(b=>b.onclick=()=>go(b.dataset.t));
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -2536,7 +2572,7 @@ function vGrades(id){if(!gate())return;nav("teacher");let all=GR();const clean=a
   app.innerHTML=`<a class="small" href="#teacher">‹ Багш</a><h1>Дүн, шинжилгээ</h1><div style="margin:-4px 0 10px">${sheetBadge()}</div>
   <div class="row" style="margin:6px 0 4px"><button class="btn p" id="gnew">+ Шинэ шалгалт</button>${SHEET.on()?`<button class="btn" id="gpull">↓ Sheet-ээс татах</button>`:""}${all.length>1?`<a class="btn" href="#grades-stat">📊 Бүх шалгалтын шинжилгээ</a>`:""}<a class="btn" href="#scores">Сурагчийн кодоор ирсэн дүн</a><span class="smsg" id="gpm"></span></div>
   <p class="mute small" style="margin:8px 0 14px">Дүн зөвхөн таны төхөөрөмж болон Google Sheet-д хадгалагдана, нийтийн сайтад ордоггүй. Шалгалт бүрээс гарын үсэгтэй хуудас хэвлэх, шинжилгээний тайлан гаргана.</p>
-  ${all.length?`<div class="cells" style="--min:280px">${[...all].reverse().map(card).join("")}</div>`:`<p class="mute">Одоогоор дүн алга. «Шинэ шалгалт» дарах эсвэл Sheet-ээс татна.</p>`}
+  ${all.length?`<div class="cells" style="--min:280px">${[...all].reverse().map(card).join("")}</div>`:`<div class="empty"><p class="mute" style="margin:0 0 10px">Одоогоор дүн алга.</p><a class="btn p" href="#scores">Сурагчийн кодоо буулгах</a> <span class="mute small">эсвэл Sheet-ээс татна</span></div>`}
   <details style="margin-top:16px"><summary class="small">Sheet-гүй үед: «Дүн» хуудаснаас хуулж буулгах</summary><textarea class="copy" id="gtsv" placeholder="Sheet-ийн Дүн, Даалгавар хуудасны мөрүүдийг хуулж энд буулгана"></textarea><button class="btn sm" id="gtsvb">Оруулах</button></details>`;
   const gm=n=>{const e=$("#gpm");if(e){e.textContent=n?("✓ "+n+" шалгалт орлоо"):"Дүн олдсонгүй";e.className="smsg "+(n?"good":"bad")}if(n)vGrades()};
   if($("#gpull"))$("#gpull").onclick=async()=>{try{const r=await SHEET.get({tab:"Дүн"});let rr=r.ok&&r.rows?r.rows:[];try{const t=await SHEET.get({tab:"Даалгавар"});if(t.ok&&t.rows)rr=rr.concat(t.rows)}catch(e){}gm(rr.length?grFromRows(rr):0)}catch(e){const x=$("#gpm");x.textContent="Sheet-тэй холбогдсонгүй";x.className="smsg bad"}};
