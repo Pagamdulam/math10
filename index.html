@@ -713,10 +713,10 @@ video.reel,iframe.reel{aspect-ratio:9/16!important;width:min(100%,330px)!importa
  .tw{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important}
  .tw .th{padding:8px 12px;gap:6px;flex-wrap:wrap}
  .tw .th b{flex:1 1 100%;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .tw .th .tag{font-size:12px}
+ .tw .th .tag{display:none}
  .tw .th .tctl{margin-left:0;gap:4px}
  .tw .th .btn.sm{padding:6px 10px;font-size:14px;min-height:36px}
- .tw .th #fs{display:none}
+ .tw .th #fs,.tw .th #sdt{display:none}
  .tw .th a[href^="#key"]{margin-left:auto}
  .tw .side{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border:0!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  .tw .side::-webkit-scrollbar{display:none}
@@ -2308,13 +2308,13 @@ function steps(n){const d=NP[n],out=[];let t0=0;
   out.push({s:99,nm:"Хичээлийн дараа",h:`<h2>Хичээлийн дараа <span class="mute small">10 минут</span></h2>${todo(["Ширээ, багийн хуудсыг цэгцлүүлж, баярлалаа гэж салсан","Гарах тасалбарыг түлхүүрээр шалгасан","Хамгийн олон хүн гаргасан нэг алдааг сонгосон (дараагийн хичээлийн III шатанд)","0–1/3 авсан суралцагчдыг тэмдэглэсэн (нэрийг зөвхөн өөртөө)","Доорх багшийн эргэцүүлэлийг бөглөсөн"])}<h2 style="margin-top:22px">Багшийн эргэцүүлэл</h2>${reflectForm(n)}<div class="row" style="margin-top:16px"><a class="btn p" href="#t-${TOC[n+1]&&!ASSESS[n+1]?n+1:n}">Дараагийн хичээл ›</a><a class="btn" href="#teacher">Жагсаалт руу</a></div>`});
   return out}
 function vTeach(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vLesson(n);nav("teacher");const sl=steps(n);const S=d.stages;
-  let cur=store.get("m10t-"+n,0);if(cur>=sl.length-1)cur=0;let stage=null,left=0,run=false,show=false;const ck=store.get("m10ck-"+n,{});let tz=store.get("m10tz",1),nosd=store.get("m10nosd",0),lastCur=-1,beeped=false;
+  let cur=store.get("m10t-"+n,0);if(cur>=sl.length-1)cur=0;let aa=store.get("m10tans",1);let stage=null,left=0,run=false,show=!!aa;const ck=store.get("m10ck-"+n,{});let tz=store.get("m10tz",1),nosd=store.get("m10nosd",0),lastCur=-1,beeped=false;
   if(tTimer)clearInterval(tTimer);
   const fmt=s=>(s<0?"−":"")+Math.floor(Math.abs(s)/60)+":"+String(Math.abs(s)%60).padStart(2,"0");
-  const go=i=>{cur=Math.max(0,Math.min(sl.length-1,i));show=false;store.set("m10t-"+n,cur);draw()};
+  const go=i=>{cur=Math.max(0,Math.min(sl.length-1,i));show=!!aa;store.set("m10t-"+n,cur);draw()};
   const draw=()=>{const s=sl[cur];const timed=s.s>=0&&s.s<99;const mn0=app.querySelector(".tw .main"),sc0=mn0&&lastCur===cur?mn0.scrollTop:0;lastCur=cur;
     if(s.s!==stage){stage=s.s;left=timed?S[stage][1]*60:0;run=false;beeped=false}
-    app.innerHTML=`<div class="tw ${nosd?"nosd":""}"><div class="th"><b>№${n}. ${esc(TOC[n])}</b><span class="tag">${d.stype} · ${FORMN[d.form]}</span><span class="x tctl"><button class="btn sm" id="sdt" title="Жагсаалт нуух (S)">☰</button><button class="btn sm" id="fm" title="Жижиг (−)">A−</button><button class="btn sm" id="fp" title="Том (+)">A+</button><button class="btn sm" id="fs" title="Дэлгэц дүүрэн (F)">⛶</button></span><a class="btn sm" href="#key-${n}"><span class="lg">Хариуны түлхүүр</span><span class="sm2">🔑 Хариу</span></a><a class="btn sm" href="#teacher"><span class="lg">Хаах ✕</span><span class="sm2">✕</span></a><i class="pg" style="width:${Math.round(100*cur/Math.max(1,sl.length-1))}%"></i></div>
+    app.innerHTML=`<div class="tw ${nosd?"nosd":""}"><div class="th"><b>№${n}. ${esc(TOC[n])}</b><span class="tag">${d.stype} · ${FORMN[d.form]}</span><span class="x tctl"><button class="btn sm" id="aa" title="Хариуг автоматаар харуулах">${aa?"Хариутай ✓":"Хариугүй"}</button><button class="btn sm" id="sdt" title="Жагсаалт нуух (S)">☰</button><button class="btn sm" id="fm" title="Жижиг (−)">A−</button><button class="btn sm" id="fp" title="Том (+)">A+</button><button class="btn sm" id="fs" title="Дэлгэц дүүрэн (F)">⛶</button></span><a class="btn sm" href="#key-${n}"><span class="lg">Хариуны түлхүүр</span><span class="sm2">🔑 Хариу</span></a><a class="btn sm" href="#teacher"><span class="lg">Хаах ✕</span><span class="sm2">✕</span></a><i class="pg" style="width:${Math.round(100*cur/Math.max(1,sl.length-1))}%"></i></div>
      <div class="side">${sl.map((x,i)=>`<button data-i="${i}" class="${i===cur?"on":i<cur?"d":""}"><span class="c">${x.s<0?"өмнө":x.s===99?"дараа":(i&&sl[i-1].s===x.s?"":x.c)}</span><span class="n">${esc(x.nm)}</span></button>`).join("")}</div>
      <div class="main"><div class="inn ${show?"show":""}" style="font-size:calc(clamp(17px,1.7vw,23px)*${tz})">${s.h}</div></div>
      <div class="ft"><div class="tg"><span class="tm ${left<0?"over":left<=60&&timed?"warn":""}" id="tm">${timed?fmt(left):"—"}</span>${timed?`<button class="btn sm" id="pl">${run?"Зогсоох (T)":"Цаг эхлүүлэх (T)"}</button><button class="btn sm" id="tm1" title="−1 минут">−1′</button><button class="btn sm" id="tp1" title="+1 минут">+1′</button><button class="btn sm" id="tr" title="Дахин эхлүүлэх">↺</button><span class="mute small">${esc(S[stage][0])} · ${S[stage][1]} мин (${s.c})</span>`:""}</div><div class="ng"><span class="sp"></span>${s.rv?`<span class="mute small hn">асуулт дээр дарвал тус бүрийн хариу</span><button class="btn" id="rv">${show?"Хариу нуух":"Бүх хариу"} (␣)</button>`:""}<span class="mute small cnt">${cur+1}/${sl.length}</span><button class="btn" id="pv" ${cur?"":"disabled"}>‹ Өмнөх</button><button class="btn p" id="nx" ${cur<sl.length-1?"":"disabled"}>Дараах алхам ›</button></div></div></div>`;
@@ -2323,7 +2323,7 @@ function vTeach(n){if(!gate())return;n=+n;const d=NP[n];if(!d)return vLesson(n);
     if($("#tm1"))$("#tm1").onclick=()=>adj(-60);if($("#tp1"))$("#tp1").onclick=()=>adj(60);if($("#tr"))$("#tr").onclick=()=>{left=S[stage][1]*60;run=false;beeped=false;draw()};
     $("#sdt").onclick=()=>{nosd=nosd?0:1;store.set("m10nosd",nosd);draw()};$("#fm").onclick=()=>zoom(-.1);$("#fp").onclick=()=>zoom(.1);$("#fs").onclick=fsT;
     app.querySelectorAll(".tw .q>li,.tw .pq").forEach(li=>{if(li.querySelector(".rv")){li.classList.add("clk");li.onclick=ev=>{if(ev.target.closest("a,button,input"))return;li.classList.toggle("sh")}}});
-    {const mn=app.querySelector(".tw .main");if(mn){mn.scrollTop=sc0;let x0=null;mn.ontouchstart=e=>{x0=e.touches[0].clientX};mn.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>90){go(cur+(dx<0?1:-1))}}}}$("#pv").onclick=()=>go(cur-1);$("#nx").onclick=()=>go(cur+1);if($("#rv"))$("#rv").onclick=()=>{show=!show;draw()};
+    {const mn=app.querySelector(".tw .main");if(mn){mn.scrollTop=sc0;let x0=null;mn.ontouchstart=e=>{x0=e.touches[0].clientX};mn.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>90){go(cur+(dx<0?1:-1))}}}}$("#pv").onclick=()=>go(cur-1);$("#nx").onclick=()=>go(cur+1);if($("#rv"))$("#rv").onclick=()=>{show=!show;draw()};$("#aa").onclick=()=>{aa=aa?0:1;store.set("m10tans",aa);show=!!aa;draw()};
     app.querySelectorAll(".side button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
     const on=app.querySelector(".side .on");if(on)on.scrollIntoView({block:"nearest"});
     app.querySelectorAll(".todo li").forEach((l,i)=>{const k=cur+"-"+i;l.classList.toggle("ck",!!ck[k]);l.onclick=()=>{ck[k]=!ck[k];store.set("m10ck-"+n,ck);l.classList.toggle("ck",!!ck[k])}});
