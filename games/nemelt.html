@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бүлгийн аян · 12 даалгавар</title>
+<meta name="claude:search" content="Бүлгийн аян бол Математик X, II бүлэг «Тооны илэрхийлэл» бүлгийн нэмэлт 12 даалгаврыг тоглоом хэлбэрээр бодуулдаг монгол хэл дээрх математикийн тоглоом: зэрэг, рационал илтгэгч, язгуур, стандарт дүрс. Алхам алхмаар сонгож бодно, амь, од, түвшин.">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#16233a;--mut:#5d6b82;--navy:#16325c;--acc:#f2a541;--line:#d5dcea;--ok:#2e8b57;--okbg:#e4f5ec;--bad:#c0392b;--badbg:#fdeaea;--cell:#e9eef7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1726;--card:#18233a;--ink:#e8eefa;--mut:#9fb0cc;--navy:#9cc0ff;--line:#2c3b5a;--cell:#22304d;--okbg:#14382a;--badbg:#3d1d1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;margin:0;color:var(--navy);flex:1;line-height:1.2}
+.top a{color:var(--mut);text-decoration:none;font-size:14px}
+.tot{font-weight:700;color:var(--acc);white-space:nowrap}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.lvb{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 4px;text-align:center;font-weight:700;font-size:20px;position:relative}
+.lvb small{display:block;font-size:12px;color:var(--acc);letter-spacing:1px;height:16px;font-weight:400}
+.lvb.lock{opacity:.45;cursor:not-allowed}
+.lvb.cur{border-color:var(--acc);box-shadow:0 0 0 3px rgba(242,165,65,.35)}
+.lvb.done{background:var(--okbg);border-color:var(--ok)}
+.lvb.lock::after{content:"🔒";position:absolute;top:3px;right:5px;font-size:11px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar .t{font-weight:700;color:var(--navy);flex:1}
+.hearts{letter-spacing:2px;font-size:18px}
+.dots{display:flex;gap:6px;margin:10px 0 2px}
+.dots i{flex:1;height:7px;border-radius:4px;background:var(--cell)}
+.dots i.on{background:var(--ok)}
+.dots i.now{background:var(--acc)}
+.prob{background:var(--cell);border-radius:12px;padding:12px 8px;margin-top:10px;overflow-x:auto;text-align:center;font-size:1.05em}
+.q{font-weight:700;margin:14px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:center;min-height:46px;font-size:1.05em}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg);animation:sh .3s}
+.opt[disabled]{cursor:default}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:15px}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.no{background:var(--badbg);border:1px solid var(--bad)}
+.btn{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:var(--navy);color:var(--card);font-weight:700;font-size:16px}
+.btn.alt{background:var(--cell);color:var(--ink)}
+.big{font-size:44px;text-align:center;margin:6px 0 0}
+.c{text-align:center}
+.sol{margin:8px 0 0;padding-left:0;list-style:none}
+.sol li{padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.hid{display:none}
+.katex{font-size:1.08em}
+.prob.sm .katex{font-size:.86em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Төв</a><h1>Бүлгийн аян<div class="sub">II бүлэг · нэмэлт 12 даалгавар</div></h1><div class="tot" id="tot">★ 0 / 36</div></div>
+  <div id="view"></div>
+</div>
+<script src="../vendor/katex/katex.min.js"></script>
+<script>
+/* ===== Бүлгийн аян — II бүлгийн «Бүлгийн нэмэлт даалгавар» 1–12 =====
+   Түвшин бүр: бодлого + 2–4 алхам (сонгох). Сүүлийн алхам = эцсийн хариу.
+   Хариуг засах бол LV массивын o[0] (зөв хариу, эхнийх нь) болон why-г засна. */
+const T=String.raw;
+const LV=[
+/* 1 */{tex:T`(0{,}5)^{-4}+16^{0{,}5}-(0{,}0625)^{-0{,}75}\cdot\left(\dfrac{4}{9}\right)^{-0{,}5}`,steps:[
+ {q:T`$(0{,}5)^{-4}$ хэд вэ?`,o:['16','-16',T`\frac1{16}`,'8'],why:T`$0{,}5=\frac12$ тул $\left(\frac12\right)^{-4}=2^{4}=16$.`,h:'Сөрөг зэрэг: суурийг урвуулна.'},
+ {q:T`$(0{,}0625)^{-0{,}75}$ хэд вэ?`,o:['8',T`\frac18`,'12','16'],why:T`$0{,}0625=\frac1{16}=2^{-4}$ тул $(2^{-4})^{-3/4}=2^{3}=8$.`,h:'$(a^m)^n=a^{mn}$, $-0{,}75=-\\frac34$.'},
+ {q:'Эцсийн хариу?',o:['8','12','20','18'],why:T`$16+4-8\cdot\frac32=20-12=8$ (эхлээд үржүүлнэ).`,h:'Үржвэрийг хасахаас өмнө бодно.'}]},
+/* 2 */{tex:T`0{,}008^{-\frac13}\cdot125^{\frac23}-\left(2\tfrac{10}{27}\right)^{-\frac23}:2{,}5^{-2}\cdot0{,}75^{-1}`,steps:[
+ {q:T`$0{,}008^{-1/3}\cdot125^{2/3}$ хэд вэ?`,o:['125','25','30','5'],why:T`$0{,}008=\left(\frac15\right)^3$ тул $0{,}008^{-1/3}=5$; $125^{2/3}=25$; $5\cdot25=125$.`,h:'$0{,}008=\\frac{8}{1000}=\\left(\\frac15\\right)^3$.'},
+ {q:T`$\left(2\frac{10}{27}\right)^{-2/3}$ хэд вэ?`,o:[T`\frac9{16}`,T`\frac{16}9`,T`\frac49`,T`\frac34`],why:T`$2\frac{10}{27}=\frac{64}{27}$; $\left(\frac{64}{27}\right)^{-2/3}=\left(\frac{3}{4}\right)^{2}=\frac9{16}$.`,h:'Эхлээд холимог тоог ердийн бутархай болго.'},
+ {q:'Эцсийн хариу? (үйлдлийг зүүнээс баруун тийш)',o:[T`\frac{1925}{16}`,T`\frac{31325}{256}`,T`\frac{1991}{16}`,'120'],why:T`$\frac9{16}:\frac{4}{25}\cdot\frac43=\frac9{16}\cdot\frac{25}4\cdot\frac43=\frac{75}{16}$; $125-\frac{75}{16}=\frac{1925}{16}$.`,h:'$2{,}5^{-2}=\\frac4{25}$, $0{,}75^{-1}=\\frac43$. «:» ба «·» нэг эгнээнд — зүүнээс баруун тийш.'}]},
+/* 3 */{tex:T`\left[\left(2^{\frac12}\cdot3^{\frac12}\right):4^{\frac16}\right]\left\{\left[4^{-\frac12}:\left(2^{-\frac13}\cdot3^{-\frac13}\right)\right]\cdot\left[\left(2^{-\frac56}\cdot4^{-\frac23}\right):3^{\frac56}\right]\right\}`,steps:[
+ {q:T`Эхний хаалт $\left(2^{1/2}3^{1/2}\right):4^{1/6}$ = ?`,o:[T`2^{\frac16}\cdot3^{\frac12}`,T`2^{\frac56}\cdot3^{\frac12}`,T`2^{\frac16}\cdot3^{-\frac12}`,T`2^{\frac12}\cdot3^{\frac12}`],why:T`$4^{1/6}=2^{1/3}$; $2$-ын зэрэг $\frac12-\frac13=\frac16$.`,h:'$4=2^2$.'},
+ {q:T`Буржгар хаалтны дотор $B\cdot C$ = ?`,o:[T`2^{-\frac{17}{6}}\cdot3^{-\frac12}`,T`2^{-\frac32}\cdot3^{-\frac12}`,T`2^{-\frac{17}{6}}\cdot3^{\frac12}`,T`2^{-\frac56}\cdot3^{-\frac12}`],why:T`$B=2^{-2/3}3^{1/3}$, $C=2^{-13/6}3^{-5/6}$. $2$: $-\frac23-\frac{13}6=-\frac{17}6$; $3$: $\frac13-\frac56=-\frac12$.`,h:'Суурь бүрээр зэргийг тус тусад нь нэм.'},
+ {q:'Эцсийн хариу (хаалтуудын хооронд үржих тэмдэг)',o:[T`2^{-\frac83}`,'24',T`2^{-3}`,T`2^{-\frac{17}6}`],why:T`$2$: $\frac16-\frac{17}6=-\frac{16}6=-\frac83$; $3$: $\frac12-\frac12=0$. Хариу $2^{-8/3}=\frac{\sqrt[3]2}{8}$.`,h:'$3^{1/2}\\cdot3^{-1/2}=3^0=1$.'}]},
+/* 4 */{tex:T`\left\{3^{\frac52}\cdot5^{\frac42}\cdot2^{\frac54}\cdot\left[16:\left(27^{-1}\cdot5^{-\frac53}\right)\right]\cdot\left(25\cdot3^{\frac12}\cdot2^{\frac14}\right)\right\}^{\frac15}`,steps:[
+ {q:T`$16:\left(27^{-1}\cdot5^{-5/3}\right)$ = ?`,o:[T`2^{4}\cdot3^{3}\cdot5^{\frac53}`,T`2^{4}\cdot3^{-3}\cdot5^{-\frac53}`,T`2^{4}\cdot3^{3}\cdot5^{-\frac53}`,T`2^{-4}\cdot3^{3}\cdot5^{\frac53}`],why:T`$16=2^4$, $27^{-1}=3^{-3}$. Хуваахад хуваагчийн зэргийн тэмдэг эсрэг болно.`,h:'$a:b^{-n}=a\\cdot b^{n}$.'},
+ {q:T`Хаалтны дотор бүх үржвэр = ?`,o:[T`2^{\frac{11}2}\cdot3^{6}\cdot5^{\frac{17}3}`,T`2^{\frac{11}2}\cdot3^{6}\cdot5^{\frac{14}3}`,T`2^{\frac{9}2}\cdot3^{6}\cdot5^{\frac{17}3}`,T`2^{\frac{11}2}\cdot3^{5}\cdot5^{\frac{17}3}`],why:T`$2$: $\frac54+4+\frac14=\frac{11}2$; $3$: $\frac52+3+\frac12=6$; $5$: $2+\frac53+2=\frac{17}3$.`,h:'$25=5^2$. Суурь бүрээр нэм.'},
+ {q:'Эцсийн хариу ($\\frac15$ зэрэгт өргөнө)',o:[T`2^{\frac{11}{10}}\cdot3^{\frac65}\cdot5^{\frac{17}{15}}`,'30',T`2^{\frac{11}2}\cdot3^{6}\cdot5^{\frac{17}3}`,T`2^{\frac{11}{10}}\cdot3^{\frac65}\cdot5^{\frac{17}{5}}`],why:T`Зэрэг бүрийг $\frac15$-аар үржүүлнэ: $\frac{11}{2}\cdot\frac15=\frac{11}{10}$, $6\cdot\frac15=\frac65$, $\frac{17}3\cdot\frac15=\frac{17}{15}$. ($\approx49{,}6$)`,h:'$(a^m)^n=a^{mn}$.'}]},
+/* 5 */{tex:T`10^{2}\cdot1000^{-\frac23}-\left(100^{-\frac12}-0{,}027^{-\frac13}\right)-\left[625^{-0{,}75}+\left(\dfrac1{27}\right)^{-\frac43}\cdot\left(\dfrac19\right)^{2}\right]`,steps:[
+ {q:T`$10^2\cdot1000^{-2/3}$ = ?`,o:['1','100','10',T`\frac1{10}`],why:T`$1000^{-2/3}=(10^3)^{-2/3}=10^{-2}$, тэгэхээр $10^2\cdot10^{-2}=1$.`,h:'$1000=10^3$.'},
+ {q:T`$100^{-1/2}-0{,}027^{-1/3}$ = ?`,o:[T`-\frac{97}{30}`,T`\frac{97}{30}`,T`-\frac{103}{30}`,T`-\frac{33}{10}`],why:T`$100^{-1/2}=\frac1{10}$; $0{,}027=\left(\frac3{10}\right)^3$ тул $0{,}027^{-1/3}=\frac{10}3$. $\frac1{10}-\frac{10}3=-\frac{97}{30}$.`,h:'$0{,}027=\\frac{27}{1000}$.'},
+ {q:'Эцсийн хариу?',o:[T`\frac{2419}{750}`,T`-\frac{2431}{750}`,T`\frac{3931}{750}`,'1'],why:T`Дөрвөлжин хаалт: $625^{-0{,}75}=\frac1{125}$, $\left(\frac1{27}\right)^{-4/3}=81$, $\left(\frac19\right)^2=\frac1{81}$ → $\frac1{125}+1=\frac{126}{125}$. Нийт: $1+\frac{97}{30}-\frac{126}{125}=\frac{2419}{750}$.`,h:'Хаалтны өмнөх хасах тэмдэг хаалтыг нээхэд тэмдэг солино.'}]},
+/* 6 */{tex:T`\left[(27\sqrt2)^{\frac13}+(8\sqrt2)^{\frac13}\right]-\left[\dfrac27\cdot(343\sqrt2)^{\frac13}-10\cdot(0{,}001\sqrt2)^{\frac13}\right]`,steps:[
+ {q:T`Эхний хаалт $(27\sqrt2)^{1/3}+(8\sqrt2)^{1/3}$ = ?`,o:[T`5\cdot2^{\frac16}`,T`5\cdot2^{\frac13}`,T`6\cdot2^{\frac16}`,'5'],why:T`$(\sqrt2)^{1/3}=2^{1/6}$ тул $3\cdot2^{1/6}+2\cdot2^{1/6}=5\cdot2^{1/6}$.`,h:'$\\sqrt2=2^{1/2}$.'},
+ {q:T`Хоёр дахь хаалт = ?`,o:[T`2^{\frac16}`,T`3\cdot2^{\frac16}`,T`2\cdot2^{\frac16}`,'0'],why:T`$\frac27\cdot7\cdot2^{1/6}=2\cdot2^{1/6}$; $10\cdot0{,}1\cdot2^{1/6}=2^{1/6}$; зөрүү $2^{1/6}$.`,h:'$0{,}001=0{,}1^3$.'},
+ {q:'Эцсийн хариу?',o:[T`4\cdot2^{\frac16}`,T`6\cdot2^{\frac16}`,T`4\cdot2^{\frac13}`,'4'],why:T`$5\cdot2^{1/6}-2^{1/6}=4\cdot2^{1/6}$ ($\approx4{,}49$).`,h:'Ижил $2^{1/6}$-тай гишүүдийг нэгтгэ.'}]},
+/* 7 */{tex:T`\dfrac{2^{\frac43}-8\cdot2^{\frac13}\cdot\sqrt3}{2^{\frac23}+2\sqrt[3]{2\sqrt3}+4(\sqrt3)^{\frac23}}:\left(1-2\cdot\sqrt[3]{\dfrac{\sqrt3}{2}}\right)-2^{\frac23}`,steps:[
+ {q:T`Хуваарь нь $a^2+ab+b^2$, $a=2^{1/3}$, $b=2\cdot3^{1/6}$. Бутархайг $a^3-b^3=(a-b)(a^2+ab+b^2)$-ээр хураавал:`,o:[T`2^{\frac23}-2\sqrt[3]{2\sqrt3}`,T`2^{\frac23}+2\sqrt[3]{2\sqrt3}`,T`2-8\sqrt3`,T`2^{\frac13}-2\cdot3^{\frac16}`],why:T`Хүртвэр $=2^{1/3}(2-8\sqrt3)=2^{1/3}(a^3-b^3)$, иймд бутархай $=2^{1/3}(a-b)=2^{2/3}-2\sqrt[3]{2\sqrt3}$.`,h:'$2^{4/3}=2^{1/3}\\cdot2$.'},
+ {q:T`$1-2\sqrt[3]{\frac{\sqrt3}2}$ нь ямар хэлбэртэй вэ?`,o:[T`\dfrac{a-b}{a}`,T`\dfrac{a+b}{a}`,T`a-b`,T`\dfrac{a-b}{b}`],why:T`$2\sqrt[3]{\frac{\sqrt3}2}=\frac{2\cdot3^{1/6}}{2^{1/3}}=\frac ba$, тэгэхээр $1-\frac ba=\frac{a-b}{a}$.`,h:'$2\\cdot3^{1/6}=b$, $2^{1/3}=a$.'},
+ {q:'Эцсийн хариу?',o:['0','1',T`2^{\frac23}`,T`-2^{\frac23}`],why:T`$2^{1/3}(a-b):\frac{a-b}{a}=2^{1/3}\cdot a=2^{2/3}$; $2^{2/3}-2^{2/3}=0$.`,h:'$a=2^{1/3}$ тул $2^{1/3}\\cdot a=2^{2/3}$.'}]},
+/* 8 */{tex:T`\left(2^{1{,}5}+3^{1{,}5}:(-1)-2:(\sqrt2+\sqrt3)-\dfrac{3}{\sqrt2+\sqrt3}\right):\dfrac{\sqrt6}{\sqrt2+\sqrt3}`,steps:[
+ {q:T`$2^{1{,}5}+3^{1{,}5}:(-1)$ = ?`,o:[T`2\sqrt2-3\sqrt3`,T`2\sqrt2+3\sqrt3`,T`\sqrt2-\sqrt3`,T`-2\sqrt2-3\sqrt3`],why:T`$2^{1{,}5}=2\sqrt2$, $3^{1{,}5}=3\sqrt3$; $-1$-д хуваахад тэмдэг солигдоно.`,h:'$a^{1{,}5}=a\\sqrt a$.'},
+ {q:T`Томоор хаалтны утга = ?`,o:[T`7\sqrt2-8\sqrt3`,T`7\sqrt2-2\sqrt3`,T`2\sqrt2-8\sqrt3`,T`-3\sqrt2-8\sqrt3`],why:T`$\frac{2}{\sqrt2+\sqrt3}+\frac3{\sqrt2+\sqrt3}=\frac5{\sqrt2+\sqrt3}=5(\sqrt3-\sqrt2)$. Тэгэхээр $2\sqrt2-3\sqrt3-5\sqrt3+5\sqrt2=7\sqrt2-8\sqrt3$.`,h:'$\\frac{1}{\\sqrt3+\\sqrt2}=\\sqrt3-\\sqrt2$.'},
+ {q:'Эцсийн хариу?',o:[T`-1-\frac{5\sqrt6}3`,T`5+\frac{4\sqrt6}3`,T`-1+\frac{5\sqrt6}3`,T`1-\frac{5\sqrt6}3`],why:T`$(7\sqrt2-8\sqrt3)\cdot\frac{\sqrt2+\sqrt3}{\sqrt6}=\frac{14+7\sqrt6-8\sqrt6-24}{\sqrt6}=\frac{-10-\sqrt6}{\sqrt6}=-1-\frac{5\sqrt6}3$.`,h:'Бутархайгаар хуваах = урвуугаар нь үржих.'}]},
+/* 9 */{tex:T`\left(\left(\dfrac{2^{1{,}5}+27}{\sqrt2+3}+3\sqrt[10]{32}-2\right)\cdot\dfrac19\right)^{5}`,steps:[
+ {q:T`$\dfrac{2^{1{,}5}+27}{\sqrt2+3}$ = ?`,o:[T`11-3\sqrt2`,T`11+3\sqrt2`,T`\sqrt2-3`,'9'],why:T`$2^{1{,}5}=(\sqrt2)^3$, $27=3^3$. $a^3+b^3=(a+b)(a^2-ab+b^2)$ тул $=2-3\sqrt2+9=11-3\sqrt2$.`,h:'Шоо нийлбэр: $a^3+b^3$.'},
+ {q:T`$3\sqrt[10]{32}$ = ?`,o:[T`3\sqrt2`,T`3\cdot2^{\frac12}\cdot2`,'6',T`3\sqrt[5]{2}`],why:T`$32=2^5$ тул $\sqrt[10]{2^5}=2^{1/2}=\sqrt2$; $3\sqrt2$.`,h:'$32=2^5$.'},
+ {q:'Эцсийн хариу?',o:['1','9',T`\frac15`,'5'],why:T`Хаалтанд: $11-3\sqrt2+3\sqrt2-2=9$; $9\cdot\frac19=1$; $1^5=1$.`,h:'$\\sqrt2$-тай гишүүд хоорондоо хураагдана.'}]},
+/* 10 */{tex:T`\sqrt[3]{3\cdot\sqrt[4]{3\cdot\sqrt3}}:\left(\sqrt{3\cdot\sqrt[3]{3\cdot\sqrt[4]{3}}}:\sqrt[4]{\sqrt{3\cdot\sqrt[3]{3}}}\right)^{\frac32}`,steps:[
+ {q:T`$\sqrt[3]{3\cdot\sqrt[4]{3\sqrt3}}$ = $3^{?}$`,o:[T`3^{\frac{11}{24}}`,T`3^{\frac{3}{8}}`,T`3^{\frac{13}{24}}`,T`3^{\frac{1}{2}}`],why:T`$3\sqrt3=3^{3/2}$; $\sqrt[4]{\ }$: $3^{3/8}$; $3\cdot3^{3/8}=3^{11/8}$; $\sqrt[3]{\ }$: $3^{11/24}$.`,h:'Дотороос эхэлж: $\\sqrt[n]{a^m}=a^{m/n}$.'},
+ {q:T`Томоор хаалтны дотор $\sqrt{3\sqrt[3]{3\sqrt[4]3}}:\sqrt[4]{\sqrt{3\sqrt[3]3}}$ = $3^{?}$`,o:[T`3^{\frac{13}{24}}`,T`3^{\frac{17}{24}}`,T`3^{\frac{1}{6}}`,T`3^{\frac{21}{24}}`],why:T`Эхнийх: $3^{17/24}$; хоёр дахь: $3\sqrt[3]3=3^{4/3}$, $\sqrt{\ }$: $3^{2/3}$, $\sqrt[4]{\ }$: $3^{1/6}$. Ноогдвор: $\frac{17}{24}-\frac4{24}=\frac{13}{24}$.`,h:'Хуваахад зэргийг хасна.'},
+ {q:'Эцсийн хариу?',o:[T`3^{-\frac{17}{48}}`,T`3^{\frac{17}{48}}`,T`3^{-\frac{13}{16}}`,'1'],why:T`$\left(3^{13/24}\right)^{3/2}=3^{13/16}$; $\frac{11}{24}-\frac{13}{16}=\frac{22-39}{48}=-\frac{17}{48}$.`,h:'$\\frac{11}{24}=\\frac{22}{48}$, $\\frac{13}{16}=\\frac{39}{48}$.'}]},
+/* 11 */{tex:T`\left(\sqrt[3]{16\cdot\sqrt[4]{8\cdot\sqrt2}}\right)^{2}\cdot\sqrt[3]{32\cdot\sqrt[4]{2}}\cdot\sqrt{2\cdot\sqrt[4]{4\cdot\sqrt[3]{4}}}`,steps:[
+ {q:T`$\left(\sqrt[3]{16\sqrt[4]{8\sqrt2}}\right)^2$ = $2^{?}$`,o:[T`2^{\frac{13}{4}}`,T`2^{\frac{13}{8}}`,T`2^{\frac{39}{8}}`,T`2^{\frac{7}{2}}`],why:T`$8\sqrt2=2^{7/2}$; $\sqrt[4]{\ }=2^{7/8}$; $16\cdot2^{7/8}=2^{39/8}$; $\sqrt[3]{\ }=2^{13/8}$; квадрат нь $2^{13/4}$.`,h:'$8=2^3$, $16=2^4$.'},
+ {q:T`$\sqrt[3]{32\sqrt[4]2}\cdot\sqrt{2\sqrt[4]{4\sqrt[3]4}}$ = $2^{?}$`,o:[T`2^{\frac{31}{12}}`,T`2^{\frac{35}{6}}`,T`2^{\frac{7}{4}}`,T`2^{\frac{5}{6}}`],why:T`Эхнийх: $2^{7/4}$; хоёр дахь: $4\sqrt[3]4=2^{8/3}$, $\sqrt[4]{\ }=2^{2/3}$, $2\cdot2^{2/3}=2^{5/3}$, $\sqrt{\ }=2^{5/6}$. Нийлбэр: $\frac74+\frac56=\frac{31}{12}$.`,h:'$4=2^2$.'},
+ {q:'Эцсийн хариу?',o:[T`2^{\frac{35}{6}}=32\sqrt[6]{32}`,T`2^{\frac{31}{12}}`,T`2^{5}`,T`2^{\frac{13}{4}}`],why:T`$\frac{13}4+\frac{31}{12}=\frac{39+31}{12}=\frac{70}{12}=\frac{35}6$. $2^{35/6}=2^5\cdot2^{5/6}=32\sqrt[6]{32}\approx57$.`,h:'Бүх зэргийг нэмнэ.'}]},
+/* 12 */{tex:T`\begin{aligned}\text{а. }&7{,}5\cdot10^{4}+9{,}62\cdot10^{6}\\\text{б. }&5{,}72\cdot10^{4}\cdot3{,}11\cdot10^{5}\\\text{в. }&-3{,}1\cdot10^{13}:(5{,}6\cdot10^{12})\\\text{г. }&7{,}88\cdot10^{8}-1{,}33\cdot10^{9}\end{aligned}`,steps:[
+ {q:T`а. $7{,}5\cdot10^4+9{,}62\cdot10^6$ = ?`,o:[T`9{,}695\cdot10^{6}`,T`1{,}712\cdot10^{5}`,T`9{,}695\cdot10^{4}`,T`1{,}712\cdot10^{6}`],why:T`$7{,}5\cdot10^4=0{,}075\cdot10^6$; $0{,}075+9{,}62=9{,}695$.`,h:'Нэмэхдээ зэргийг нэг болго.'},
+ {q:T`б. $5{,}72\cdot10^4\cdot3{,}11\cdot10^5$ = ?`,o:[T`1{,}77892\cdot10^{10}`,T`1{,}77892\cdot10^{9}`,T`1{,}77892\cdot10^{20}`,T`17{,}7892\cdot10^{9}`],why:T`$5{,}72\cdot3{,}11=17{,}7892$; $10^4\cdot10^5=10^9$. $17{,}7892\cdot10^9=1{,}77892\cdot10^{10}$ (стандарт дүрс: $1\le a<10$).`,h:'Стандарт дүрсэнд $a$ нь 1-ээс 10 хооронд.'},
+ {q:T`в. $-3{,}1\cdot10^{13}:(5{,}6\cdot10^{12})\approx$ ? (2 орны нарийвчлал)`,o:[T`-5{,}54\cdot10^{0}`,T`-5{,}54\cdot10^{1}`,T`-0{,}55\cdot10^{1}`,T`5{,}54\cdot10^{0}`],why:T`$\frac{3{,}1}{5{,}6}\cdot10^{13-12}=0{,}5536\cdot10=5{,}536$; тэмдэг сөрөг: $-5{,}54\cdot10^{0}$.`,h:'$10^{13}:10^{12}=10^{1}$.'},
+ {q:T`г. $7{,}88\cdot10^8-1{,}33\cdot10^9$ = ?`,o:[T`-5{,}42\cdot10^{8}`,T`5{,}42\cdot10^{8}`,T`-5{,}42\cdot10^{9}`,T`-6{,}2\cdot10^{8}`],why:T`$1{,}33\cdot10^9=13{,}3\cdot10^8$; $7{,}88-13{,}3=-5{,}42$.`,h:'$10^9=10\\cdot10^8$.'}]}
+];
+const TITLE=['Эхлэл','Язгуурын гарц','Хаалтны хаалга','Зэргийн ой','Ухаалаг нийлбэр','Ижил гишүүд','Куб ба зөрүү','Төвөгтэй бутархай','Шоон нийлбэр','Язгуурын мод','Гүн язгуур','Стандарт дүрс'];
+const LS='m10_nemelt_v1';
+let S={best:[],cur:0};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.best)S=j}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const view=$('view');
+const kx=(s,d)=>{try{return katex.renderToString(s,{throwOnError:false,displayMode:!!d})}catch(e){return s}};
+const tx=s=>String(s).split('$').map((p,i)=>i%2?kx(p):p.replace(/</g,'&lt;')).join('');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function total(){let t=0;LV.forEach((l,i)=>t+=S.best[i]||0);$('tot').textContent='★ '+t+' / '+LV.length*3}
+function unlocked(i){return i===0||(S.best[i-1]||0)>0}
+function home(){
+  total();const done=S.best.filter(x=>x>0).length;
+  let h='<div class="card"><b>12 даалгаврыг бодоод «Бүлгийн аврагч» болно уу!</b><p class="sub">Даалгавар бүр 3–4 алхамтай. Алхам бүр дээр зөв хариуг сонгоно. Амь 3 — алдаа гаргах бүрт 1 амь хасагдана. Алдаагүй бол ★★★.</p></div><div class="map">';
+  LV.forEach((l,i)=>{const b=S.best[i]||0;const lock=!unlocked(i);
+    h+=`<button class="lvb ${lock?'lock':''} ${b?'done':''} ${(!b&&!lock)?'cur':''}" data-i="${i}" ${lock?'disabled':''}>${i+1}<small>${b?'★'.repeat(b)+'☆'.repeat(3-b):'☆☆☆'}</small></button>`});
+  h+='</div>';
+  if(done===LV.length){h+='<div class="card c"><div class="big">🏆</div><b>Бүлгийн аврагч!</b><p class="sub">12 даалгавар бүгд бодогдлоо. Одоо алдаагүй бодож ★★★ цуглуул.</p></div>'}
+  h+=`<button class="btn alt" id="rs">Дахин эхлэх</button>`;
+  view.innerHTML=h;
+  view.querySelectorAll('.lvb').forEach(b=>b.onclick=()=>play(+b.dataset.i));
+  $('rs').onclick=()=>{if(confirm('Бүх явцыг арилгах уу?')){S={best:[],cur:0};save();home()}};
+}
+let st;
+function play(i){st={i,k:0,hearts:3,miss:0,done:false};step()}
+function dots(){let h='<div class="dots">';LV[st.i].steps.forEach((s,k)=>h+=`<i class="${k<st.k?'on':k===st.k?'now':''}"></i>`);return h+'</div>'}
+function head(){return `<div class="bar"><button class="opt" style="min-height:0;padding:4px 10px" id="bk">←</button><span class="t">${st.i+1}-р даалгавар · ${TITLE[st.i]}</span><span class="hearts">${'❤️'.repeat(st.hearts)}${'🖤'.repeat(3-st.hearts)}</span></div>`}
+function step(){
+  const L=LV[st.i],s=L.steps[st.k];
+  const opts=sh(s.o.map((t,j)=>({t,ok:j===0})));
+  view.innerHTML=`<div class="card">${head()}${dots()}<div class="prob ${L.tex.length>150?'sm':''}">${kx(L.tex,true)}</div><div class="q">${tx(s.q)}</div><div class="opts" id="op">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${kx(o.t)}</button>`).join('')}</div><div id="fb"></div></div>`;
+  $('bk').onclick=home;
+  const bs=[...view.querySelectorAll('.opt[data-j]')];
+  bs.forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.j];
+    if(o.ok){bs.forEach(x=>x.disabled=true);b.classList.add('ok');
+      $('fb').innerHTML=`<div class="fb ok"><b>✅ Зөв!</b> ${tx(s.why)}</div><button class="btn" id="nx">${st.k===L.steps.length-1?'Дуусгах ▶':'Дараагийн алхам ▶'}</button>`;
+      $('nx').onclick=()=>{st.k++;if(st.k>=L.steps.length)finish();else step()};
+    }else{
+      b.classList.add('no');b.disabled=true;st.hearts--;st.miss++;
+      $('fb').innerHTML=`<div class="fb no"><b>❌ Дахиад оролд.</b> 💡 ${tx(s.h||'')}</div>`;
+      view.querySelector('.hearts').textContent='❤️'.repeat(st.hearts)+'🖤'.repeat(3-st.hearts);
+      if(st.hearts<=0){bs.forEach(x=>x.disabled=true);
+        $('fb').innerHTML=`<div class="fb no"><b>💔 Амь дууслаа.</b> Зөв хариу: ${kx(s.o[0])}<br>${tx(s.why)}</div><button class="btn" id="rt">Дахин оролдох ↻</button>`;
+        $('rt').onclick=()=>play(st.i)}
+    }});
+}
+function finish(){
+  const L=LV[st.i];const stars=st.miss===0?3:st.miss<=2?2:1;
+  S.best[st.i]=Math.max(S.best[st.i]||0,stars);save();total();
+  let h=`<div class="card c"><div class="big">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><b>${st.i+1}-р даалгавар бодогдлоо!</b><p class="sub">Алдаа: ${st.miss}</p></div>`;
+  h+=`<div class="card"><b>Бодолтын тойм</b><div class="prob">${kx(L.tex,true)}</div><ul class="sol">${L.steps.map(s=>`<li>${tx(s.why)}</li>`).join('')}</ul></div>`;
+  if(st.i<LV.length-1)h+=`<button class="btn" id="nl">Дараагийн даалгавар ▶</button>`;
+  else h+=`<div class="card c"><div class="big">🏆</div><b>Бүлгийн аврагч!</b><p class="sub">12 даалгавар дууслаа.</p></div>`;
+  h+=`<button class="btn alt" id="rp">Дахин бодох</button><button class="btn alt" id="hm">Газрын зураг</button>`;
+  view.innerHTML=h;
+  if($('nl'))$('nl').onclick=()=>play(st.i+1);
+  $('rp').onclick=()=>play(st.i);$('hm').onclick=home;
+}
+home();
+</script>
+</body>
+</html>
