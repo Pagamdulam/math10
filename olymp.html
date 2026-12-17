@@ -126,7 +126,7 @@ html.dark .ca{--c:hsl(212,70%,70%)}
  var ap=function(){H.classList.toggle("dark",on);dk.textContent=on?"☀️":"🌙"};ap();dk.onclick=function(){on=!on;try{localStorage.setItem("m10dark",on?"1":"0")}catch(e){}ap()}})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-const DATA_URL="olymp/data.bin?v=2";
+const DATA_URL="olymp/data.bin?v=3";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
